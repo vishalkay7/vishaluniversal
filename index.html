@@ -79,7 +79,7 @@
       font-family: Inter, system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
     }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     #universe-webgl {
       position: fixed;
       inset: 0;
@@ -119,11 +119,6 @@
       color: #ffffff;
       border-color: rgba(34, 211, 238, 0.70);
     }
-    .app-card.active {
-      border-color: rgba(34, 211, 238, 0.85);
-      background: linear-gradient(145deg, rgba(6, 182, 212, 0.18), rgba(15, 23, 42, 0.95));
-      box-shadow: 0 0 24px -8px rgba(34, 211, 238, 0.45);
-    }
     .menu-item.active {
       background: rgba(34, 211, 238, 0.14);
       color: #67e8f9;
@@ -139,7 +134,7 @@
   <canvas id="universe-webgl" aria-hidden="true"></canvas>
 
   <!-- Minimal Top Bar -->
-  <header class="sticky top-0 z-40 border-b border-cyan-500/15 bg-[#02030a]/85 backdrop-blur-2xl">
+  <header id="site-header" class="sticky top-0 z-40 border-b border-cyan-500/15 bg-[#02030a]/85 backdrop-blur-2xl">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none min-h-[44px]">
         <span class="w-9 h-9 rounded-full border border-cyan-400/50 bg-slate-950/90 flex items-center justify-center font-display font-bold text-xs text-cyan-300 group-hover:border-cyan-300 group-hover:text-white transition">VU</span>
@@ -196,7 +191,7 @@
     </nav>
   </div>
 
-  <main class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-12 min-h-[calc(100vh-10rem)]">
+  <main id="site-main" class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-12 min-h-[calc(100vh-10rem)]">
 
     <!-- VIEW: HOME (Pre-rendered in HTML for earliest possible display) -->
     <section id="view-home" class="space-y-8 sm:space-y-10">
@@ -326,29 +321,15 @@
       <article id="article-container" class="hud-panel rounded-3xl p-4 sm:p-8 lg:p-12 space-y-7"></article>
     </section>
 
-    <!-- VIEW: APPS & GAMES -->
-    <section id="view-apps" class="hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="font-display text-2xl sm:text-3xl font-bold text-white">Apps &amp; Games</h1>
-          <p class="text-sm text-slate-400 mt-1">Interactive 3D games and mindfulness applications by Vishal Golekar.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <a id="games-newtab-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-xl border border-violet-400/40 bg-slate-950/85 text-xs sm:text-sm font-medium text-violet-200 hover:border-violet-300 transition">
-            Open Tab ↗
-          </a>
-          <button id="games-fullscreen-btn" type="button" class="px-4 py-2.5 min-h-[44px] rounded-xl border border-cyan-400/40 bg-slate-950/85 text-xs sm:text-sm font-medium text-cyan-200 hover:border-cyan-300 transition">
-            Fullscreen ↗
-          </button>
-        </div>
+    <!-- VIEW: APPS & GAMES (Launcher Directory — launches exclusively) -->
+    <section id="view-apps" class="hidden space-y-6">
+      <div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white">Apps &amp; Games</h1>
+        <p class="text-sm text-slate-400 mt-1">Select any game or app to launch it in an exclusive full-screen experience.</p>
       </div>
 
       <div id="apps-filter-bar" class="flex flex-wrap gap-2"></div>
-      <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-
-      <div id="games-frame-wrap" class="hud-panel rounded-3xl overflow-hidden border border-cyan-500/30 bg-[#070b18]">
-        <iframe id="games-hub-frame" title="Interactive Game & Application Player" class="w-full h-[78vh] min-h-[540px] border-0"></iframe>
-      </div>
+      <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- VIEW: ABOUT -->
@@ -371,11 +352,25 @@
   </main>
 
   <!-- Clean Bottom Footer -->
-  <footer class="relative z-10 border-t border-cyan-500/15 bg-[#02030a]/85 backdrop-blur-xl mt-10">
+  <footer id="site-footer" class="relative z-10 border-t border-cyan-500/15 bg-[#02030a]/85 backdrop-blur-xl mt-10">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-center text-xs sm:text-sm text-slate-300">
       © 2026 <strong class="text-white">Vishal Golekar</strong>. All content rights are exclusively owned by Vishal Golekar.
     </div>
   </footer>
+
+  <!-- EXCLUSIVE FULL-SCREEN GAME & APP PLAYER OVERLAY -->
+  <div id="exclusive-player" class="hidden fixed inset-0 z-[100] bg-black flex flex-col" style="width:100vw;height:100dvh;">
+    <div id="exclusive-bar" class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/95 border-b border-cyan-500/25 shrink-0">
+      <button id="exclusive-exit-btn" type="button" class="px-3.5 py-1.5 min-h-[36px] rounded-lg border border-cyan-400/45 bg-slate-900 text-xs sm:text-sm font-medium text-cyan-200 hover:bg-slate-800 transition">
+        ← Exit to Apps &amp; Games
+      </button>
+      <span id="exclusive-title" class="font-display text-xs sm:text-sm font-bold text-white truncate px-2"></span>
+      <button id="exclusive-newtab-btn" type="button" class="px-3 py-1.5 min-h-[36px] rounded-lg border border-violet-400/40 bg-slate-900 text-xs font-medium text-violet-200 hover:bg-slate-800 transition shrink-0">
+        New Tab ↗
+      </button>
+    </div>
+    <iframe id="exclusive-frame" title="Exclusive App &amp; Game View" allow="fullscreen; autoplay; accelerometer; gyroscope" class="w-full flex-1 border-0 bg-black"></iframe>
+  </div>
 
   <!-- Heavy Embedded Payloads at Bottom so Home Page Paints Immediately -->
   <script>
@@ -387,7 +382,7 @@
       langFilter: "All",
       hindiSubTab: "stories",
       appFilter: "All",
-      activeAppId: APPS_CATALOG[0].id,
+      activeAppId: null,
       searchQuery: "",
       activeArticleId: PUBLICATIONS[0].id,
       fontSizePx: 16,
@@ -401,20 +396,23 @@
     } catch (_) {}
 
     let activeChartInstance = null;
+    let universeAnimating = false;
+    let universeRafId = 0;
     const pdfBlobCache = {};
+    const appTextCache = {};
     const appBlobCache = {};
 
-    function b64ToBlobUrl(b64, mime) {
+    function b64ToBytes(b64) {
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return URL.createObjectURL(new Blob([bytes], { type: mime }));
+      return bytes;
     }
 
     function getPdfBlobUrl(a) {
       if (pdfBlobCache[a.id]) return pdfBlobCache[a.id];
       try {
-        const url = b64ToBlobUrl(a.pdfB64, "application/pdf");
+        const url = URL.createObjectURL(new Blob([b64ToBytes(a.pdfB64)], { type: "application/pdf" }));
         pdfBlobCache[a.id] = url;
         return url;
       } catch (_) {
@@ -422,11 +420,73 @@
       }
     }
 
+    function getAppHtmlText(app) {
+      if (appTextCache[app.id]) return appTextCache[app.id];
+      const bytes = b64ToBytes(app.htmlB64);
+      const text = new TextDecoder("utf-8").decode(bytes);
+      appTextCache[app.id] = text;
+      return text;
+    }
+
     function getAppBlobUrl(app) {
       if (appBlobCache[app.id]) return appBlobCache[app.id];
-      const url = b64ToBlobUrl(app.htmlB64, "text/html;charset=utf-8");
+      const url = URL.createObjectURL(new Blob([b64ToBytes(app.htmlB64)], { type: "text/html;charset=utf-8" }));
       appBlobCache[app.id] = url;
       return url;
+    }
+
+    function launchExclusiveApp(appId) {
+      const app = APPS_CATALOG.find(x => x.id === appId);
+      if (!app) return;
+      state.activeAppId = appId;
+
+      // Pause background WebGL so mobile GPU/WebGL has 100% resources for the game/app
+      universeAnimating = false;
+      if (universeRafId) cancelAnimationFrame(universeRafId);
+
+      const overlay = document.getElementById("exclusive-player");
+      const frame = document.getElementById("exclusive-frame");
+      const titleEl = document.getElementById("exclusive-title");
+      titleEl.textContent = app.title;
+
+      // Hide outer chrome so game/app has an exclusive full-screen experience
+      document.getElementById("site-header").classList.add("hidden");
+      document.getElementById("site-main").classList.add("hidden");
+      document.getElementById("site-footer").classList.add("hidden");
+      document.body.style.overflow = "hidden";
+
+      overlay.classList.remove("hidden");
+      frame.src = getAppBlobUrl(app);
+    }
+
+    function exitExclusiveApp() {
+      const overlay = document.getElementById("exclusive-player");
+      const frame = document.getElementById("exclusive-frame");
+      overlay.classList.add("hidden");
+      frame.src = "about:blank";
+      state.activeAppId = null;
+
+      document.getElementById("site-header").classList.remove("hidden");
+      document.getElementById("site-main").classList.remove("hidden");
+      document.getElementById("site-footer").classList.remove("hidden");
+      document.body.style.overflow = "";
+
+      if (window._resumeUniverse3D) window._resumeUniverse3D();
+    }
+
+    function openAppInNewTab(appId) {
+      const app = APPS_CATALOG.find(x => x.id === appId);
+      if (!app) return;
+      const htmlStr = getAppHtmlText(app);
+      const win = window.open("", "_blank");
+      if (win && win.document) {
+        win.document.open();
+        win.document.write(htmlStr);
+        win.document.close();
+      } else {
+        // Fallback to exclusive full-screen overlay if popup is blocked
+        launchExclusiveApp(appId);
+      }
     }
 
     function openMenu() {
@@ -699,37 +759,30 @@
 
       const filtered = APPS_CATALOG.filter(x => state.appFilter === "All" || x.kind === state.appFilter);
       const grid = document.getElementById("apps-grid");
-      grid.innerHTML = filtered.map(app => {
-        const active = app.id === state.activeAppId ? "active" : "";
-        return `
-          <button type="button" data-select-app="${app.id}" class="app-card ${active} hud-panel rounded-2xl p-4 text-left space-y-1.5 border border-slate-700/70">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">${app.tag}</span>
-              <span class="font-mono text-[11px] text-slate-400">${app.id === state.activeAppId ? "Active ●" : "Launch →"}</span>
-            </div>
-            <div class="font-display text-sm font-bold text-white leading-snug">${app.title}</div>
-            <p class="text-xs text-slate-400 line-clamp-2">${app.desc}</p>
-          </button>
-        `;
-      }).join("");
+      grid.innerHTML = filtered.map(app => `
+        <div class="hud-panel rounded-2xl p-5 flex flex-col justify-between gap-4 border border-slate-700/70">
+          <div class="space-y-2">
+            <span class="inline-block font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">${app.tag}</span>
+            <h2 class="font-display text-base font-bold text-white leading-snug">${app.title}</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">${app.desc}</p>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" data-launch-app="${app.id}" class="flex-1 px-4 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950 font-semibold text-xs sm:text-sm hover:opacity-95 transition">
+              ${app.kind === "Game" ? "Play Fullscreen →" : "Open App →"}
+            </button>
+            <button type="button" data-newtab-app="${app.id}" class="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-violet-400/40 bg-slate-950/85 text-xs font-medium text-violet-200 hover:border-violet-300 transition shrink-0">
+              New Tab ↗
+            </button>
+          </div>
+        </div>
+      `).join("");
 
-      grid.querySelectorAll("[data-select-app]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.activeAppId = btn.getAttribute("data-select-app");
-          renderAppsView();
-        });
+      grid.querySelectorAll("[data-launch-app]").forEach(btn => {
+        btn.addEventListener("click", () => launchExclusiveApp(btn.getAttribute("data-launch-app")));
       });
-
-      const currentApp = APPS_CATALOG.find(x => x.id === state.activeAppId) || APPS_CATALOG[0];
-      const blobUrl = getAppBlobUrl(currentApp);
-      const frame = document.getElementById("games-hub-frame");
-      const newtab = document.getElementById("games-newtab-link");
-      if (frame && frame.getAttribute("src") !== blobUrl) {
-        frame.src = blobUrl;
-      }
-      if (newtab) {
-        newtab.href = blobUrl;
-      }
+      grid.querySelectorAll("[data-newtab-app]").forEach(btn => {
+        btn.addEventListener("click", () => openAppInNewTab(btn.getAttribute("data-newtab-app")));
+      });
     }
 
     function updateReadingProgress() {
@@ -793,6 +846,7 @@
         });
 
         function animate() {
+          if (!universeAnimating) return;
           stars.rotation.y += 0.0015;
           stars.rotation.x += 0.0005;
           knot.rotation.x += 0.0025;
@@ -801,8 +855,15 @@
           camera.position.y += (-mouseY * 2.0 - camera.position.y) * 0.04;
           camera.lookAt(scene.position);
           renderer.render(scene, camera);
-          requestAnimationFrame(animate);
+          universeRafId = requestAnimationFrame(animate);
         }
+        window._resumeUniverse3D = function () {
+          if (!universeAnimating) {
+            universeAnimating = true;
+            animate();
+          }
+        };
+        universeAnimating = true;
         animate();
       } catch (_) {}
     }
@@ -833,9 +894,9 @@
     document.getElementById("home-featured-slot").querySelectorAll("[data-home-open]").forEach(btn => {
       btn.addEventListener("click", () => setView("article", btn.getAttribute("data-home-open")));
     });
-    document.getElementById("games-fullscreen-btn").addEventListener("click", () => {
-      const wrap = document.getElementById("games-frame-wrap");
-      if (wrap && wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
+    document.getElementById("exclusive-exit-btn").addEventListener("click", exitExclusiveApp);
+    document.getElementById("exclusive-newtab-btn").addEventListener("click", () => {
+      if (state.activeAppId) openAppInNewTab(state.activeAppId);
     });
     document.getElementById("back-to-pubs").addEventListener("click", () => setView("publications"));
     document.getElementById("pub-search").addEventListener("input", e => {
@@ -855,7 +916,12 @@
       if (prose) prose.style.fontSize = state.fontSizePx + "px";
     });
     window.addEventListener("scroll", updateReadingProgress, { passive: true });
-    window.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (state.activeAppId) exitExclusiveApp();
+        else closeMenu();
+      }
+    });
 
     if ("requestIdleCallback" in window) {
       requestIdleCallback(initUniverse3D, { timeout: 500 });
