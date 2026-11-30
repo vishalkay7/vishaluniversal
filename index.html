@@ -629,7 +629,7 @@
         </div>
       `;
 
-      ["home", "publications", "article", "apps", "services", "about"].forEach(slotName => {
+      [state.view].forEach(slotName => {
         const el = document.getElementById("support-slot-" + slotName);
         if (!el) return;
         el.innerHTML = htmlStr;
@@ -788,6 +788,7 @@
       if (viewName === "article") renderArticle();
       if (viewName === "apps") renderAppsView();
       if (viewName === "services") renderServicesView();
+      renderSupportWidgets();
       updateReadingProgress();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -877,11 +878,7 @@
     }
 
     function pdfRequestBoxHtml(a) {
-      const mailto = `mailto:${AUTHOR_EMAIL}?subject=${encodeURIComponent("Original PDF Request: " + a.title)}&body=${encodeURIComponent("Hi Vishal,
-
-I enjoyed reading '" + a.title + "' on VishalUniverse and would love to receive the original PDF file (" + a.pdfFilename + ").
-
-Thanks!")}`;
+      const mailto = `mailto:${AUTHOR_EMAIL}?subject=${encodeURIComponent("Original PDF Request: " + a.title)}&body=${encodeURIComponent("Hi Vishal, I enjoyed reading " + a.title + " on VishalUniverse and would love to receive the original PDF file (" + a.pdfFilename + "). Thanks!")}`;
       return `
         <div class="rounded-2xl border border-cyan-400/30 bg-gradient-to-r from-cyan-500/10 via-slate-950/75 to-violet-500/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-0.5 min-w-0">
