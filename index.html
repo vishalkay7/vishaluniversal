@@ -7,6 +7,7 @@
   <meta name="description" content="Enter VishalUniverse—Hindi stories, Marathi &amp; English deep-dives, interactive HTML5 games &amp; mindfulness apps, plus creative &amp; AI services by Vishal Golekar." />
   <meta name="keywords" content="Vishal Golekar, VishalUniverse, Hindi Stories, Marathi Articles, English Essays, HTML5 Games, AI Video, Prompt Engineering" />
   <meta name="author" content="Vishal Golekar" />
+  <meta name="copyright" content="Copyright © 2026 Vishal Golekar. All Rights Reserved." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://vishalkay7.github.io/vishaluniverse/" />
 
@@ -222,6 +223,66 @@
       border-width: 0 !important;
       pointer-events: none;
     }
+    /* Security, Anti-Theft & Non-Intrusive Watermark Layer (Accessibility Preserved) */
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+    }
+    input, textarea, select, [contenteditable="true"], .allow-select {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      user-select: text !important;
+    }
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+    #article-prose img, figure img {
+      pointer-events: none;
+    }
+    .article-watermark-layer {
+      position: relative;
+    }
+    .article-watermark-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.045;
+      background-repeat: repeat;
+      background-size: 260px 180px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='180'%3E%3Ctext x='18' y='98' transform='rotate(-24 130 90)' fill='%2394a3b8' font-family='monospace' font-size='12' font-weight='700'%3E%C2%A9 Vishal Golekar %E2%80%A2 Protected%3C/text%3E%3C/svg%3E");
+    }
+    .article-watermark-layer > * {
+      position: relative;
+      z-index: 2;
+    }
+    #print-copyright-guard {
+      display: none;
+    }
+    @media print {
+      #site-header, #site-main, #site-footer, #floating-divine-dock, #menu-drawer, #exclusive-player, #security-toast {
+        display: none !important;
+      }
+      #print-copyright-guard {
+        display: flex !important;
+        min-height: 80vh;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 3rem;
+        color: #0f172a;
+        background: #ffffff;
+        font-family: sans-serif;
+      }
+    }
+    .like-btn.liked {
+      color: #fb7185;
+      border-color: rgba(251, 113, 133, 0.45);
+      background: rgba(244, 63, 94, 0.12);
+    }
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
@@ -295,6 +356,10 @@
             <span>About Website &amp; Author</span>
             <span class="text-xs text-slate-500">→</span>
           </button>
+          <button type="button" data-menu-view="legal" class="menu-item w-full flex items-center justify-between px-4 py-3 min-h-[44px] rounded-xl border border-transparent text-left text-sm font-medium text-rose-200 hover:bg-slate-900 transition">
+            <span>⚖️ Legal &amp; Copyright</span>
+            <span class="text-xs text-rose-400">🛡️</span>
+          </button>
         </div>
 
         <div class="pt-4 border-t border-slate-800 space-y-2">
@@ -332,8 +397,12 @@
               </p>
             </div>
           </div>
-          <div class="flex items-center justify-between gap-3 pt-1">
-            <span class="text-xs font-mono text-slate-400">7 min read • Vishal Golekar</span>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-like-id="warren-buffett-legacy-1930-2026" title="Like" aria-label="Like article" class="like-btn w-9 h-9 rounded-xl border border-slate-700/80 bg-slate-950/75 text-slate-300 hover:text-rose-300 text-xs flex items-center justify-center transition">♡</button>
+              <button type="button" data-share-id="warren-buffett-legacy-1930-2026" data-share-title="A Life Well Compounded: Celebrating Warren Buffett and the Lessons an Anxious World Needs Today (1930-2026)" title="Share" aria-label="Share article" class="w-9 h-9 rounded-xl border border-slate-700/80 bg-slate-950/75 text-slate-300 hover:text-cyan-300 text-xs flex items-center justify-center transition">↗</button>
+              <span class="text-[11px] font-mono text-slate-400 ml-1 hidden sm:inline">7 min read</span>
+            </div>
             <button id="home-read-suggested" type="button" data-home-open="warren-buffett-legacy-1930-2026" class="px-5 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950 font-bold text-xs sm:text-sm hover:opacity-95 transition whitespace-nowrap">
               Read New Article →
             </button>
@@ -358,12 +427,14 @@
             <button id="home-launch-adsquickly" type="button" class="flex-1 px-4 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-extrabold text-xs sm:text-sm hover:brightness-110 transition whitespace-nowrap">
               🎬 Launch Studio Free →
             </button>
-            <button id="home-newtab-adsquickly" type="button" class="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-amber-400/40 bg-slate-950/80 text-amber-200 text-xs font-semibold hover:border-amber-300 transition">
+            <button id="home-newtab-adsquickly" type="button" class="px-3 py-2.5 min-h-[44px] rounded-xl border border-amber-400/40 bg-slate-950/80 text-amber-200 text-xs font-semibold hover:border-amber-300 transition">
               New Tab ↗
             </button>
-            <button id="home-apps-category-link" type="button" class="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:border-cyan-300 transition">
-              Apps Menu →
+            <button id="home-apps-category-link" type="button" class="px-3 py-2.5 min-h-[44px] rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:border-cyan-300 transition">
+              Apps →
             </button>
+            <button type="button" data-like-id="adsquickly-studio" title="Like" aria-label="Like AdsQuickly" class="like-btn w-10 h-11 rounded-xl border border-slate-700/80 bg-slate-950/75 text-slate-300 hover:text-rose-300 text-xs flex items-center justify-center transition">♡</button>
+            <button type="button" data-share-id="adsquickly-studio" data-share-title="AdsQuickly — Ad Video Studio" title="Share" aria-label="Share AdsQuickly" class="w-10 h-11 rounded-xl border border-slate-700/80 bg-slate-950/75 text-slate-300 hover:text-cyan-300 text-xs flex items-center justify-center transition">↗</button>
           </div>
         </div>
       </div>
@@ -377,37 +448,49 @@
     </div>
     <div class="divide-y divide-slate-800/70">
       
-      <button type="button" data-home-open="story-mukti" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-900/80 transition flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3 min-w-0">
+      <div class="px-3 py-2.5 rounded-xl hover:bg-slate-900/80 transition flex items-center justify-between gap-2 group">
+        <button type="button" data-home-open="story-mukti" class="flex-1 text-left flex items-center gap-3 min-w-0">
           <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 font-mono text-[10px] shrink-0">हिन्दी</span>
           <span class="text-sm font-medium text-slate-100 group-hover:text-cyan-300 transition truncate">मुक्ति (Mukti)</span>
+        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-like-id="story-mukti" title="Like" aria-label="Like मुक्ति (Mukti)" class="like-btn w-8 h-8 rounded-lg border border-slate-800 bg-slate-950/70 text-slate-400 hover:text-rose-300 text-xs flex items-center justify-center transition">♡</button>
+          <button type="button" data-share-id="story-mukti" data-share-title="मुक्ति (Mukti)" title="Share" aria-label="Share मुक्ति (Mukti)" class="w-8 h-8 rounded-lg border border-slate-800 bg-slate-950/70 text-slate-400 hover:text-cyan-300 text-xs flex items-center justify-center transition">↗</button>
         </div>
-        <span class="text-xs font-mono text-slate-400 group-hover:text-cyan-300 shrink-0">6 min read →</span>
-      </button>
+      </div>
     
-      <button type="button" data-home-open="story-hooghly-ka-hisaab" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-900/80 transition flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3 min-w-0">
+      <div class="px-3 py-2.5 rounded-xl hover:bg-slate-900/80 transition flex items-center justify-between gap-2 group">
+        <button type="button" data-home-open="story-hooghly-ka-hisaab" class="flex-1 text-left flex items-center gap-3 min-w-0">
           <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 font-mono text-[10px] shrink-0">हिन्दी</span>
           <span class="text-sm font-medium text-slate-100 group-hover:text-cyan-300 transition truncate">हुगली का हिसाब</span>
+        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-like-id="story-hooghly-ka-hisaab" title="Like" aria-label="Like हुगली का हिसाब" class="like-btn w-8 h-8 rounded-lg border border-slate-800 bg-slate-950/70 text-slate-400 hover:text-rose-300 text-xs flex items-center justify-center transition">♡</button>
+          <button type="button" data-share-id="story-hooghly-ka-hisaab" data-share-title="हुगली का हिसाब" title="Share" aria-label="Share हुगली का हिसाब" class="w-8 h-8 rounded-lg border border-slate-800 bg-slate-950/70 text-slate-400 hover:text-cyan-300 text-xs flex items-center justify-center transition">↗</button>
         </div>
-        <span class="text-xs font-mono text-slate-400 group-hover:text-cyan-300 shrink-0">7 min read →</span>
-      </button>
+      </div>
     
-      <button type="button" data-home-open="the-silent-director" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-900/80 transition flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3 min-w-0">
+      <div class="px-3 py-2.5 rounded-xl hover:bg-slate-900/80 transition flex items-center justify-between gap-2 group">
+        <button type="button" data-home-open="the-silent-director" class="flex-1 text-left flex items-center gap-3 min-w-0">
           <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 font-mono text-[10px] shrink-0">English</span>
           <span class="text-sm font-medium text-slate-100 group-hover:text-cyan-300 transition truncate">The Silent Director: Who Is Actually Scripting India&#x27;s Emotions?</span>
+        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-like-id="the-silent-director" title="Like" aria-label="Like The Silent Director: Who Is Actually Scripting India&#x27;s Emotions?" class="like-btn w-8 h-8 rounded-lg border border-slate-800 bg-slate-950/70 text-slate-400 hover:text-rose-300 text-xs flex items-center justify-center transition">♡</button>
+          <button type="button" data-share-id="the-silent-director" data-share-title="The Silent Director: Who Is Actually Scripting India&#x27;s Emotions?" title="Share" aria-label="Share The Silent Director: Who Is Actually Scripting India&#x27;s Emotions?" class="w-8 h-8 rounded-lg border border-slate-800 bg-slate-950/70 text-slate-400 hover:text-cyan-300 text-xs flex items-center justify-center transition">↗</button>
         </div>
-        <span class="text-xs font-mono text-slate-400 group-hover:text-cyan-300 shrink-0">7 min read →</span>
-      </button>
+      </div>
     
-      <button type="button" data-home-open="udhar-ghetlela-mukhavat-mr" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-900/80 transition flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3 min-w-0">
+      <div class="px-3 py-2.5 rounded-xl hover:bg-slate-900/80 transition flex items-center justify-between gap-2 group">
+        <button type="button" data-home-open="udhar-ghetlela-mukhavat-mr" class="flex-1 text-left flex items-center gap-3 min-w-0">
           <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 font-mono text-[10px] shrink-0">मराठी</span>
           <span class="text-sm font-medium text-slate-100 group-hover:text-cyan-300 transition truncate">उधार घेतलेला मुखवटा: इंग्रजीची अस्खलितता म्हणजेच मूळ बुद्धिमत्ता हा भारतातील &#x27;कथित विचारवंतांचा&#x27; गैरसमज का आहे?</span>
+        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-like-id="udhar-ghetlela-mukhavat-mr" title="Like" aria-label="Like उधार घेतलेला मुखवटा: इंग्रजीची अस्खलितता म्हणजेच मूळ बुद्धिमत्ता हा भारतातील &#x27;कथित विचारवंतांचा&#x27; गैरसमज का आहे?" class="like-btn w-8 h-8 rounded-lg border border-slate-800 bg-slate-950/70 text-slate-400 hover:text-rose-300 text-xs flex items-center justify-center transition">♡</button>
+          <button type="button" data-share-id="udhar-ghetlela-mukhavat-mr" data-share-title="उधार घेतलेला मुखवटा: इंग्रजीची अस्खलितता म्हणजेच मूळ बुद्धिमत्ता हा भारतातील &#x27;कथित विचारवंतांचा&#x27; गैरसमज का आहे?" title="Share" aria-label="Share उधार घेतलेला मुखवटा: इंग्रजीची अस्खलितता म्हणजेच मूळ बुद्धिमत्ता हा भारतातील &#x27;कथित विचारवंतांचा&#x27; गैरसमज का आहे?" class="w-8 h-8 rounded-lg border border-slate-800 bg-slate-950/70 text-slate-400 hover:text-cyan-300 text-xs flex items-center justify-center transition">↗</button>
         </div>
-        <span class="text-xs font-mono text-slate-400 group-hover:text-cyan-300 shrink-0">8 min read →</span>
-      </button>
+      </div>
     
     </div>
   </div>
@@ -430,6 +513,7 @@
           <button id="hero-open-services" type="button" class="hover:text-amber-300 transition">★ Services</button>
           <button id="hero-surprise-btn" type="button" class="hover:text-emerald-300 transition">🎲 Surprise Read</button>
           <button id="home-open-about" type="button" class="hover:text-cyan-300 transition">ℹ️ About Website</button>
+          <button id="home-open-legal" type="button" class="hover:text-rose-300 transition">⚖️ Legal &amp; Copyright</button>
         </div>
       </div>
 
@@ -472,7 +556,7 @@
         </div>
       </div>
 
-      <article id="article-container" class="hud-panel rounded-3xl p-4 sm:p-8 lg:p-12 space-y-7"></article>
+      <article id="article-container" class="hud-panel article-watermark-layer rounded-3xl p-4 sm:p-8 lg:p-12 space-y-7"></article>
 
       <div id="support-slot-article"></div>
     </section>
@@ -569,15 +653,134 @@
       <div id="support-slot-about"></div>
     </section>
 
+    <!-- VIEW: LEGAL & COPYRIGHT -->
+    <section id="view-legal" class="hidden space-y-6">
+      <div class="hud-panel rounded-3xl p-6 sm:p-10 space-y-5 border border-rose-500/35 bg-gradient-to-br from-slate-950/95 via-[#130d19]/95 to-slate-950/95">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-rose-400/40 bg-rose-500/15 text-xs font-mono text-rose-200">
+            🛡️ INTELLECTUAL PROPERTY &amp; ANTI-THEFT NOTICE
+          </span>
+          <span class="text-xs font-mono text-slate-400">Effective: 2026 • VishalUniverse</span>
+        </div>
+
+        <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+          Legal, Copyright &amp; Content Protection Notice
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+          All <strong class="text-white">content and technology</strong> published on <strong class="text-cyan-300">VishalUniverse</strong> are the <strong class="text-amber-300">exclusive intellectual property of Vishal Golekar</strong>. Every work hosted here carries verifiable authorship, timestamped archival records, and embedded attribution.
+        </p>
+
+        <div class="rounded-2xl border border-rose-400/40 bg-rose-500/10 p-5 space-y-2">
+          <div class="font-mono text-xs font-bold uppercase tracking-wider text-rose-300">⚠️ Strict Prohibition &amp; Notice of Enforcement</div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Originality takes months of discipline; theft takes a moment—and leaves a permanent trail. No content or technology from this website may be copied, scraped, mirrored, cloned, republished, or commercially exploited in whole or in part <strong class="text-white">without prior written consent from Vishal Golekar</strong>. Unauthorized extraction triggers immediate DMCA takedowns, host-level escalation, and formal legal remedies.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-5 space-y-2">
+            <h2 class="font-display text-base font-bold text-white">Applicable Legal Protections</h2>
+            <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 list-disc pl-5">
+              <li><strong class="text-white">Indian Copyright Act, 1957</strong> (including Sections 13, 14, 51 &amp; 63 covering original literary works, software, and infringement remedies).</li>
+              <li><strong class="text-white">Information Technology Act, 2000</strong> (Sections 43 &amp; 66 against unauthorized extraction, cloning, or tampering).</li>
+              <li><strong class="text-white">Berne Convention &amp; DMCA</strong> international copyright enforcement and hosting takedown procedures.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-5 space-y-2">
+            <h2 class="font-display text-base font-bold text-white">Active Site Protections</h2>
+            <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 list-disc pl-5">
+              <li>Non-intrusive forensic &amp; visual watermarking across articles and Free studio exports.</li>
+              <li>Copy, drag, print-to-PDF, and unauthorized third-party iframe embedding guards.</li>
+              <li>Timestamped source archives and original PDFs maintained as proof of authorship.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2">
+          <h2 class="font-display text-lg font-bold text-white">Official Policy &amp; Consent Documents</h2>
+          <p class="text-xs sm:text-sm text-slate-400">View or download the official documents governing copyright, DMCA takedowns, and written licensing consent:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="font-mono text-[10px] text-rose-300 uppercase">Document 01</div>
+                <div class="font-display text-sm font-bold text-white mt-1">Copyright &amp; DMCA Takedown Policy</div>
+                <p class="text-xs text-slate-400 mt-1">Formal takedown procedure and infringement notice standards.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-legal-doc="dmca" class="flex-1 px-3 py-2 rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/20 transition">Read</button>
+                <button type="button" data-legal-dl="dmca" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-slate-200 text-xs hover:border-cyan-400/50 transition">Download .txt</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="font-mono text-[10px] text-amber-300 uppercase">Document 02</div>
+                <div class="font-display text-sm font-bold text-white mt-1">Written Consent &amp; Licensing Terms</div>
+                <p class="text-xs text-slate-400 mt-1">Required terms for syndication, citation, or commercial reuse.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-legal-doc="license" class="flex-1 px-3 py-2 rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/20 transition">Read</button>
+                <button type="button" data-legal-dl="license" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-slate-200 text-xs hover:border-cyan-400/50 transition">Download .txt</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="font-mono text-[10px] text-emerald-300 uppercase">Document 03</div>
+                <div class="font-display text-sm font-bold text-white mt-1">Author Ownership Declaration</div>
+                <p class="text-xs text-slate-400 mt-1">Signed declaration of original creation by Vishal Golekar.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-legal-doc="declaration" class="flex-1 px-3 py-2 rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/20 transition">Read</button>
+                <button type="button" data-legal-dl="declaration" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-slate-200 text-xs hover:border-cyan-400/50 transition">Download .txt</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="legal-doc-viewer" class="hidden rounded-2xl border border-cyan-500/35 bg-slate-950/95 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="legal-doc-title" class="font-display text-sm font-bold text-cyan-300"></span>
+              <button type="button" id="legal-doc-close" class="px-2.5 py-1 rounded-lg border border-slate-700 text-xs text-slate-300 hover:text-white">Close ✕</button>
+            </div>
+            <pre id="legal-doc-body" class="allow-select whitespace-pre-wrap font-mono text-xs text-slate-300 leading-relaxed max-h-72 overflow-y-auto"></pre>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="mailto:vishalg.main@gmail.com?subject=Written%20Copyright%20Consent%20%2F%20Licensing%20Request%20-%20VishalUniverse" class="px-5 py-3 min-h-[44px] inline-flex items-center rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-bold text-sm hover:brightness-110 transition">
+            Request Written Consent ✉
+          </a>
+          <span class="text-xs text-slate-400">Inquiries &amp; Takedowns: <span class="allow-select font-mono text-cyan-300">vishalg.main@gmail.com</span></span>
+        </div>
+      </div>
+
+      <div id="support-slot-legal"></div>
+    </section>
+
   </main>
 
   <!-- Clean Bottom Footer -->
   <footer id="site-footer" class="relative z-10 border-t border-cyan-500/15 bg-[#02030a]/85 backdrop-blur-xl mt-10">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-center text-xs sm:text-sm text-slate-300 space-y-1">
       <div>© 2026 <strong class="text-white">Vishal Golekar</strong>. All content rights are exclusively owned by Vishal Golekar.</div>
-      <div class="text-xs text-slate-400">PDF Requests &amp; Inquiries: <a href="mailto:vishalg.main@gmail.com" class="text-cyan-300 underline">vishalg.main@gmail.com</a> • UPI: <span class="font-mono text-amber-300">vrajalwaysbest@oksbi</span></div>
+      <div class="text-xs text-slate-400">PDF Requests &amp; Inquiries: <a href="mailto:vishalg.main@gmail.com" class="text-cyan-300 underline">vishalg.main@gmail.com</a> • UPI: <span class="font-mono text-amber-300">vrajalwaysbest@oksbi</span> • <button type="button" id="footer-open-legal" class="text-rose-300 underline hover:text-rose-200">Legal &amp; Copyright</button></div>
     </div>
   </footer>
+
+  <!-- PRINT-TO-PDF GUARD -->
+  <div id="print-copyright-guard">
+    <div>
+      <h1 style="font-size:24px;font-weight:700;margin-bottom:8px;">© 2026 Vishal Golekar • VishalUniverse</h1>
+      <p style="font-size:14px;color:#334155;">Unauthorized printing, PDF export, or reproduction of this content is strictly prohibited without prior written consent from Vishal Golekar (vishalg.main@gmail.com).</p>
+    </div>
+  </div>
+
+  <!-- NON-INTRUSIVE SECURITY TOAST -->
+  <div id="security-toast" role="status" aria-live="polite" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-full border border-amber-400/50 bg-slate-950/95 text-xs font-mono text-amber-200 shadow-xl pointer-events-none">
+    🛡️ © Vishal Golekar • Protected Content (See Legal &amp; Copyright)
+  </div>
 
   <!-- ALWAYS-VISIBLE COMPACT GLOWING DOCK FOR DIVINE GRANTHS -->
   <div id="floating-divine-dock" class="fixed bottom-5 right-4 z-40 flex items-center gap-2">
@@ -662,11 +865,32 @@
     ];
 
     const SUPPORT_HOOKS = [
-      "Did that story or game hit the spot? Fuel the next crazy chapter with a ₹21 Cosmic Chai! ☕🚀",
-      "No paywalls, no annoying popups—just pure stories & 3D worlds. Drop a quick UPI high-five! ✨",
-      "Your ₹51 Espresso keeps the late-night thrillers, essays, and 3D games flowing. ⚡",
-      "Liked the vibe? Treat Vishal to a chai via UPI and unlock good karma across the universe! 🌌"
+      "Every story, essay, and interactive app here is crafted through weeks of research and late nights for a clean, ad-free, first-class experience. Please appreciate the author with a small contribution. ☕",
+      "No paywalls, no clutter—just heartfelt writing, sacred Granths, and handcrafted tools built with care. If it moved or helped you, please appreciate Vishal with a contribution. ✨",
+      "Behind every line and 3D scene are countless hours of solitary work to keep this universe free and refined for you. Your small contribution keeps it thriving. 🤍",
+      "Liked the craft and calm experience? Treat Vishal to a coffee via UPI and help power the next story, essay, or interactive studio. 🚀"
     ];
+
+    let likedIds = [];
+    try { likedIds = JSON.parse(localStorage.getItem("vu_likes") || "[]"); } catch (_) { likedIds = []; }
+
+    function likeShareHtml(id, title) {
+      const isLiked = likedIds.includes(id);
+      const safeTitle = String(title || "").replace(/"/g, "&quot;");
+      return `
+        <button type="button" data-like-id="${id}" title="Like" aria-label="Like ${safeTitle}" class="like-btn ${isLiked ? "liked" : ""} w-9 h-9 rounded-xl border border-slate-700/80 bg-slate-950/75 text-slate-300 hover:text-rose-300 text-xs flex items-center justify-center transition shrink-0">${isLiked ? "❤️" : "♡"}</button>
+        <button type="button" data-share-id="${id}" data-share-title="${safeTitle}" title="Share" aria-label="Share ${safeTitle}" class="w-9 h-9 rounded-xl border border-slate-700/80 bg-slate-950/75 text-slate-300 hover:text-cyan-300 text-xs flex items-center justify-center transition shrink-0">↗</button>
+      `;
+    }
+
+    function syncLikeButtons() {
+      document.querySelectorAll("[data-like-id]").forEach(btn => {
+        const id = btn.getAttribute("data-like-id");
+        const active = likedIds.includes(id);
+        btn.classList.toggle("liked", active);
+        btn.textContent = active ? "❤️" : "♡";
+      });
+    }
 
     const state = {
       view: "home",
@@ -765,7 +989,47 @@
         el.querySelectorAll("[data-tip-amt]").forEach(btn => {
           btn.addEventListener("click", () => {
             state.selectedTip = Number(btn.getAttribute("data-tip-amt"));
-            renderSupportWidgets();
+            document.addEventListener("click", async e => {
+      const likeBtn = e.target.closest("[data-like-id]");
+      if (likeBtn) {
+        e.stopPropagation();
+        const id = likeBtn.getAttribute("data-like-id");
+        if (likedIds.includes(id)) {
+          likedIds = likedIds.filter(x => x !== id);
+        } else {
+          likedIds.push(id);
+        }
+        try { localStorage.setItem("vu_likes", JSON.stringify(likedIds)); } catch (_) {}
+        syncLikeButtons();
+        return;
+      }
+      const shareBtn = e.target.closest("[data-share-id]");
+      if (shareBtn) {
+        e.stopPropagation();
+        const title = shareBtn.getAttribute("data-share-title") || "VishalUniverse";
+        const url = "https://vishalkay7.github.io/vishaluniverse/";
+        const text = `${title} — Read & experience on VishalUniverse by Vishal Golekar`;
+        if (navigator.share) {
+          try { await navigator.share({ title, text, url }); return; } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(`${text}
+${url}`);
+          const t = document.getElementById("security-toast");
+          if (t) {
+            t.textContent = "🔗 Share link copied!";
+            t.classList.remove("hidden");
+            setTimeout(() => {
+              t.classList.add("hidden");
+              t.textContent = "🛡️ © Vishal Golekar • Protected Content (See Legal & Copyright)";
+            }, 2000);
+          }
+        } catch (_) {}
+      }
+    });
+
+    syncLikeButtons();
+    renderSupportWidgets();
           });
         });
         el.querySelectorAll("[data-copy-upi]").forEach(btn => {
@@ -906,7 +1170,7 @@
     function setView(viewName, itemId) {
       state.view = viewName;
       if (itemId) state.activeArticleId = itemId;
-      ["home", "publications", "article", "apps", "spiritual", "services", "about"].forEach(v => {
+      ["home", "publications", "article", "apps", "spiritual", "services", "about", "legal"].forEach(v => {
         const el = document.getElementById("view-" + v);
         if (el) el.classList.toggle("hidden", v !== viewName);
       });
@@ -999,9 +1263,12 @@
             <h2 class="font-display text-base sm:text-xl font-bold text-white leading-snug">${a.title}</h2>
             <p class="text-xs sm:text-sm text-slate-300">${a.subtitle}</p>
           </div>
-          <button type="button" data-open-article="${a.id}" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950 font-semibold text-sm shrink-0 hover:opacity-95 transition">
-            ${a.type === "story" ? "Read Story →" : "Open Article →"}
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            ${likeShareHtml(a.id, a.title)}
+            <button type="button" data-open-article="${a.id}" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950 font-semibold text-sm hover:opacity-95 transition">
+              ${a.type === "story" ? "Read Story →" : "Open Article →"}
+            </button>
+          </div>
         </div>
       `).join("");
 
@@ -1055,7 +1322,10 @@
               <span class="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">${a.language}</span>
               <span class="text-amber-300">${a.category}</span>
             </div>
-            <span class="text-slate-400">Credit: ${a.author}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400">Credit: ${a.author}</span>
+              ${likeShareHtml(a.id, a.title)}
+            </div>
           </div>
           <h1 class="font-display text-xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">${a.title}</h1>
           <p class="text-slate-300 italic text-sm sm:text-lg leading-relaxed">${a.subtitle}</p>
@@ -1068,6 +1338,17 @@
         </div>
 
         <div class="border-t border-cyan-500/20 pt-5 space-y-4">
+          <div class="rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-500/10 via-slate-950/60 to-violet-500/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed m-0">
+              <strong class="text-amber-200">Crafted with care:</strong> Vishal Golekar has invested extensive research and effort to keep this experience ad-free and first-class. If you enjoyed it, please appreciate the author with a small contribution.
+            </p>
+            <div class="flex items-center gap-2 shrink-0">
+              ${likeShareHtml(a.id, a.title)}
+              <button type="button" onclick="document.getElementById('support-slot-article').scrollIntoView({behavior:'smooth'})" class="px-3.5 py-2 rounded-xl bg-amber-400/90 text-slate-950 font-bold text-xs hover:bg-amber-300 transition whitespace-nowrap">
+                ☕ Appreciate Author
+              </button>
+            </div>
+          </div>
           ${pdfRequestBoxHtml(a)}
           <div class="flex items-center justify-between gap-3 pt-2">
             <button type="button" id="reader-next-btn" class="w-full sm:w-auto ml-auto px-5 py-3 min-h-[44px] rounded-xl border border-violet-400/45 bg-violet-500/15 text-violet-100 font-semibold text-xs sm:text-sm hover:border-violet-300 transition">
@@ -1169,7 +1450,10 @@
         return `
         <div class="hud-panel rounded-2xl p-5 flex flex-col justify-between gap-4 border ${cardBorder}">
           <div class="space-y-2">
-            <span class="inline-block font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${tagStyle}">${app.tag}</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-block font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${tagStyle}">${app.tag}</span>
+              <div class="flex items-center gap-1.5">${likeShareHtml(app.id, app.title)}</div>
+            </div>
             <h2 class="font-display text-base sm:text-lg font-bold text-white leading-snug">${app.title}</h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${app.desc}</p>
           </div>
@@ -1199,7 +1483,10 @@
       grid.innerHTML = items.map(app => `
         <div class="hud-panel rounded-2xl p-5 flex flex-col justify-between gap-4 border border-amber-400/40 bg-gradient-to-br from-amber-500/10 via-slate-950/90 to-orange-500/10">
           <div class="space-y-2">
-            <span class="inline-block font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">${app.tag}</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-block font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">${app.tag}</span>
+              <div class="flex items-center gap-1.5">${likeShareHtml(app.id, app.title)}</div>
+            </div>
             <h2 class="font-display text-base font-bold text-white leading-snug">${app.title}</h2>
             <p class="text-xs text-slate-300 leading-relaxed">${app.desc}</p>
           </div>
@@ -1386,6 +1673,132 @@
     document.getElementById("hero-open-spiritual").addEventListener("click", () => setView("spiritual"));
     document.getElementById("hero-open-services")?.addEventListener("click", () => setView("services"));
     document.getElementById("home-open-about")?.addEventListener("click", () => setView("about"));
+    document.getElementById("home-open-legal")?.addEventListener("click", () => setView("legal"));
+    document.getElementById("footer-open-legal")?.addEventListener("click", () => setView("legal"));
+
+    const LEGAL_DOCS = {
+      dmca: {
+        filename: "VishalUniverse_Copyright_DMCA_Policy.txt",
+        title: "Copyright & DMCA Takedown Policy — VishalUniverse",
+        body: `VISHALUNIVERSE — COPYRIGHT & DMCA TAKEDOWN POLICY
+Effective Date: 2026 | Owner: Vishal Golekar
+Contact: vishalg.main@gmail.com
+
+1. EXCLUSIVE OWNERSHIP
+All content and technology published on VishalUniverse are protected under the Indian Copyright Act, 1957, the Information Technology Act, 2000, and international Berne Convention / DMCA treaties.
+
+2. ZERO UNAUTHORIZED REPRODUCTION
+Scraping, mirroring, copying, removing watermarks, or redistributing any content or technology without prior written consent from Vishal Golekar is strictly prohibited.
+
+3. ENFORCEMENT & TAKEDOWN NOTICE
+Every asset is backed by timestamped archival proof. Unauthorized use triggers immediate DMCA Takedown Notices and formal escalation to hosts, registrars, and search engines.`
+      },
+      license: {
+        filename: "VishalUniverse_Licensing_Consent_Form.txt",
+        title: "Written Consent & Commercial Licensing Terms",
+        body: `VISHALUNIVERSE — WRITTEN CONSENT & LICENSING TERMS
+Licensor: Vishal Golekar | Email: vishalg.main@gmail.com
+
+1. REQUIREMENT OF WRITTEN CONSENT
+Any republication, translation, commercial embedding, or licensing of content and technology from VishalUniverse requires explicit written consent from Vishal Golekar.
+
+2. PROHIBITED AUTOMATED & AI INGESTION
+Automated crawling, dataset harvesting, or commercial AI training on VishalUniverse content and technology without a written license is strictly prohibited.
+
+3. HOW TO REQUEST CONSENT
+Email vishalg.main@gmail.com with your full name/organization, exact requested material, intended platform, and duration.`
+      },
+      declaration: {
+        filename: "VishalUniverse_Ownership_Declaration.txt",
+        title: "Author Ownership Declaration — Vishal Golekar",
+        body: `DIGITAL OWNERSHIP & AUTHORSHIP DECLARATION
+
+I, Vishal Golekar, hereby declare sole authorship and exclusive intellectual property ownership over all content and technology hosted on VishalUniverse (https://vishalkay7.github.io/vishaluniverse/).
+
+Timestamped original source archives and master files are retained by the author as primary proof of creation.
+
+Author: Vishal Golekar
+Email: vishalg.main@gmail.com | UPI: vrajalwaysbest@oksbi`
+      }
+    };
+
+    document.querySelectorAll("[data-legal-doc]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const doc = LEGAL_DOCS[btn.getAttribute("data-legal-doc")];
+        if (!doc) return;
+        document.getElementById("legal-doc-title").textContent = doc.title;
+        document.getElementById("legal-doc-body").textContent = doc.body;
+        document.getElementById("legal-doc-viewer").classList.remove("hidden");
+      });
+    });
+    document.getElementById("legal-doc-close")?.addEventListener("click", () => {
+      document.getElementById("legal-doc-viewer").classList.add("hidden");
+    });
+    document.querySelectorAll("[data-legal-dl]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const doc = LEGAL_DOCS[btn.getAttribute("data-legal-dl")];
+        if (!doc) return;
+        const blob = new Blob([doc.body], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = doc.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    });
+
+    // Accessibility-Preserving Anti-Theft & Copy Deterrent Layer
+    (function initContentProtection() {
+      let toastTimer = null;
+      function showSecurityToast() {
+        const t = document.getElementById("security-toast");
+        if (!t) return;
+        t.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
+      }
+      function isEditable(target) {
+        return Boolean(target && target.closest && target.closest("input, textarea, select, [contenteditable='true'], .allow-select"));
+      }
+
+      document.addEventListener("contextmenu", e => {
+        if (!isEditable(e.target)) {
+          e.preventDefault();
+          showSecurityToast();
+        }
+      });
+      document.addEventListener("dragstart", e => {
+        if (e.target && e.target.tagName === "IMG") e.preventDefault();
+      });
+      document.addEventListener("copy", e => {
+        if (!isEditable(e.target)) {
+          e.preventDefault();
+          showSecurityToast();
+        }
+      });
+      document.addEventListener("cut", e => {
+        if (!isEditable(e.target)) e.preventDefault();
+      });
+      document.addEventListener("keydown", e => {
+        if (isEditable(e.target)) return;
+        const mod = e.ctrlKey || e.metaKey;
+        const k = (e.key || "").toLowerCase();
+        if (e.key === "F12" || (mod && e.shiftKey && ["i", "j", "c"].includes(k)) || (mod && ["u", "s", "p", "c", "x"].includes(k))) {
+          e.preventDefault();
+          showSecurityToast();
+        }
+      });
+
+      // Unauthorized third-party iframe guard
+      try {
+        if (window.top !== window.self && window.top.location.hostname !== window.location.hostname) {
+          document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#02030a;color:#f8fafc;font-family:sans-serif;text-align:center;padding:24px;"><div><h1 style="font-size:24px;margin-bottom:8px;">© 2026 Vishal Golekar • VishalUniverse</h1><p style="color:#94a3b8;margin-bottom:16px;">Unauthorized framing detected. Please visit the official site directly.</p><a href="https://vishalkay7.github.io/vishaluniverse/" target="_top" style="color:#22d3ee;text-decoration:underline;">Open Official VishalUniverse →</a></div></div>';
+        }
+      } catch (_) {}
+    })();
     document.querySelectorAll("[data-about-jump]").forEach(btn => {
       btn.addEventListener("click", () => setView(btn.getAttribute("data-about-jump")));
     });
