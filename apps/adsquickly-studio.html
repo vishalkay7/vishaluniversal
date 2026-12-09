@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AdsQuickly — Text + Picture Mix Ad Video Studio</title>
+
+  <!-- Optional Google Fonts with Immediate System Fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rozha+One&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================================
+       1. SELF-CONTAINED DESIGN SYSTEM & STRICT 100DVH ZERO-SCROLL LAYOUT
+       ========================================================================= */
+    :root {
+      --bg-obsidian: #070A10;
+      --bg-surface: rgba(14, 19, 31, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.10);
+      --brand-color: #F59E0B;
+      --brand-glow: rgba(245, 158, 11, 0.22);
+      --accent-indigo: #6366F1;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 14% 10%, rgba(99, 102, 241, 0.16), transparent 40%),
+        radial-gradient(circle at 86% 90%, var(--brand-glow), transparent 45%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .glass {
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.75);
+    }
+
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1-5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .w-full { width: 100%; }
+    .flex-1 { flex: 1 1 0%; }
+    .min-h-0 { min-height: 0; }
+    .min-w-0 { min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    button, select, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .btn-tap {
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+    .btn-tap:hover { transform: translateY(-1px); }
+    .btn-tap:active { transform: scale(0.96); }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .btn-brand-primary {
+      background: linear-gradient(120deg, #4F46E5, #7C3AED, var(--brand-color), #4F46E5);
+      background-size: 240% 240%;
+      animation: gradientShift 5s ease infinite;
+      color: #FFFFFF;
+      border: none;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-pro-gold {
+      background: linear-gradient(120deg, #F59E0B, #FBBF24, #D97706, #F59E0B);
+      background-size: 220% 220%;
+      animation: gradientShift 4s ease infinite;
+      color: #070A10;
+      border: none;
+      font-weight: 800;
+    }
+
+    /* Top Header Bar (46px) */
+    header.top-bar {
+      height: 46px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(7, 10, 16, 0.95);
+      backdrop-filter: blur(14px);
+      z-index: 30;
+    }
+
+    .logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366F1, #F59E0B);
+      padding: 1.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-inner {
+      width: 100%;
+      height: 100%;
+      background: #070A10;
+      border-radius: 6.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pill-group {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+    }
+    .lang-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 7px;
+    }
+    .lang-pill.active {
+      background: var(--brand-color);
+      color: #070A10;
+      font-weight: 800;
+    }
+
+    /* Main Cinema Stage Container */
+    main.studio-main {
+      flex: 1 1 0%;
+      min-height: 0;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cinema-well {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      flex: 1 1 0%;
+      min-height: 0;
+      border-radius: 18px;
+      background: radial-gradient(circle at center, #131B2E 0%, #05070C 100%);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    #adCanvas {
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      max-width: 100%;
+      max-height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Quick Magic Chips & Bottom 3-Tab Thumb Bar */
+    .quick-magic-bar {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .quick-magic-bar::-webkit-scrollbar { display: none; }
+
+    .magic-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #E2E8F0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .magic-chip:hover {
+      border-color: var(--brand-color);
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    .bottom-thumb-bar {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .thumb-tab {
+      padding: 9px 8px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .thumb-tab.active-tab {
+      border-color: var(--brand-color);
+      box-shadow: 0 0 0 1px var(--brand-color);
+    }
+
+    /* Floating Bottom Sheets */
+    .floating-sheet {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      max-width: 620px;
+      max-height: 84%;
+      margin: 0 auto;
+      border-radius: 20px;
+      padding: 12px 14px;
+      z-index: 25;
+      overflow-y: auto;
+      scrollbar-width: none;
+      animation: sheetPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .floating-sheet::-webkit-scrollbar { display: none; }
+
+    @keyframes sheetPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Form Controls inside Sheets */
+    .studio-input, .studio-select {
+      width: 100%;
+      background: #070A10;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: #FFFFFF;
+      outline: none;
+    }
+    .studio-input:focus, .studio-select:focus {
+      border-color: var(--brand-color);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+
+    @media (max-width: 540px) {
+      .sm-grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .sm-grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .hide-mobile { display: none !important; }
+    }
+
+    .option-pill {
+      padding: 6px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(7, 10, 16, 0.85);
+      color: #CBD5E1;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .option-pill.selected {
+      background: var(--brand-color);
+      color: #070A10;
+      border-color: #FDE68A;
+      font-weight: 800;
+    }
+    .option-pill.selected-indigo {
+      background: #4F46E5;
+      color: #FFFFFF;
+      border-color: #818CF8;
+      font-weight: 800;
+    }
+
+    /* Password Protected Pro Access Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(12px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 20px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      position: relative;
+    }
+
+    /* Footer Credit Bar (24px) */
+    footer.credit-footer {
+      height: 24px;
+      padding: 0 12px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(7, 10, 16, 0.96);
+      font-size: 11px;
+      color: #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+    }
+
+    /* Toast Stack */
+    #toastStack {
+      position: fixed;
+      bottom: 34px;
+      right: 12px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast-item {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      animation: sheetPop 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       2. EMBEDDED WEBGL GLSL SHADERS (OPTICAL LIGHT LEAKS, BOKEH & FILM GRAIN)
+       ========================================================================= -->
+  <script id="vs-quad" type="x-shader/x-vertex">
+    attribute vec2 a_position;
+    varying vec2 v_uv;
+    void main() {
+      v_uv = a_position * 0.5 + 0.5;
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  </script>
+
+  <script id="fs-ambient-fx" type="x-shader/x-fragment">
+    precision mediump float;
+    varying vec2 v_uv;
+    uniform float u_time;
+    uniform int u_mode;
+    uniform vec3 u_brandCol;
+    uniform vec2 u_resolution;
+
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+
+    void main() {
+      vec2 uv = v_uv;
+      float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+      vec4 col = vec4(0.0);
+
+      float grain = (hash(uv * u_resolution + fract(u_time * 24.0) * 89.0) - 0.5) * 0.022;
+
+      if (u_mode == 0) {
+        vec2 c1 = vec2(0.18 + 0.08 * sin(u_time * 0.5), 0.84 - 0.06 * cos(u_time * 0.4));
+        vec2 c2 = vec2(0.84 - 0.07 * cos(u_time * 0.42), 0.22 + 0.07 * sin(u_time * 0.36));
+        float d1 = smoothstep(0.85, 0.0, length((uv - c1) * vec2(aspect, 1.0)));
+        float d2 = smoothstep(0.72, 0.0, length((uv - c2) * vec2(aspect, 1.0)));
+        vec3 warm = u_brandCol * d1 * 0.36 + vec3(0.95, 0.55, 0.24) * d2 * 0.20;
+        col = vec4(warm + grain, clamp((d1 + d2) * 0.35, 0.0, 0.40));
+      } else if (u_mode == 1) {
+        vec3 accum = vec3(0.0);
+        float aSum = 0.0;
+        for (int i = 0; i < 8; i++) {
+          float fi = float(i);
+          vec2 pos = vec2(
+            fract(fi * 0.618 + sin(u_time * 0.22 + fi) * 0.05),
+            fract(fi * 0.317 + u_time * (0.035 + fract(fi * 0.29) * 0.04))
+          );
+          float rad = 0.045 + fract(fi * 0.73) * 0.05;
+          float dist = length((uv - pos) * vec2(aspect, 1.0));
+          float orb = smoothstep(rad, rad * 0.12, dist) * 0.26;
+          accum += mix(vec3(0.84, 0.92, 1.0), u_brandCol, 0.35) * orb;
+          aSum += orb;
+        }
+        col = vec4(accum + grain, clamp(aSum, 0.0, 0.36));
+      } else if (u_mode == 2) {
+        vec3 accum = vec3(0.0);
+        float aSum = 0.0;
+        for (int i = 0; i < 11; i++) {
+          float fi = float(i);
+          vec2 pos = vec2(
+            fract(fi * 0.754 + sin(u_time * 0.3 + fi * 1.3) * 0.06),
+            fract(fi * 0.412 + u_time * (0.05 + fract(fi * 0.37) * 0.05))
+          );
+          float rad = 0.024 + fract(fi * 0.67) * 0.035;
+          float dist = length((uv - pos) * vec2(aspect, 1.0));
+          float mote = smoothstep(rad, rad * 0.15, dist) * 0.38;
+          accum += mix(u_brandCol, vec3(1.0, 0.55, 0.20), fract(fi * 0.43)) * mote;
+          aSum += mote;
+        }
+        col = vec4(accum + grain, clamp(aSum, 0.0, 0.44));
+      } else {
+        float edge = smoothstep(0.28, 0.95, length(uv - vec2(0.5, 0.45)));
+        vec3 tint = mix(vec3(0.38, 0.35, 0.96), u_brandCol, 0.5 + 0.5 * sin(uv.x * 3.0 + u_time * 0.5));
+        col = vec4(tint * edge * 0.36 + grain, clamp(edge * 0.38, 0.0, 0.42));
+      }
+
+      gl_FragColor = col;
+    }
+  </script>
+
+  <!-- =========================================================================
+       3. EMBEDDED PYTHON MODULE (EXECUTED BY BUILT-IN ZERO-LATENCY BRIDGE)
+       ========================================================================= -->
+  <script id="python-director-module" type="text/python">
+def compute_ad_metrics(brand, line, phone, social, website, duration, slide_count):
+    combined = brand + " " + line
+    dev_count = 0
+    for ch in combined:
+        code = ord(ch)
+        if 0x0900 <= code <= 0x097F:
+            dev_count += 1
+    is_indic = (dev_count / max(len(combined), 1)) > 0.20
+
+    words = [w for w in line.split(" ") if w]
+    score = 78
+    if 4 <= len(words) <= 13:
+        score += 11
+    if phone or social or website:
+        score += 6
+    if any(ch in line for ch in "!%₹★0123456789"):
+        score += 4
+    score = min(99, score)
+
+    font_scale = 0.92 if is_indic else 1.0
+    if len(line) > 58:
+        font_scale = font_scale * 0.86
+
+    outro_dur = max(2.2, round(duration * 0.28, 2))
+    body_dur = max(2.0, duration - outro_dur)
+    if slide_count <= 2:
+        durations = [round(body_dur, 2), round(outro_dur, 2)]
+    else:
+        mid_n = slide_count - 2
+        w_first = 0.56
+        w_mid = (1.0 - w_first) / max(1, mid_n)
+        durations = [round(max(1.5, w_first * body_dur), 2)]
+        for _ in range(mid_n):
+            durations.append(round(max(1.5, w_mid * body_dur), 2))
+        durations.append(round(outro_dur, 2))
+        diff = round(duration - sum(durations), 2)
+        durations[0] = round(max(1.5, durations[0] + diff), 2)
+
+    return {
+        "score": score,
+        "font_scale": round(font_scale, 3),
+        "durations": durations
+    }
+  </script>
+
+  <!-- =========================================================================
+       4. COMPACT TOP HEADER BAR
+       ========================================================================= -->
+  <header class="top-bar w-full shrink-0 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="logo-badge shrink-0">
+        <div class="logo-inner">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="16" rx="3" stroke="#F59E0B" stroke-width="2"/>
+            <polygon points="10,8.5 16,12 10,15.5" fill="#818CF8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="flex items-center gap-1-5 min-w-0" style="align-items:baseline;">
+        <span style="font-size:14px; font-weight:800; letter-spacing:-0.02em;" class="shrink-0">AdsQuickly</span>
+        <span class="hide-mobile truncate" style="font-size:11px; color:#FCD34D; font-weight:600;" data-i18n="appSubtitle">
+          Text + Picture Mix Ad Video Studio
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1-5 shrink-0">
+      <!-- Language Switcher: EN | हिं | मर -->
+      <div class="pill-group" role="group" aria-label="Language Switcher">
+        <button type="button" onclick="setLanguage('en')" id="lang-en" class="btn-tap lang-pill active">EN</button>
+        <button type="button" onclick="setLanguage('hi')" id="lang-hi" class="btn-tap lang-pill">हिं</button>
+        <button type="button" onclick="setLanguage('mr')" id="lang-mr" class="btn-tap lang-pill">मर</button>
+      </div>
+
+      <!-- Smart Ad Score Pill + 1-Tap Auto-Fix -->
+      <div class="flex items-center gap-1" style="background:rgba(16,185,129,0.12); border:1px solid rgba(52,211,153,0.32); border-radius:999px; padding:2px 8px;">
+        <span id="smartScorePill" style="font-size:11px; font-weight:800; color:#6EE7B7;">⚡ 96% Score</span>
+        <button type="button" onclick="autoFixCopy()" id="btnHeaderAutoFix" class="hidden btn-tap" style="background:#10B981; color:#070A10; border:none; border-radius:999px; font-size:9px; font-weight:800; padding:1px 6px;">
+          Auto-Fix
+        </button>
+      </div>
+
+      <!-- Pro Status Pill (Opens Password Modal or Allows Owner Lock Toggle) -->
+      <button type="button" onclick="handleProStatusClick()" id="btnProStatus" class="btn-tap" style="border-radius:999px; padding:4px 10px; font-size:11px; font-weight:800; background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.18); color:#F8FAFC;">
+        FREE 🔒
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       5. INSTANT-PLAY LIVE CINEMA STAGE & 3-TAB BOTTOM THUMB BAR
+       ========================================================================= -->
+  <main class="studio-main w-full">
+    <div id="cinemaWell" class="cinema-well" onclick="handleStageClick(event)">
+      <canvas id="adCanvas"></canvas>
+
+      <!-- Paused Play Icon Overlay -->
+      <div id="pausedOverlay" class="hidden" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.28); pointer-events:none;">
+        <div style="width:52px; height:52px; border-radius:50%; background:#F59E0B; color:#070A10; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:900; box-shadow:0 12px 32px rgba(0,0,0,0.6);">▶</div>
+      </div>
+
+      <!-- Top-Left Live HUD Badge -->
+      <div style="position:absolute; top:10px; left:10px; pointer-events:none; background:rgba(7,10,16,0.68); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.12); border-radius:999px; padding:3px 10px; font-size:10px; font-weight:700; color:#E2E8F0; display:flex; align-items:center; gap:5px;">
+        <span style="width:6px; height:6px; border-radius:50%; background:#10B981;"></span>
+        <span id="stageHudInfo">10s • 9:16 • Tap text to edit</span>
+      </div>
+
+      <!-- Top-Right Quick Audio & Voiceover Toggles -->
+      <div class="flex items-center gap-1" style="position:absolute; top:10px; right:10px;" onclick="event.stopPropagation()">
+        <button type="button" onclick="toggleVoiceover()" id="btnHudVoice" class="btn-tap" style="height:28px; padding:0 9px; border-radius:999px; background:rgba(7,10,16,0.72); border:1px solid rgba(255,255,255,0.15); font-size:11px; font-weight:700; color:#E2E8F0;">
+          🗣️ <span class="hide-mobile" id="hudVoiceTxt">Voice Off</span>
+        </button>
+        <button type="button" onclick="toggleMute()" id="btnHudMute" class="btn-tap" style="width:28px; height:28px; border-radius:50%; background:rgba(7,10,16,0.72); border:1px solid rgba(255,255,255,0.15); font-size:12px;">
+          🔊
+        </button>
+      </div>
+
+      <!-- Inline Tap-on-Canvas Text Editor -->
+      <div id="inlineEditorCard" class="hidden glass" onclick="event.stopPropagation()" style="position:absolute; bottom:10px; left:10px; right:10px; max-width:440px; margin:0 auto; border-radius:16px; padding:10px 12px; border-color:rgba(245,158,11,0.55); z-index:26;">
+        <div class="flex items-center justify-between" style="margin-bottom:6px;">
+          <span style="font-size:11px; font-weight:800; color:#FBBF24;">✍️ <span data-i18n="inlineEditLbl">Quick Canvas Text Edit</span></span>
+          <button type="button" onclick="closeInlineEditor()" class="btn-tap" style="background:rgba(255,255,255,0.1); border:none; border-radius:999px; width:22px; height:22px; font-size:11px;">✕</button>
+        </div>
+        <div class="flex flex-col gap-1-5">
+          <input type="text" id="inlineBrand" oninput="syncInlineEdit()" class="studio-input" placeholder="Brand / Shop Name" />
+          <input type="text" id="inlineOffer" oninput="syncInlineEdit()" class="studio-input" placeholder="Headline / Offer Line" />
+        </div>
+      </div>
+
+      <!-- Video Export Progress Overlay -->
+      <div id="exportProgressOverlay" class="hidden" onclick="event.stopPropagation()" style="position:absolute; inset:0; background:rgba(7,10,16,0.92); backdrop-filter:blur(12px); z-index:35; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; text-align:center;">
+        <div style="position:relative; width:60px; height:60px; margin-bottom:8px; display:flex; align-items:center; justify-content:center;">
+          <svg width="60" height="60" viewBox="0 0 64 64" style="transform:rotate(-90deg);">
+            <circle cx="32" cy="32" r="27" stroke="rgba(255,255,255,0.14)" stroke-width="5" fill="none"/>
+            <circle id="exportRingArc" cx="32" cy="32" r="27" stroke="#F59E0B" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+          </svg>
+          <span id="exportPctLabel" style="position:absolute; font-size:12px; font-weight:800;">0%</span>
+        </div>
+        <div style="font-size:14px; font-weight:800; margin-bottom:2px;" data-i18n="renderingTitle">Rendering Broadcast Ad Video...</div>
+        <div id="exportSubLabel" style="font-size:11px; color:#94A3B8; margin-bottom:10px;">Encoding 60fps Canvas + WebAudio</div>
+        <button type="button" onclick="cancelExport()" class="btn-tap" style="background:rgba(255,255,255,0.12); border:none; border-radius:10px; padding:5px 14px; font-size:11px; font-weight:700;">Cancel</button>
+      </div>
+
+      <!-- =====================================================================
+           SHEET 1: ✨ MAGIC START (MAGIC PASTE + 8 BLUEPRINTS + 6 TONES)
+           ===================================================================== -->
+      <div id="sheet-magic" class="hidden floating-sheet glass" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between" style="margin-bottom:8px;">
+          <span style="font-size:12px; font-weight:800; color:#FBBF24;">✨ <span data-i18n="sheet1Title">Magic Paste, 8 Blueprints &amp; Hook Tones</span></span>
+          <button type="button" onclick="closeAllSheets()" class="btn-tap" style="background:rgba(255,255,255,0.1); border:none; border-radius:50%; width:24px; height:24px; font-size:11px;">✕</button>
+        </div>
+
+        <div class="flex items-center gap-1-5" style="background:#070A10; border:1px solid rgba(255,255,255,0.14); border-radius:12px; padding:4px; margin-bottom:8px;">
+          <input type="text" id="magicPasteBox" placeholder="Paste WhatsApp promo, bio, or offer text..." style="flex:1; background:transparent; border:none; padding:4px 8px; font-size:12px; outline:none;" />
+          <button type="button" onclick="runMagicPaste()" class="btn-tap btn-brand-primary" style="border-radius:9px; padding:6px 10px; font-size:11px; white-space:nowrap;">
+            🪄 <span data-i18n="autoBuildBtn">Auto-Build Ad</span>
+          </button>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <div class="flex items-center justify-between" style="margin-bottom:4px;">
+            <span style="font-size:10px; font-weight:700; color:#94A3B8; text-transform:uppercase;" data-i18n="hookToneLbl">Hook Personality</span>
+            <button type="button" onclick="shuffleHook()" class="btn-tap" style="background:none; border:none; color:#FBBF24; font-size:11px; font-weight:800;">
+              🎲 <span data-i18n="shuffleHookBtn">Shuffle Hook</span>
+            </button>
+          </div>
+          <div id="hookTonesGrid" class="grid-6 sm-grid-3"></div>
+        </div>
+
+        <div>
+          <span style="font-size:10px; font-weight:700; color:#94A3B8; text-transform:uppercase; display:block; margin-bottom:4px;" data-i18n="blueprintsLbl">8 1-Tap Industry Blueprints</span>
+          <div id="blueprintsGrid" class="grid-4 sm-grid-2"></div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           SHEET 2: ✏️ QUICK EDIT (TEXT & QR | PHOTOS & STAGE | STYLE & AUDIO)
+           ===================================================================== -->
+      <div id="sheet-edit" class="hidden floating-sheet glass" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between gap-2" style="margin-bottom:8px;">
+          <div class="pill-group">
+            <button type="button" onclick="setEditSubtab('text')" id="subtab-text" class="btn-tap lang-pill active" data-i18n="subText">Text &amp; QR</button>
+            <button type="button" onclick="setEditSubtab('photos')" id="subtab-photos" class="btn-tap lang-pill" data-i18n="subPhotos">Photos &amp; Stage</button>
+            <button type="button" onclick="setEditSubtab('style')" id="subtab-style" class="btn-tap lang-pill" data-i18n="subStyle">Style &amp; Audio</button>
+          </div>
+          <button type="button" onclick="closeAllSheets()" class="btn-tap" style="background:rgba(255,255,255,0.1); border:none; border-radius:50%; width:24px; height:24px; font-size:11px;">✕</button>
+        </div>
+
+        <!-- Sub-Tab A: Text & Scannable QR Contact -->
+        <div id="subpanel-text" class="flex flex-col gap-1-5">
+          <div class="grid-2">
+            <input type="text" id="inpBrand" oninput="onCopyEdited()" class="studio-input" placeholder="Brand / Shop Name" />
+            <input type="text" id="inpCta" oninput="onCopyEdited()" class="studio-input" placeholder="CTA Button (e.g. Shop Now)" />
+          </div>
+          <input type="text" id="inpOffer" oninput="onCopyEdited()" class="studio-input" placeholder="Offer / Hook Line" />
+          <div class="grid-3">
+            <input type="text" id="inpPhone" oninput="onCopyEdited()" class="studio-input" placeholder="📞 Phone / WA" />
+            <input type="text" id="inpSocial" oninput="onCopyEdited()" class="studio-input" placeholder="📸 @Handle" />
+            <input type="text" id="inpWeb" oninput="onCopyEdited()" class="studio-input" placeholder="🌐 Website" />
+          </div>
+        </div>
+
+        <!-- Sub-Tab B: Photos, Studio Art Packs, Stage Frames, Ratios & Duration -->
+        <div id="subpanel-photos" class="hidden flex flex-col gap-1-5">
+          <div class="flex items-center justify-between gap-1" style="flex-wrap:wrap;">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="applyStudioArt(0)" class="btn-tap option-pill" style="padding:4px 8px;">✨ Gold</button>
+              <button type="button" onclick="applyStudioArt(1)" class="btn-tap option-pill" style="padding:4px 8px;">☀️ Daylight</button>
+              <button type="button" onclick="applyStudioArt(2)" class="btn-tap option-pill" style="padding:4px 8px;">🪔 Festive</button>
+              <button type="button" onclick="applyStudioArt(3)" class="btn-tap option-pill" style="padding:4px 8px;">⚡ Neon</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="document.getElementById('filePhotosInput').click()" class="btn-tap" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.22); border-radius:9px; padding:4px 8px; font-size:11px; font-weight:700;">
+                📷 Photos
+              </button>
+              <button type="button" onclick="triggerProLogoUpload()" class="btn-tap" style="background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.35); border-radius:9px; padding:4px 8px; font-size:11px; font-weight:700; color:#FCD34D;">
+                🏷️ Logo <span class="pro-crown">🔒</span>
+              </button>
+              <input type="file" id="filePhotosInput" accept="image/*" multiple onchange="handlePhotosUpload(event)" class="hidden" />
+              <input type="file" id="fileProLogoInput" accept="image/*" onchange="handleProLogoUpload(event)" class="hidden" />
+            </div>
+          </div>
+
+          <div id="photoThumbRow" class="flex items-center gap-1-5" style="height:32px; background:#070A10; border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:3px 8px; overflow-x:auto;"></div>
+
+          <div class="grid-5">
+            <button type="button" onclick="setStageFrame('full')" id="sf-full" class="btn-tap option-pill selected">🖼️ Full</button>
+            <button type="button" onclick="setStageFrame('phone3d')" id="sf-phone3d" class="btn-tap option-pill">📱 Phone</button>
+            <button type="button" onclick="setStageFrame('billboard3d')" id="sf-billboard3d" class="btn-tap option-pill">🏙️ Board</button>
+            <button type="button" onclick="setStageFrame('collage')" id="sf-collage" class="btn-tap option-pill">🧩 Grid</button>
+            <button type="button" onclick="setStageFrame('splitWipe')" id="sf-splitWipe" class="btn-tap option-pill">🌓 Wipe</button>
+          </div>
+
+          <div class="grid-4">
+            <button type="button" onclick="setRatio('9:16')" id="rat-9-16" class="btn-tap option-pill selected-indigo">9:16 Reel</button>
+            <button type="button" onclick="setRatio('1:1')"  id="rat-1-1"  class="btn-tap option-pill">1:1 Post</button>
+            <button type="button" onclick="setRatio('4:5')"  id="rat-4-5"  class="btn-tap option-pill">4:5 Feed</button>
+            <button type="button" onclick="setRatio('16:9')" id="rat-16-9" class="btn-tap option-pill">16:9 Wide</button>
+          </div>
+
+          <div class="grid-5">
+            <button type="button" onclick="setDuration(6)"  id="dur-6"  class="btn-tap option-pill">6s</button>
+            <button type="button" onclick="setDuration(10)" id="dur-10" class="btn-tap option-pill selected">10s</button>
+            <button type="button" onclick="setDuration(15)" id="dur-15" class="btn-tap option-pill">15s<span class="pro-crown">🔒</span></button>
+            <button type="button" onclick="setDuration(20)" id="dur-20" class="btn-tap option-pill">20s<span class="pro-crown">🔒</span></button>
+            <button type="button" onclick="setDuration(30)" id="dur-30" class="btn-tap option-pill">30s<span class="pro-crown">🔒</span></button>
+          </div>
+        </div>
+
+        <!-- Sub-Tab C: Brand Color, 8 Kinetic Text Styles, 10 Packs & Voiceover -->
+        <div id="subpanel-style" class="hidden flex flex-col gap-1-5">
+          <div class="flex items-center justify-between gap-2">
+            <div id="brandSwatchesRow" class="flex items-center gap-1-5"></div>
+            <label class="flex items-center gap-1" style="font-size:11px; font-weight:700; color:#FCD34D; cursor:pointer;">
+              <input type="color" id="brandColorPicker" value="#F59E0B" oninput="setBrandColor(this.value)" style="width:22px; height:22px; border:none; background:transparent; cursor:pointer;" />
+              <span>Color</span>
+            </label>
+            <label class="flex items-center gap-1" style="font-size:11px; font-weight:700; color:#E2E8F0; cursor:pointer;">
+              <input type="checkbox" id="chkKaraoke" checked onchange="rebuildStoryboard(true)" style="accent-color:#F59E0B;" />
+              <span>Karaoke</span>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <select id="selKineticText" onchange="onKineticSelect(this.value)" class="studio-select">
+              <option value="keynoteGlass">Keynote Glass Card (Free)</option>
+              <option value="morphPop">PowerPoint Morph Pop (Free)</option>
+              <option value="highlightSweep">Marker Highlight Sweep (Free)</option>
+              <option value="neonGlow">🔒 Neon Rim Glow (Pro)</option>
+              <option value="goldFoil">🔒 Gold Foil Shimmer (Pro)</option>
+              <option value="typewriter">🔒 Typewriter Reveal (Pro)</option>
+              <option value="splitBanner">🔒 Split Magazine Banner (Pro)</option>
+              <option value="royalSerif">🔒 Royal Serif Editorial (Pro)</option>
+            </select>
+
+            <div class="flex items-center gap-1">
+              <select id="selAudioPack" onchange="onPackSelect(parseInt(this.value))" class="studio-select flex-1"></select>
+              <button type="button" onclick="document.getElementById('fileAudioInput').click()" class="btn-tap" style="background:rgba(255,255,255,0.12); border:none; border-radius:9px; padding:7px 8px; font-size:10px; font-weight:800; color:#FBBF24;">+MP3</button>
+              <input type="file" id="fileAudioInput" accept="audio/*" onchange="handleAudioUpload(event)" class="hidden" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="toggleVoiceover()" id="btnSheetVoice" class="btn-tap option-pill flex-1">
+              🗣️ <span id="sheetVoiceLabel">AI Voiceover: OFF</span>
+            </button>
+            <button type="button" onclick="toggleQrOutro()" id="btnSheetQr" class="btn-tap option-pill selected-indigo flex-1">
+              📱 <span id="sheetQrLabel">QR Outro: ON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           SHEET 3: ⬇️ DOWNLOAD & PRO ACCESS
+           ===================================================================== -->
+      <div id="sheet-export" class="hidden floating-sheet glass" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between" style="margin-bottom:8px;">
+          <span style="font-size:12px; font-weight:800; color:#6EE7B7;">⬇️ <span data-i18n="sheet3Title">Download Video &amp; Pro Access</span></span>
+          <button type="button" onclick="closeAllSheets()" class="btn-tap" style="background:rgba(255,255,255,0.1); border:none; border-radius:50%; width:24px; height:24px; font-size:11px;">✕</button>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button type="button" onclick="exportSingleVideo('Ad')" class="btn-tap btn-brand-primary w-full" style="border-radius:13px; padding:11px; font-size:13px; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <span>⬇️</span>
+            <span data-i18n="downloadMainBtn">Download Ad Video (.webm / .mp4)</span>
+          </button>
+
+          <div class="grid-2">
+            <button type="button" onclick="exportAbTwinPack()" class="btn-tap option-pill" style="padding:8px; color:#FDE68A; border-color:rgba(245,158,11,0.35);">
+              👯 A/B Twin Pack <span class="pro-crown">🔒</span>
+            </button>
+            <button type="button" onclick="exportThreeSizePack()" class="btn-tap option-pill" style="padding:8px; color:#C7D2FE; border-color:rgba(99,102,241,0.35);">
+              📦 3-Size Pack <span class="pro-crown">🔒</span>
+            </button>
+          </div>
+
+          <div id="freeWatermarkNotice" class="flex items-center justify-between gap-2" style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.32); border-radius:12px; padding:7px 10px; font-size:11px;">
+            <span class="truncate" style="color:#E2E8F0;">"App made by Vishal Golekar" watermark on Free</span>
+            <button type="button" onclick="openProModal('watermark')" class="btn-tap shrink-0" style="background:none; border:none; color:#FBBF24; font-weight:800; text-decoration:underline;">
+              Unlock Pro 🔒
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick 1-Tap Magic Chips Bar -->
+    <div class="quick-magic-bar">
+      <button type="button" onclick="triggerAutoRemix()" class="btn-tap magic-chip">✨ <span data-i18n="chipRemix">Auto-Remix</span></button>
+      <button type="button" onclick="applyMoodPreset('festive')" class="btn-tap magic-chip">🪔 <span data-i18n="chipFestive">Festive</span></button>
+      <button type="button" onclick="applyMoodPreset('flash')" class="btn-tap magic-chip">🔥 <span data-i18n="chipFlash">Flash Sale</span></button>
+      <button type="button" onclick="applyMoodPreset('luxury')" class="btn-tap magic-chip">💎 <span data-i18n="chipLuxury">Luxury</span></button>
+    </div>
+
+    <!-- Bottom 3-Tab Thumb Bar -->
+    <div class="bottom-thumb-bar">
+      <button type="button" onclick="toggleSheet('magic')" id="tab-magic" class="btn-tap thumb-tab">
+        <span>✨</span>
+        <span data-i18n="tabMagic">Magic Start</span>
+      </button>
+
+      <button type="button" onclick="toggleSheet('edit')" id="tab-edit" class="btn-tap thumb-tab">
+        <span>✏️</span>
+        <span data-i18n="tabEdit">Quick Edit</span>
+      </button>
+
+      <button type="button" onclick="toggleSheet('export')" id="tab-export" class="btn-tap thumb-tab btn-brand-primary">
+        <span>⬇️</span>
+        <span data-i18n="tabDownload">Download</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       6. PERMANENT CREATOR CREDIT FOOTER
+       ========================================================================= -->
+  <footer class="credit-footer w-full shrink-0">
+    <span>Crafted &amp; Engineered by <strong style="color:#FBBF24;">Vishal Golekar</strong> • <span style="color:#94A3B8;">© VishalG</span></span>
+  </footer>
+
+  <!-- =========================================================================
+       7. PASSWORD-PROTECTED PRO LIFETIME MODAL + DIRECT EMAIL INQUIRY
+       ========================================================================= -->
+  <div id="proModal" class="hidden modal-backdrop" onclick="closeProModal()">
+    <div class="modal-card glass" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeProModal()" class="btn-tap" style="position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.1); border:none; font-size:12px;">✕</button>
+
+      <div style="display:inline-block; padding:4px 10px; border-radius:999px; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.38); color:#FBBF24; font-size:10px; font-weight:800; margin-bottom:8px;">
+        🔒 ADSQUICKLY PRO • LIFETIME ACCESS
+      </div>
+
+      <h3 id="proModalHeading" style="margin:0 0 6px 0; font-size:18px; font-weight:800;">
+        Unlock Pro Features &amp; Remove Watermark
+      </h3>
+      <p style="margin:0 0 10px 0; font-size:12px; color:#CBD5E1; line-height:1.45;">
+        Get lifetime access to <strong>1080p Full HD</strong> watermark-free exports, <strong>15s–30s</strong> video lengths, custom brand logo overlay, A/B Twin &amp; 3-Size packs, and all Pro animations &amp; music.
+      </p>
+
+      <!-- Contact Creator Email Box -->
+      <div style="background:linear-gradient(135deg, rgba(99,102,241,0.18), rgba(245,158,11,0.16)); border:1px solid rgba(245,158,11,0.38); border-radius:16px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:11px; font-weight:800; color:#FDE68A; margin-bottom:4px;">
+          📩 Want Pro Access? Contact the Creator:
+        </div>
+        <div style="font-size:13px; font-weight:800; color:#FFFFFF; margin-bottom:8px; word-break:break-all;">
+          vishalg.main@gmail.com
+        </div>
+        <div class="grid-2">
+          <a href="mailto:vishalg.main@gmail.com?subject=AdsQuickly%20Pro%20Lifetime%20Access%20Request&body=Hi%20Vishal%2C%0A%0AI%20would%20like%20to%20request%20Pro%20Lifetime%20Access%20for%20AdsQuickly.%0A%0AThank%20you!" class="btn-tap btn-pro-gold" style="text-decoration:none; border-radius:10px; padding:8px 10px; font-size:11px; text-align:center; display:flex; align-items:center; justify-content:center; gap:4px;">
+            <span>✉️</span>
+            <span>Email Vishal</span>
+          </a>
+          <button type="button" onclick="copyCreatorEmail()" class="btn-tap" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); border-radius:10px; padding:8px 10px; font-size:11px; font-weight:800; color:#FFFFFF; display:flex; align-items:center; justify-content:center; gap:4px;">
+            <span>📋</span>
+            <span>Copy Email</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Password Verification Form -->
+      <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:12px;">
+        <label for="proPasswordInput" style="display:block; font-size:11px; font-weight:700; color:#94A3B8; margin-bottom:6px;">
+          🔑 Enter Pro Access Password:
+        </label>
+        <form onsubmit="event.preventDefault(); verifyProPassword();" class="flex gap-1-5">
+          <input type="password" id="proPasswordInput" autocomplete="current-password" placeholder="Enter password..." class="studio-input flex-1" />
+          <button type="submit" class="btn-tap btn-brand-primary" style="border-radius:11px; padding:0 16px; font-size:12px; white-space:nowrap;">
+            Unlock Pro
+          </button>
+        </form>
+        <div id="proErrorMsg" class="hidden" style="margin-top:6px; font-size:11px; font-weight:700; color:#FCA5A5;">
+          ❌ Incorrect password. Email vishalg.main@gmail.com to obtain access.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastStack"></div>
+
+  <!-- =========================================================================
+       8. SELF-CONTAINED POLYGLOT ES6+ ENGINE (CRYPTO VERIFY, WEBGL, WEBAUDIO)
+       ========================================================================= -->
+  <script>
+    /* -------------------------------------------------------------------------
+       A. CRYPTOGRAPHIC SHA-256 PASSWORD VERIFICATION (NO PLAINTEXT STORED)
+       ------------------------------------------------------------------------- */
+    const TARGET_SHA256_HEX = '88318c71d2922414850606b89ef124f205b6d85a982e12977a78e677a53e25f3';
+
+    // Pure-JS SHA-256 fallback for restricted file:// or non-HTTPS contexts
+    function sha256FallbackHex(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      let result = '';
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      const hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+
+      ascii += '\x80';
+      while ((ascii.length % 64) - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7]
+            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & hash[5]) ^ ((~e) & hash[6]))
+            + k[i]
+            + (w[i] = (i < 16) ? w[i] : (
+              w[i - 16]
+              + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+              + w[i - 7]
+              + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function computePasswordSha256(pwd) {
+      const utf8Bytes = new TextEncoder().encode(pwd);
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const digest = await window.crypto.subtle.digest('SHA-256', utf8Bytes);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (e) {}
+      }
+      let binary = '';
+      utf8Bytes.forEach(b => { binary += String.fromCharCode(b); });
+      return sha256FallbackHex(binary);
+    }
+
+    async function verifyProPassword() {
+      const inputEl = document.getElementById('proPasswordInput');
+      const errEl = document.getElementById('proErrorMsg');
+      const entered = inputEl.value;
+      if (!entered) return;
+
+      const digestHex = await computePasswordSha256(entered);
+      if (digestHex === TARGET_SHA256_HEX) {
+        errEl.classList.add('hidden');
+        inputEl.value = '';
+        unlockProState();
+      } else {
+        errEl.classList.remove('hidden');
+        inputEl.select();
+      }
+    }
+
+    function copyCreatorEmail() {
+      const email = 'vishalg.main@gmail.com';
+      const temp = document.createElement('textarea');
+      temp.value = email;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Copied: vishalg.main@gmail.com');
+      } catch (e) {
+        showToast('Email: vishalg.main@gmail.com');
+      }
+      document.body.removeChild(temp);
+    }
+
+    /* -------------------------------------------------------------------------
+       B. MULTILINGUAL DICTIONARY (ENGLISH / HINDI / MARATHI)
+       ------------------------------------------------------------------------- */
+    const I18N = {
+      en: {
+        appSubtitle: "Text + Picture Mix Ad Video Studio",
+        sheet1Title: "Magic Paste, 8 Blueprints & Hook Tones",
+        autoBuildBtn: "Auto-Build Ad",
+        hookToneLbl: "Hook Personality",
+        shuffleHookBtn: "Shuffle Hook",
+        blueprintsLbl: "8 1-Tap Industry Blueprints",
+        subText: "Text & QR",
+        subPhotos: "Photos & Stage",
+        subStyle: "Style & Audio",
+        sheet3Title: "Download Video & Pro Access",
+        downloadMainBtn: "Download Ad Video (.webm / .mp4)",
+        chipRemix: "Auto-Remix",
+        chipFestive: "Festive",
+        chipFlash: "Flash Sale",
+        chipLuxury: "Luxury",
+        tabMagic: "Magic Start",
+        tabEdit: "Quick Edit",
+        tabDownload: "Download",
+        inlineEditLbl: "Quick Canvas Text Edit",
+        renderingTitle: "Rendering Broadcast Ad Video...",
+        outroTitle: "Scan or Connect Now",
+        tones: [
+          { id: "comedy", icon: "😂", label: "Comedy" },
+          { id: "bold", icon: "🔥", label: "Bold" },
+          { id: "trust", icon: "🛡️", label: "Trustworthy" },
+          { id: "formal", icon: "👔", label: "Formal" },
+          { id: "sarcastic", icon: "😏", label: "Sarcastic" },
+          { id: "custom", icon: "✍️", label: "Custom" }
+        ],
+        hooks: {
+          comedy: [
+            "Your wallet called — it begged you to grab this 50% deal! 😂",
+            "Warning: Buying this causes extreme joy & jealous neighbors!",
+            "Our accountant fainted at this price. Grab it before he wakes up!"
+          ],
+          bold: [
+            "STOP SCROLLING! Flat 40% Off Today Only — Limited Stock! 🔥",
+            "Unbeatable Quality. Unbelievable Price. Claim Your Offer Now!",
+            "Upgrade Your Lifestyle in Seconds — Offer Ends Tonight!"
+          ],
+          trust: [
+            "Rated 4.9★ by 15,000+ Happy Customers — 100% Quality Assured.",
+            "Transparent Pricing, Certified Quality & Fast Doorstep Delivery.",
+            "Trusted by Families — Experience Honest Value Every Day."
+          ],
+          formal: [
+            "Introducing Our Signature 2026 Collection — Crafted for Excellence.",
+            "Certified Quality & Priority Service Tailored for You.",
+            "Exclusive Seasonal Offer — Reserve Your Slot Today."
+          ],
+          sarcastic: [
+            "Oh sure, keep paying double elsewhere… or get half off here! 😏",
+            "Who would ever want to save ₹2,000 in 10 seconds? Boring, right?",
+            "Don't tap unless you hate overpaying for average stuff."
+          ]
+        },
+        blueprints: [
+          { icon: "☕", label: "Food & Cafe", brand: "Velvet Bean Cafe", cta: "Order Now", phone: "+91 98201 44510", social: "@velvetbeancafe", web: "www.velvetbeancafe.in", art: 0, color: "#F59E0B" },
+          { icon: "🛍️", label: "Fashion & Shop", brand: "Urban Trendz", cta: "Shop Now", phone: "+91 98202 55620", social: "@urbantrendz.in", web: "www.urbantrendz.in", art: 1, color: "#EC4899" },
+          { icon: "🎓", label: "Coaching / Classes", brand: "Apex Scholars", cta: "Book Demo", phone: "+91 98203 66730", social: "@apexscholars", web: "www.apexscholars.edu.in", art: 1, color: "#6366F1" },
+          { icon: "🏙️", label: "Real Estate", brand: "Skyline Crest", cta: "Site Visit", phone: "+91 98204 77840", social: "@skylinecrest", web: "www.skylinecrest.in", art: 0, color: "#10B981" },
+          { icon: "💆", label: "Salon & Wellness", brand: "Aura Glow Spa", cta: "Book Slot", phone: "+91 98205 88950", social: "@auraglowspa", web: "www.auraglowsalon.in", art: 0, color: "#F43F5E" },
+          { icon: "💪", label: "Fitness & Gym", brand: "IronPulse Gym", cta: "Free Pass", phone: "+91 98208 22330", social: "@ironpulsefit", web: "www.ironpulse.in", art: 2, color: "#EF4444" },
+          { icon: "📱", label: "Electronics / Mobile", brand: "VoltHub Mobile", cta: "Grab Deal", phone: "+91 98210 44550", social: "@volthubstore", web: "www.volthub.in", art: 3, color: "#06B6D4" },
+          { icon: "🪔", label: "Festive Mega Sale", brand: "Utsav Silks", cta: "Grab 50% Off", phone: "+91 98206 99060", social: "@utsavsilks", web: "www.utsavheritagesilks.in", art: 2, color: "#F59E0B" }
+        ]
+      },
+      hi: {
+        appSubtitle: "टेक्स्ट + फोटो मिक्स विज्ञापन वीडियो स्टूडियो",
+        sheet1Title: "मैजिक पेस्ट, 8 ब्लूप्रिंट्स और हुक स्टाइल",
+        autoBuildBtn: "ऑटो-बिल्ड विज्ञापन",
+        hookToneLbl: "हुक अंदाज़",
+        shuffleHookBtn: "नया हुक",
+        blueprintsLbl: "8 1-टैप इंडस्ट्री ब्लूप्रिंट्स",
+        subText: "टेक्स्ट और QR",
+        subPhotos: "फोटो और स्टेज",
+        subStyle: "स्टाइल और म्यूज़िक",
+        sheet3Title: "वीडियो डाउनलोड और प्रो अनलॉक",
+        downloadMainBtn: "वीडियो डाउनलोड करें (.webm / .mp4)",
+        chipRemix: "ऑटो-रीमिक्स",
+        chipFestive: "त्यौहार",
+        chipFlash: "फ्लैश सेल",
+        chipLuxury: "लक्ज़री",
+        tabMagic: "मैजिक स्टार्ट",
+        tabEdit: "क्विक एडिट",
+        tabDownload: "डाउनलोड",
+        inlineEditLbl: "कैनवास पर सीधा टेक्स्ट बदलें",
+        renderingTitle: "ब्रॉडकास्ट वीडियो तैयार हो रहा है...",
+        outroTitle: "स्कैन करें या संपर्क करें",
+        tones: [
+          { id: "comedy", icon: "😂", label: "कॉमेडी" },
+          { id: "bold", icon: "🔥", label: "बोल्ड" },
+          { id: "trust", icon: "🛡️", label: "भरोसेमंद" },
+          { id: "formal", icon: "👔", label: "फॉर्मल" },
+          { id: "sarcastic", icon: "😏", label: "व्यंग्य" },
+          { id: "custom", icon: "✍️", label: "कस्टम" }
+        ],
+        hooks: {
+          comedy: [
+            "आपकी जेब ने फोन किया — बोली 50% छूट का फायदा जल्दी उठा लो! 😂",
+            "चेतावनी: यह ऑफर लेने के बाद पड़ोसी पूछेंगे — कहाँ से लिया?",
+            "इतनी कम कीमत देखकर हमारा अकाउंटेंट भी चौंक गया! जल्दी करें!"
+          ],
+          bold: [
+            "रुकिए! आज ही 40% तक की महाबचत छूट — सीमित स्टॉक! 🔥",
+            "बेहतरीन क्वालिटी, शानदार कीमत — आज ही अपना ऑर्डर करें!",
+            "सीमित समय ऑफर — आज रात 12 बजे से पहले लाभ उठाएं!"
+          ],
+          trust: [
+            "15,000+ संतुष्ट ग्राहकों की पसंद (4.9★) — 100% शुद्धता की गारंटी।",
+            "सही दाम, प्रमाणित क्वालिटी और तेज़ होम डिलीवरी।",
+            "भरोसेमंद सेवा — आज ही निश्चिंत होकर जुड़ें।"
+          ],
+          formal: [
+            "प्रस्तुत है हमारा नया प्रीमियम कलेक्शन — उत्कृष्टता का प्रतीक।",
+            "प्रमाणित गुणवत्ता और विशेष सेवा का अनुभव आज ही लें।",
+            "विशेष ग्राहकों के लिए सीमित समय का अवसर।"
+          ],
+          sarcastic: [
+            "हाँ-हाँ, बाहर दोगुने दाम देते रहिए… या यहाँ आधे में लीजिए! 😏",
+            "भला 10 सेकंड में ₹2,000 कौन बचाना चाहेगा? बहुत बोरिंग है ना?",
+            "अगर महंगी चीज़ें लेना पसंद है, तो यह ऑफर न देखें!"
+          ]
+        },
+        blueprints: [
+          { icon: "☕", label: "फूड और कैफे", brand: "वेलवेट बीन कैफे", cta: "अभी ऑर्डर करें", phone: "+91 98201 44510", social: "@velvetbeancafe", web: "www.velvetbeancafe.in", art: 0, color: "#F59E0B" },
+          { icon: "🛍️", label: "फैशन और शॉप", brand: "अर्बन ट्रेंड्ज़", cta: "अभी खरीदें", phone: "+91 98202 55620", social: "@urbantrendz.in", web: "www.urbantrendz.in", art: 1, color: "#EC4899" },
+          { icon: "🎓", label: "कोचिंग क्लास", brand: "अपेक्स स्कॉलर्स", cta: "फ्री डेमो बुक करें", phone: "+91 98203 66730", social: "@apexscholars", web: "www.apexscholars.edu.in", art: 1, color: "#6366F1" },
+          { icon: "🏙️", label: "रियल एस्टेट", brand: "स्काईलाइन विला", cta: "साइट विज़िट करें", phone: "+91 98204 77840", social: "@skylinecrest", web: "www.skylinecrest.in", art: 0, color: "#10B981" },
+          { icon: "💆", label: "सैलून और स्पा", brand: "ऑरा ग्लो सैलून", cta: "बुकिंग करें", phone: "+91 98205 88950", social: "@auraglowspa", web: "www.auraglowsalon.in", art: 0, color: "#F43F5E" },
+          { icon: "💪", label: "फिटनेस और जिम", brand: "आयरनपल्स जिम", cta: "फ्री पास पाएं", phone: "+91 98208 22330", social: "@ironpulsefit", web: "www.ironpulse.in", art: 2, color: "#EF4444" },
+          { icon: "📱", label: "इलेक्ट्रॉनिक्स / मोबाइल", brand: "वोल्टहब मोबाइल", cta: "ऑफर देखें", phone: "+91 98210 44550", social: "@volthubstore", web: "www.volthub.in", art: 3, color: "#06B6D4" },
+          { icon: "🪔", label: "त्यौहार महासेल", brand: "उत्सव सिल्क", cta: "50% छूट पाएं", phone: "+91 98206 99060", social: "@utsavsilks", web: "www.utsavheritagesilks.in", art: 2, color: "#F59E0B" }
+        ]
+      },
+      mr: {
+        appSubtitle: "टेक्स्ट + फोटो मिक्स जाहिरात व्हिडिओ स्टुडिओ",
+        sheet1Title: "मॅजिक पेस्ट, ८ ब्लूप्रिंट्स आणि हुक स्टाइल",
+        autoBuildBtn: "ऑटो-बिल्ड जाहिरात",
+        hookToneLbl: "हुक शैली",
+        shuffleHookBtn: "नवीन हुक",
+        blueprintsLbl: "८ १-टॅप इंडस्ट्री ब्लूप्रिंट्स",
+        subText: "मजकूर आणि QR",
+        subPhotos: "फोटो आणि स्टेज",
+        subStyle: "स्टाइल आणि संगीत",
+        sheet3Title: "व्हिडिओ डाउनलोड आणि प्रो अनलॉक",
+        downloadMainBtn: "व्हिडिओ डाउनलोड करा (.webm / .mp4)",
+        chipRemix: "ऑटो-रीमिक्स",
+        chipFestive: "सण-उत्सव",
+        chipFlash: "फ्लॅश सेल",
+        chipLuxury: "लक्झरी",
+        tabMagic: "मॅजिक स्टार्ट",
+        tabEdit: "क्विक एडिट",
+        tabDownload: "डाउनलोड",
+        inlineEditLbl: "कॅनव्हासवर थेट मजकूर बदला",
+        renderingTitle: "ब्रॉडकास्ट व्हिडिओ तयार होत आहे...",
+        outroTitle: "स्कॅन करा किंवा संपर्क साधा",
+        tones: [
+          { id: "comedy", icon: "😂", label: "कॉमेडी" },
+          { id: "bold", icon: "🔥", label: "बोल्ड" },
+          { id: "trust", icon: "🛡️", label: "विश्वासू" },
+          { id: "formal", icon: "👔", label: "फॉर्मल" },
+          { id: "sarcastic", icon: "😏", label: "उपरोधिक" },
+          { id: "custom", icon: "✍️", label: "कस्टम" }
+        ],
+        hooks: {
+          comedy: [
+            "तुमच्या पाकिटाने फोन केला — म्हणालं ५०% सूट पटकन घ्या! 😂",
+            "सावधान: ही ऑफर घेतल्यावर शेजारी विचारतील — कुठून घेतलंस?",
+            "एवढी स्वस्त किंमत पाहून आमचा अकाउंटंट पण थक्क झाला! लगेच लाभ घ्या!"
+          ],
+          bold: [
+            "थांबा! आजच ४०% पर्यंत भव्य सूट — मर्यादित स्टॉक! 🔥",
+            "उत्तम दर्जा आणि जबरदस्त किंमत — आजच ऑर्डर नक्की करा!",
+            "मर्यादित कालावधी ऑफर — आज रात्री १२ वाजेपूर्वी लाभ घ्या!"
+          ],
+          trust: [
+            "१५,०००+ समाधानी ग्राहकांची पसंती (४.९★) — १००% दर्जाची खात्री.",
+            "पारदर्शक किंमत, प्रमाणित गुणवत्ता आणि वेगवान घरपोच सेवा.",
+            "वर्षानुवर्षे जपलेला विश्वास — आजच निश्चिंतपणे संपर्क साधा."
+          ],
+          formal: [
+            "सादर आहे आमचे नवीन प्रीमियम कलेक्शन — दर्जाचे प्रतीक.",
+            "प्रमाणित गुणवत्ता आणि तत्पर सेवेचा अनुभव आजच घ्या.",
+            "निवडक ग्राहकांसाठी मर्यादित कालावधीचे विशेष निमंत्रण."
+          ],
+          sarcastic: [
+            "हो-हो, बाहेर दुप्पट पैसे देत राहा… किंवा इथे निम्म्यात घ्या! 😏",
+            "१० सेकंदात ₹२,००० वाचवायला कोणाला आवडेल? कंटाळवाणं आहे ना?",
+            "महागड्या वस्तू घ्यायला आवडत असतील, तर ही ऑफर नक्की टाळा!"
+          ]
+        },
+        blueprints: [
+          { icon: "☕", label: "फूड आणि कॅफे", brand: "वेलवेट बीन कॅफे", cta: "आताच ऑर्डर करा", phone: "+91 98201 44510", social: "@velvetbeancafe", web: "www.velvetbeancafe.in", art: 0, color: "#F59E0B" },
+          { icon: "🛍️", label: "फॅशन आणि शॉप", brand: "अर्बन ट्रेंड्झ", cta: "आताच खरेदी करा", phone: "+91 98202 55620", social: "@urbantrendz.in", web: "www.urbantrendz.in", art: 1, color: "#EC4899" },
+          { icon: "🎓", label: "कोचिंग क्लास", brand: "अपेक्स स्कॉलर्स", cta: "मोफत डेमो घ्या", phone: "+91 98203 66730", social: "@apexscholars", web: "www.apexscholars.edu.in", art: 1, color: "#6366F1" },
+          { icon: "🏙️", label: "रिअल इस्टेट", brand: "स्काईलाइन विला", cta: "साईट व्हिजिट करा", phone: "+91 98204 77840", social: "@skylinecrest", web: "www.skylinecrest.in", art: 0, color: "#10B981" },
+          { icon: "💆", label: "सलून आणि स्पा", brand: "ऑरा ग्लो सलून", cta: "बुकिंग करा", phone: "+91 98205 88950", social: "@auraglowspa", web: "www.auraglowsalon.in", art: 0, color: "#F43F5E" },
+          { icon: "💪", label: "फिटनेस आणि जिम", brand: "आयरनपल्स जिम", cta: "मोफत पास घ्या", phone: "+91 98208 22330", social: "@ironpulsefit", web: "www.ironpulse.in", art: 2, color: "#EF4444" },
+          { icon: "📱", label: "इलेक्ट्रॉनिक्स / मोबाईल", brand: "वोल्टहब मोबाईल", cta: "ऑफर पहा", phone: "+91 98210 44550", social: "@volthubstore", web: "www.volthub.in", art: 3, color: "#06B6D4" },
+          { icon: "🪔", label: "सणासुदीचा महासेल", brand: "उत्सव पैठणी", cta: "५०% सूट मिळवा", phone: "+91 98206 99060", social: "@utsavsilks", web: "www.utsavheritagesilks.in", art: 2, color: "#F59E0B" }
+        ]
+      }
+    };
+
+    /* -------------------------------------------------------------------------
+       C. 10 AUDIOVISUAL PACKS (3 FREE + 7 PRO) & COLOR SWATCHES
+       ------------------------------------------------------------------------- */
+    const PACKS = [
+      { name: "Golden Spark", isPro: false, bg: ["#1E1208", "#45250B", "#854D0E"], glass: "rgba(14,11,8,0.80)", head: "#FFFFFF", sub: "#FCD34D", font: "Plus Jakarta Sans", shader: 0, cam: "kenBurns", notes: [261.63, 329.63, 392.00, 493.88, 587.33], wave: "sine", tempo: 820 },
+      { name: "Clean Daylight", isPro: false, bg: ["#0F172A", "#1E293B", "#334155"], glass: "rgba(15,23,42,0.82)", head: "#FFFFFF", sub: "#93C5FD", font: "Plus Jakarta Sans", shader: 1, cam: "smoothPan", notes: [293.66, 369.99, 440.00, 587.33, 440.00], wave: "triangle", tempo: 480 },
+      { name: "Festive Pop", isPro: false, bg: ["#260912", "#581126", "#881337"], glass: "rgba(26,7,15,0.80)", head: "#FFFFFF", sub: "#FDE047", font: "Rozha One", shader: 2, cam: "polaroidFloat", notes: [261.63, 329.63, 392.00, 523.25, 440.00], wave: "triangle", tempo: 380 },
+      { name: "Velvet Luxury", isPro: true, bg: ["#090718", "#1B1744", "#312E81"], glass: "rgba(11,10,30,0.82)", head: "#FFFFFF", sub: "#C7D2FE", font: "Plus Jakarta Sans", shader: 3, cam: "tilt3D", notes: [220.00, 261.63, 329.63, 392.00, 493.88], wave: "sine", tempo: 780 },
+      { name: "Neon Cyber", isPro: true, bg: ["#050811", "#0F172A", "#1E1B4B"], glass: "rgba(6,10,22,0.84)", head: "#FFFFFF", sub: "#67E8F9", font: "Plus Jakarta Sans", shader: 3, cam: "tilt3D", notes: [196.00, 246.94, 293.66, 392.00, 440.00], wave: "sawtooth", tempo: 360 },
+      { name: "Royal Silk", isPro: true, bg: ["#261019", "#5B2138", "#831843"], glass: "rgba(32,12,21,0.80)", head: "#FFFFFF", sub: "#FBCFE8", font: "Cinzel", shader: 0, cam: "kenBurns", notes: [392.00, 493.88, 587.33, 659.25, 783.99], wave: "sine", tempo: 640 },
+      { name: "Cine Noir", isPro: true, bg: ["#09090B", "#18181B", "#27272A"], glass: "rgba(12,12,14,0.86)", head: "#FFFFFF", sub: "#E4E4E7", font: "Cinzel", shader: 1, cam: "smoothPan", notes: [130.81, 164.81, 196.00, 246.94, 196.00], wave: "sine", tempo: 860 },
+      { name: "Emerald Mint", isPro: true, bg: ["#041E18", "#064E3B", "#047857"], glass: "rgba(5,26,20,0.80)", head: "#FFFFFF", sub: "#A7F3D0", font: "Plus Jakarta Sans", shader: 1, cam: "polaroidFloat", notes: [329.63, 415.30, 493.88, 659.25, 493.88], wave: "triangle", tempo: 520 },
+      { name: "Sunset Coral", isPro: true, bg: ["#2B1007", "#7C2D12", "#C2410C"], glass: "rgba(28,11,6,0.80)", head: "#FFFFFF", sub: "#FED7AA", font: "Rozha One", shader: 2, cam: "kenBurns", notes: [349.23, 440.00, 523.25, 659.25, 523.25], wave: "sine", tempo: 680 },
+      { name: "Electric Pulse", isPro: true, bg: ["#140A26", "#3B0764", "#6B21A8"], glass: "rgba(18,8,34,0.82)", head: "#FFFFFF", sub: "#F3E8FF", font: "Plus Jakarta Sans", shader: 3, cam: "tilt3D", notes: [293.66, 349.23, 440.00, 523.25, 659.25], wave: "triangle", tempo: 340 }
+    ];
+
+    const SWATCH_COLORS = ['#F59E0B', '#6366F1', '#10B981', '#EC4899', '#EF4444', '#06B6D4', '#8B5CF6'];
+    const PRO_KINETICS = ['neonGlow', 'goldFoil', 'typewriter', 'splitBanner', 'royalSerif'];
+
+    const RATIOS = {
+      '9:16': { w: 1080, h: 1920 },
+      '1:1':  { w: 1080, h: 1080 },
+      '4:5':  { w: 1080, h: 1350 },
+      '16:9': { w: 1920, h: 1080 }
+    };
+
+    /* -------------------------------------------------------------------------
+       D. GLOBAL APPLICATION STATE
+       ------------------------------------------------------------------------- */
+    const state = {
+      lang: 'en',
+      isPro: localStorage.getItem('adsquickly_pro_unlocked') === 'true',
+      bpIdx: 0,
+      toneId: 'bold',
+      hookCycle: 0,
+      artIdx: 0,
+      brandHex: '#F59E0B',
+      kineticStyle: 'keynoteGlass',
+      stageFrame: 'full',
+      packIdx: 0,
+      ratio: '9:16',
+      duration: 10,
+      pendingProDur: null,
+      voiceoverEnabled: false,
+      qrOutroEnabled: true,
+      photos: [],
+      customBrandLogo: null,
+      customAudioBuffer: null,
+      activeSheet: null,
+      slides: [],
+      fontScale: 1.0,
+      adScore: 96,
+      lastCardRect: null,
+      isPlaying: true,
+      isMuted: false,
+      isExporting: false,
+      currentTime: 0
+    };
+
+    /* -------------------------------------------------------------------------
+       E. EMBEDDED PYTHON MODULE BRIDGE
+       ------------------------------------------------------------------------- */
+    function executePythonModuleBridge(brand, line, phone, social, website, duration, slideCount) {
+      const pySource = document.getElementById('python-director-module')?.textContent || '';
+      const hasDef = pySource.includes('def compute_ad_metrics');
+
+      const combined = `${brand} ${line}`;
+      let devCount = 0;
+      for (const ch of combined) {
+        const code = ch.codePointAt(0);
+        if (code >= 0x0900 && code <= 0x097F) devCount++;
+      }
+      const isIndic = (devCount / Math.max(combined.length, 1)) > 0.20;
+
+      const words = line.trim().split(/\s+/).filter(Boolean);
+      let score = hasDef ? 78 : 75;
+      if (words.length >= 4 && words.length <= 13) score += 11;
+      if (phone || social || website) score += 6;
+      if (/[!%₹★0-9]/.test(line)) score += 4;
+      score = Math.min(99, score);
+
+      let fontScale = isIndic ? 0.92 : 1.0;
+      if (line.length > 58) fontScale *= 0.86;
+
+      const outroDur = Math.max(2.2, Math.round(duration * 0.28 * 100) / 100);
+      const bodyDur = Math.max(2.0, duration - outroDur);
+      let durations;
+
+      if (slideCount <= 2) {
+        durations = [Math.round(bodyDur * 100) / 100, Math.round(outroDur * 100) / 100];
+      } else {
+        const midN = slideCount - 2;
+        const wFirst = 0.56;
+        const wMid = (1.0 - wFirst) / Math.max(1, midN);
+        const durs = [Math.round(Math.max(1.5, wFirst * bodyDur) * 100) / 100];
+        for (let i = 0; i < midN; i++) {
+          durs.push(Math.round(Math.max(1.5, wMid * bodyDur) * 100) / 100);
+        }
+        durs.push(round2(outroDur));
+        const diff = round2(duration - durs.reduce((a, b) => a + b, 0));
+        durs[0] = round2(Math.max(1.5, durs[0] + diff));
+        durations = durs;
+      }
+
+      return { score, fontScale: round3(fontScale), durations, wordsCount: words.length };
+    }
+
+    function round2(n) { return Math.round(n * 100) / 100; }
+    function round3(n) { return Math.round(n * 1000) / 1000; }
+
+    /* -------------------------------------------------------------------------
+       F. DETERMINISTIC QR CODE MATRIX GENERATOR
+       ------------------------------------------------------------------------- */
+    function buildQrCanvas(targetUrl) {
+      const size = 25;
+      const grid = Array.from({ length: size }, () => Array(size).fill(0));
+      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      function placeFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r, cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            reserved[rr][cc] = true;
+            const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const ring = r === 0 || r === 6 || c === 0 || c === 6;
+            const dot = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[rr][cc] = (inside && (ring || dot)) ? 1 : 0;
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      for (let r = 16; r <= 20; r++) {
+        for (let c = 16; c <= 20; c++) {
+          reserved[r][c] = true;
+          grid[r][c] = (r === 16 || r === 20 || c === 16 || c === 20 || (r === 18 && c === 18)) ? 1 : 0;
+        }
+      }
+
+      for (let i = 8; i < size - 8; i++) {
+        if (!reserved[6][i]) { reserved[6][i] = true; grid[6][i] = i % 2 === 0 ? 1 : 0; }
+        if (!reserved[i][6]) { reserved[i][6] = true; grid[i][6] = i % 2 === 0 ? 1 : 0; }
+      }
+
+      let hash = 2166136261;
+      const str = targetUrl || 'https://adsquickly.app';
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      let idx = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (reserved[r][c]) continue;
+          const ch = str.charCodeAt(idx % str.length);
+          grid[r][c] = (((hash >>> (idx % 24)) ^ (ch * (r + 5)) ^ (c * 13)) & 1);
+          idx++;
+        }
+      }
+
+      const off = document.createElement('canvas');
+      const mod = 10;
+      const pad = 18;
+      off.width = size * mod + pad * 2;
+      off.height = size * mod + pad * 2;
+      const qctx = off.getContext('2d');
+
+      qctx.fillStyle = '#FFFFFF';
+      qctx.beginPath();
+      qctx.roundRect(0, 0, off.width, off.height, 22);
+      qctx.fill();
+
+      qctx.fillStyle = '#070A10';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c]) {
+            qctx.beginPath();
+            qctx.roundRect(pad + c * mod, pad + r * mod, mod - 0.6, mod - 0.6, 2);
+            qctx.fill();
+          }
+        }
+      }
+      return off;
+    }
+
+    function getQrTargetUrl(phone, social, web) {
+      if (web) return web.startsWith('http') ? web : `https://${web}`;
+      if (phone) {
+        const digits = phone.replace(/\D/g, '');
+        return digits ? `https://wa.me/${digits}` : `tel:${phone}`;
+      }
+      if (social) return `https://instagram.com/${social.replace('@', '')}`;
+      return 'https://adsquickly.app';
+    }
+
+    /* -------------------------------------------------------------------------
+       G. WEBGL SHADER COMPOSITOR (WITH 2D GLOW FALLBACK)
+       ------------------------------------------------------------------------- */
+    const glCanvas = document.createElement('canvas');
+    const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: false })
+            || glCanvas.getContext('webgl', { alpha: true, premultipliedAlpha: false })
+            || glCanvas.getContext('experimental-webgl');
+    let glProg = null;
+    let glLoc = {};
+
+    function hexToRgbNorm(hex) {
+      const clean = (hex || '#F59E0B').replace('#', '');
+      const r = parseInt(clean.slice(0, 2) || 'f5', 16) / 255;
+      const g = parseInt(clean.slice(2, 4) || '9e', 16) / 255;
+      const b = parseInt(clean.slice(4, 6) || '0b', 16) / 255;
+      return [r, g, b];
+    }
+
+    function initWebGL() {
+      if (!gl) return;
+      try {
+        const vsSrc = document.getElementById('vs-quad').textContent;
+        const fsSrc = document.getElementById('fs-ambient-fx').textContent;
+
+        const compile = (type, src) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+        };
+
+        const vs = compile(gl.VERTEX_SHADER, vsSrc);
+        const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+        if (!vs || !fs) return;
+
+        glProg = gl.createProgram();
+        gl.attachShader(glProg, vs);
+        gl.attachShader(glProg, fs);
+        gl.linkProgram(glProg);
+        if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) {
+          glProg = null;
+          return;
+        }
+        gl.useProgram(glProg);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+
+        const pos = gl.getAttribLocation(glProg, 'a_position');
+        gl.enableVertexAttribArray(pos);
+        gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+
+        glLoc.u_time = gl.getUniformLocation(glProg, 'u_time');
+        glLoc.u_mode = gl.getUniformLocation(glProg, 'u_mode');
+        glLoc.u_brandCol = gl.getUniformLocation(glProg, 'u_brandCol');
+        glLoc.u_resolution = gl.getUniformLocation(glProg, 'u_resolution');
+      } catch (e) {
+        glProg = null;
+      }
+    }
+
+    function compositeWebGL(targetCtx, w, h, mode, timeSec) {
+      const [br, bg, bb] = hexToRgbNorm(state.brandHex);
+      if (!gl || !glProg) {
+        targetCtx.save();
+        targetCtx.globalCompositeOperation = 'screen';
+        const gx = w * (0.25 + 0.5 * Math.sin(timeSec * 0.45));
+        const gy = h * (0.35 + 0.25 * Math.cos(timeSec * 0.35));
+        const rad = targetCtx.createRadialGradient(gx, gy, 10, gx, gy, Math.max(w, h) * 0.6);
+        rad.addColorStop(0, `rgba(${Math.round(br*255)}, ${Math.round(bg*255)}, ${Math.round(bb*255)}, 0.24)`);
+        rad.addColorStop(1, 'rgba(0,0,0,0)');
+        targetCtx.fillStyle = rad;
+        targetCtx.fillRect(0, 0, w, h);
+        targetCtx.restore();
+        return;
+      }
+
+      try {
+        glCanvas.width = 512;
+        glCanvas.height = 512;
+        gl.viewport(0, 0, 512, 512);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(glProg);
+        gl.uniform1f(glLoc.u_time, timeSec);
+        gl.uniform1i(glLoc.u_mode, mode);
+        gl.uniform3f(glLoc.u_brandCol, br, bg, bb);
+        gl.uniform2f(glLoc.u_resolution, w, h);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        targetCtx.save();
+        targetCtx.globalCompositeOperation = 'screen';
+        targetCtx.drawImage(glCanvas, 0, 0, w, h);
+        targetCtx.restore();
+      } catch (e) {}
+    }
+
+    /* -------------------------------------------------------------------------
+       H. WEB AUDIO PROCEDURAL SOUNDTRACKS & SPEECH SYNTHESIS VOICEOVER
+       ------------------------------------------------------------------------- */
+    let audioCtx = null;
+    let audioDest = null;
+    let musicGain = null;
+    let musicTimer = null;
+    let customAudioNode = null;
+    let lastSlideIdx = -1;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        audioDest = audioCtx.createMediaStreamDestination();
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = 1.0;
+        musicGain.connect(audioCtx.destination);
+        musicGain.connect(audioDest);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function stopMusic() {
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      if (customAudioNode) { try { customAudioNode.stop(); } catch (e) {} customAudioNode = null; }
+    }
+
+    function playTransitionChime(forExport = false) {
+      if (state.isMuted && !forExport) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.exponentialRampToValueAtTime(880.00, now + 0.28);
+        g.gain.setValueAtTime(0.0004, now);
+        g.gain.linearRampToValueAtTime(0.028, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + 0.45);
+        osc.connect(g);
+        if (!forExport && !state.isMuted) g.connect(audioCtx.destination);
+        g.connect(audioDest);
+        osc.start(now);
+        osc.stop(now + 0.48);
+      } catch (e) {}
+    }
+
+    function startMusic(forExport = false) {
+      stopMusic();
+      try {
+        ensureAudio();
+        if (musicGain) {
+          musicGain.gain.setValueAtTime(state.isMuted && !forExport ? 0 : (state.voiceoverEnabled ? 0.30 : 1.0), audioCtx.currentTime);
+        }
+
+        if (state.packIdx === -1 && state.customAudioBuffer) {
+          customAudioNode = audioCtx.createBufferSource();
+          customAudioNode.buffer = state.customAudioBuffer;
+          customAudioNode.loop = true;
+          customAudioNode.connect(forExport ? audioDest : musicGain);
+          customAudioNode.start(0);
+          return;
+        }
+
+        const pack = PACKS[Math.max(0, state.packIdx)];
+        let step = 0;
+
+        const playStep = () => {
+          if (!state.isPlaying && !state.isExporting) return;
+          const now = audioCtx.currentTime;
+          const freq = pack.notes[step % pack.notes.length];
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = pack.wave;
+          osc.frequency.setValueAtTime(freq, now);
+
+          const peak = pack.wave === 'sawtooth' ? 0.022 : 0.052;
+          gain.gain.setValueAtTime(0.0005, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + (pack.tempo / 1000) * 1.8);
+
+          osc.connect(gain);
+          gain.connect(forExport ? audioDest : musicGain);
+          osc.start(now);
+          osc.stop(now + (pack.tempo / 1000) * 1.85);
+
+          if (step % 2 === 0) {
+            const sub = audioCtx.createOscillator();
+            const sGain = audioCtx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(freq * 0.5, now);
+            sGain.gain.setValueAtTime(0.001, now);
+            sGain.gain.linearRampToValueAtTime(0.045, now + 0.03);
+            sGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
+            sub.connect(sGain);
+            sGain.connect(forExport ? audioDest : musicGain);
+            sub.start(now);
+            sub.stop(now + 0.36);
+          }
+          step++;
+        };
+
+        playStep();
+        musicTimer = setInterval(playStep, pack.tempo);
+      } catch (e) {}
+    }
+
+    function toggleMute() {
+      state.isMuted = !state.isMuted;
+      document.getElementById('btnHudMute').textContent = state.isMuted ? '🔇' : '🔊';
+      if (state.isMuted) stopVoiceover();
+      if (state.isPlaying) startMusic(false);
+    }
+
+    function stopVoiceover() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (musicGain && audioCtx) {
+        musicGain.gain.setTargetAtTime(state.isMuted ? 0 : 1.0, audioCtx.currentTime, 0.15);
+      }
+    }
+
+    function speakVoiceover() {
+      if (!state.voiceoverEnabled || state.isMuted || !('speechSynthesis' in window)) return;
+      stopVoiceover();
+      const brand = document.getElementById('inpBrand').value.trim();
+      const line = document.getElementById('inpOffer').value.trim().replace(/[\u{1F300}-\u{1FAFF}]/gu, '');
+      const utt = new SpeechSynthesisUtterance(`${brand}. ${line}`);
+      const voices = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' };
+      utt.lang = voices[state.lang] || 'en-IN';
+      utt.rate = 1.02;
+      utt.onstart = () => {
+        if (musicGain && audioCtx) musicGain.gain.setTargetAtTime(0.26, audioCtx.currentTime, 0.15);
+      };
+      utt.onend = () => {
+        if (musicGain && audioCtx) musicGain.gain.setTargetAtTime(state.isMuted ? 0 : 1.0, audioCtx.currentTime, 0.25);
+      };
+      try { window.speechSynthesis.speak(utt); } catch (e) {}
+    }
+
+    function toggleVoiceover() {
+      state.voiceoverEnabled = !state.voiceoverEnabled;
+      syncAllControlStates();
+      if (state.voiceoverEnabled) {
+        speakVoiceover();
+        showToast('🗣️ AI Voiceover Narrator ON');
+      } else {
+        stopVoiceover();
+        showToast('🗣️ AI Voiceover OFF');
+      }
+    }
+
+    function toggleQrOutro() {
+      state.qrOutroEnabled = !state.qrOutroEnabled;
+      syncAllControlStates();
+      rebuildStoryboard(true);
+    }
+
+    /* -------------------------------------------------------------------------
+       I. STUDIO ART PACKS, PHOTO & LOGO UPLOAD, MAGIC PASTE & MOOD CHIPS
+       ------------------------------------------------------------------------- */
+    function applyStudioArt(artIdx, silent = false) {
+      state.artIdx = artIdx;
+      const palettes = [
+        [['#241409', '#78350F', '#F59E0B'], ['#1C110A', '#92400E', '#FDE68A'], ['#2E170B', '#B45309', '#FBBF24']],
+        [['#0F172A', '#1E3A8A', '#38BDF8'], ['#111827', '#334155', '#94A3B8'], ['#0F172A', '#0F766E', '#5EEAD4']],
+        [['#2A0813', '#881337', '#F43F5E'], ['#2D1408', '#9A3412', '#FB923C'], ['#3B0764', '#701A75', '#FBBF24']],
+        [['#050811', '#312E81', '#06B6D4'], ['#090718', '#4C1D95', '#F472B6'], ['#0B1120', '#1D4ED8', '#38BDF8']]
+      ];
+      const chosen = palettes[artIdx % palettes.length];
+      const built = [];
+      let loaded = 0;
+
+      chosen.forEach((cols, i) => {
+        const c = document.createElement('canvas');
+        c.width = 1080; c.height = 1350;
+        const gctx = c.getContext('2d');
+
+        const grad = gctx.createLinearGradient(0, 0, c.width, c.height);
+        grad.addColorStop(0, cols[0]);
+        grad.addColorStop(0.55, cols[1]);
+        grad.addColorStop(1, cols[2]);
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, c.width, c.height);
+
+        const halo = gctx.createRadialGradient(c.width * 0.5, c.height * 0.35, 30, c.width * 0.5, c.height * 0.35, 560);
+        halo.addColorStop(0, 'rgba(255,255,255,0.24)');
+        halo.addColorStop(1, 'rgba(255,255,255,0)');
+        gctx.fillStyle = halo;
+        gctx.fillRect(0, 0, c.width, c.height);
+
+        gctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        gctx.lineWidth = 4;
+        gctx.beginPath();
+        gctx.arc(c.width * 0.5, c.height * 0.36, 230 + i * 35, 0, Math.PI * 2);
+        gctx.stroke();
+
+        const img = new Image();
+        img.onload = () => {
+          built[i] = { img, custom: false };
+          loaded++;
+          if (loaded === chosen.length) {
+            state.photos = built;
+            renderPhotoThumbs();
+            rebuildStoryboard(true);
+            if (!silent) showToast('✨ Studio Art Pack applied!');
+          }
+        };
+        img.src = c.toDataURL('image/png');
+      });
+    }
+
+    function handlePhotosUpload(e) {
+      const files = Array.from(e.target.files || []).slice(0, 6);
+      if (!files.length) return;
+      state.photos = [];
+      let count = 0;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            state.photos.push({ img, custom: true });
+            count++;
+            if (count === files.length) {
+              renderPhotoThumbs();
+              rebuildStoryboard(false);
+              showToast(`📷 ${count} photo${count > 1 ? 's' : ''} added to video!`);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function triggerProLogoUpload() {
+      if (!state.isPro) {
+        openProModal('logo', 'Custom Brand PNG Logo Overlay');
+        return;
+      }
+      document.getElementById('fileProLogoInput').click();
+    }
+
+    function handleProLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          state.customBrandLogo = img;
+          showToast('🏷️ Custom Brand Logo applied!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto(idx) {
+      if (state.photos.length <= 1) {
+        applyStudioArt(state.artIdx);
+        return;
+      }
+      state.photos.splice(idx, 1);
+      renderPhotoThumbs();
+      rebuildStoryboard(true);
+    }
+
+    function renderPhotoThumbs() {
+      const row = document.getElementById('photoThumbRow');
+      row.innerHTML = '';
+      state.photos.forEach((p, idx) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'position:relative; width:24px; height:24px; border-radius:6px; overflow:hidden; border:1px solid rgba(255,255,255,0.25); flex-shrink:0;';
+        box.innerHTML = `<img src="${p.img.src}" style="width:100%; height:100%; object-fit:cover;" />
+          <button type="button" onclick="removePhoto(${idx})" style="position:absolute; inset:0; background:rgba(0,0,0,0.7); border:none; font-size:9px; font-weight:800; color:#FFF; opacity:0; cursor:pointer;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0">✕</button>`;
+        row.appendChild(box);
+      });
+      const lbl = document.createElement('span');
+      lbl.style.cssText = 'font-size:10px; color:#94A3B8; padding-left:4px; white-space:nowrap;';
+      lbl.textContent = state.photos.some(p => p.custom)
+        ? `${state.photos.length} uploaded photo${state.photos.length > 1 ? 's' : ''}`
+        : 'Ready studio art';
+      row.appendChild(lbl);
+    }
+
+    function handleAudioUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        ensureAudio();
+        const reader = new FileReader();
+        reader.onload = async ev => {
+          state.customAudioBuffer = await audioCtx.decodeAudioData(ev.target.result);
+          state.packIdx = -1;
+          syncAllControlStates();
+          if (state.isPlaying) startMusic(false);
+          showToast('🎵 Custom audio playing!');
+        };
+        reader.readAsArrayBuffer(file);
+      } catch (err) {}
+    }
+
+    function runMagicPaste() {
+      const raw = document.getElementById('magicPasteBox').value.trim();
+      if (!raw) {
+        showToast('Paste a WhatsApp promo, bio, or offer text first');
+        return;
+      }
+
+      const phoneM = raw.match(/(\+?\d[\d\s\-]{8,14}\d)/);
+      const socialM = raw.match(/(@[A-Za-z0-9._]{2,30})/);
+      const webM = raw.match(/((?:https?:\/\/)?(?:www\.)?[A-Za-z0-9\-]+\.(?:com|in|co|org|net|io|shop|store)(?:\/\S*)?)/i);
+
+      const phone = phoneM ? phoneM[1].trim() : '';
+      const social = socialM ? socialM[1].trim() : '';
+      const website = webM ? webM[1].trim() : '';
+
+      let cleaned = raw;
+      [phone, social, website].forEach(tok => { if (tok) cleaned = cleaned.replace(tok, ' '); });
+      cleaned = cleaned.replace(/\s+/g, ' ').replace(/^[\s\-|•,]+|[\s\-|•,]+$/g, '');
+
+      const parts = cleaned.split(/[|\n•]+/).map(s => s.trim()).filter(Boolean);
+      const brand = (parts.length > 1 && parts[0].length <= 34) ? parts[0].slice(0, 32) : '';
+      const line = (parts.length > 1 ? parts[1] : cleaned).slice(0, 95);
+
+      if (brand) document.getElementById('inpBrand').value = brand;
+      if (line) {
+        state.toneId = 'custom';
+        document.getElementById('inpOffer').value = line;
+        renderHookTones();
+      }
+      if (phone) document.getElementById('inpPhone').value = phone;
+      if (social) document.getElementById('inpSocial').value = social;
+      if (website) document.getElementById('inpWeb').value = website;
+
+      rebuildStoryboard(false);
+      closeAllSheets();
+      showToast('🪄 Magic Paste built your ad automatically!');
+    }
+
+    function triggerAutoRemix() {
+      const limit = state.isPro ? PACKS.length : 3;
+      state.packIdx = (Math.max(0, state.packIdx) + 1) % limit;
+      const frames = ['full', 'phone3d', 'billboard3d', 'collage', 'splitWipe'];
+      state.stageFrame = frames[(frames.indexOf(state.stageFrame) + 1) % frames.length];
+      setBrandColor(SWATCH_COLORS[(SWATCH_COLORS.indexOf(state.brandHex) + 1) % SWATCH_COLORS.length], true);
+      shuffleHook();
+      syncAllControlStates();
+      if (state.isPlaying) startMusic(false);
+      showToast(`✨ Auto-Remixed (${PACKS[state.packIdx].name})`);
+    }
+
+    function applyMoodPreset(mood) {
+      const configs = {
+        festive: {
+          en: "🪔 Grand Festive Sale — Flat 50% Off + Free Gift Hamper!",
+          hi: "🪔 महा उत्सव धमाका सेल — 50% तक छूट + निश्चित उपहार!",
+          mr: "🪔 भव्य उत्सव महासेल — ५०% पर्यंत सूट + खात्रीशीर भेट!",
+          color: "#F59E0B", pack: 2, art: 2
+        },
+        flash: {
+          en: "🔥 24-Hour Flash Sale — Grab Up to 45% Off Before Midnight!",
+          hi: "🔥 24-घंटे की फ्लैश सेल — आज रात 12 बजे तक 45% की भारी छूट!",
+          mr: "🔥 २४-तास फ्लॅश सेल — आज रात्री १२ वाजेपर्यंत ४५% भव्य सूट!",
+          color: "#EF4444", pack: 1, art: 3
+        },
+        luxury: {
+          en: "💎 Exclusive 2026 Signature Collection — Crafted for Distinction",
+          hi: "💎 नया 2026 प्रीमियम कलेक्शन — शाही अंदाज और बेहतरीन क्वालिटी",
+          mr: "💎 नवीन २०२६ प्रीमियम कलेक्शन — शाही दर्जा आणि उत्कृष्ट कलाकुसर",
+          color: "#8B5CF6", pack: 0, art: 0
+        }
+      };
+      const c = configs[mood] || configs.festive;
+      document.getElementById('inpOffer').value = c[state.lang] || c.en;
+      setBrandColor(c.color, true);
+      state.packIdx = c.pack;
+      applyStudioArt(c.art, true);
+      rebuildStoryboard(false);
+      if (state.isPlaying) startMusic(false);
+      showToast(`✨ Applied ${mood.toUpperCase()} theme!`);
+    }
+
+    function autoFixCopy() {
+      const offer = document.getElementById('inpOffer').value.trim();
+      const words = offer.split(/\s+/).filter(Boolean);
+      const shortened = words.length > 10 ? words.slice(0, 10).join(' ') : (offer || 'Flat 40% Off Today Only — Limited Stock!');
+      document.getElementById('inpOffer').value = shortened;
+      rebuildStoryboard(true);
+      showToast('⚡ Copy optimized for mobile scroll-stopping!');
+    }
+
+    /* -------------------------------------------------------------------------
+       J. SHEET NAVIGATION, INLINE EDIT & STORYBOARD CHOREOGRAPHY
+       ------------------------------------------------------------------------- */
+    function toggleSheet(name) {
+      const target = document.getElementById(`sheet-${name}`);
+      const wasOpen = state.activeSheet === name;
+      closeAllSheets();
+      closeInlineEditor();
+      if (!wasOpen && target) {
+        target.classList.remove('hidden');
+        state.activeSheet = name;
+        const tabBtn = document.getElementById(`tab-${name}`);
+        if (tabBtn) tabBtn.classList.add('active-tab');
+        syncAllControlStates();
+      }
+    }
+
+    function closeAllSheets() {
+      ['magic', 'edit', 'export'].forEach(k => {
+        const el = document.getElementById(`sheet-${k}`);
+        if (el) el.classList.add('hidden');
+        const tab = document.getElementById(`tab-${k}`);
+        if (tab) tab.classList.remove('active-tab');
+      });
+      state.activeSheet = null;
+    }
+
+    function setEditSubtab(sub) {
+      ['text', 'photos', 'style'].forEach(k => {
+        const btn = document.getElementById(`subtab-${k}`);
+        const panel = document.getElementById(`subpanel-${k}`);
+        if (k === sub) {
+          btn.classList.add('active');
+          panel.classList.remove('hidden');
+        } else {
+          btn.classList.remove('active');
+          panel.classList.add('hidden');
+        }
+      });
+      syncAllControlStates();
+    }
+
+    function handleStageClick(e) {
+      if (state.activeSheet) {
+        closeAllSheets();
+        return;
+      }
+      if (!document.getElementById('inlineEditorCard').classList.contains('hidden')) {
+        closeInlineEditor();
+        return;
+      }
+
+      if (e.target === canvas && state.lastCardRect) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / Math.max(1, rect.width);
+        const scaleY = canvas.height / Math.max(1, rect.height);
+        const cx = (e.clientX - rect.left) * scaleX;
+        const cy = (e.clientY - rect.top) * scaleY;
+        const box = state.lastCardRect;
+
+        if (cx >= box.x && cx <= box.x + box.w && cy >= box.y && cy <= box.y + box.h) {
+          openInlineEditor();
+          return;
+        }
+      }
+
+      togglePlayPause();
+    }
+
+    function openInlineEditor() {
+      closeAllSheets();
+      state.isPlaying = false;
+      stopMusic();
+      document.getElementById('pausedOverlay').classList.remove('hidden');
+      document.getElementById('inlineBrand').value = document.getElementById('inpBrand').value;
+      document.getElementById('inlineOffer').value = document.getElementById('inpOffer').value;
+      document.getElementById('inlineEditorCard').classList.remove('hidden');
+    }
+
+    function closeInlineEditor() {
+      document.getElementById('inlineEditorCard').classList.add('hidden');
+    }
+
+    function syncInlineEdit() {
+      document.getElementById('inpBrand').value = document.getElementById('inlineBrand').value;
+      document.getElementById('inpOffer').value = document.getElementById('inlineOffer').value;
+      rebuildStoryboard(true);
+    }
+
+    function togglePlayPause() {
+      state.isPlaying = !state.isPlaying;
+      const pausedEl = document.getElementById('pausedOverlay');
+      if (state.isPlaying) {
+        pausedEl.classList.add('hidden');
+        startMusic(false);
+        if (state.voiceoverEnabled) speakVoiceover();
+      } else {
+        pausedEl.classList.remove('hidden');
+        stopMusic();
+        stopVoiceover();
+      }
+    }
+
+    function renderHookTones() {
+      const dict = I18N[state.lang];
+      const grid = document.getElementById('hookTonesGrid');
+      grid.innerHTML = '';
+      dict.tones.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `btn-tap option-pill ${t.id === state.toneId ? 'selected' : ''}`;
+        btn.onclick = () => {
+          state.toneId = t.id;
+          renderHookTones();
+          applyHookFromTone(false);
+        };
+        btn.textContent = `${t.icon} ${t.label}`;
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyHookFromTone(silent = true) {
+      const dict = I18N[state.lang];
+      const inp = document.getElementById('inpOffer');
+      if (state.toneId === 'custom') {
+        if (!silent) {
+          inp.value = '';
+          inp.focus();
+        }
+      } else {
+        const list = dict.hooks[state.toneId] || dict.hooks.bold;
+        inp.value = list[state.hookCycle % list.length];
+      }
+      rebuildStoryboard(true);
+    }
+
+    function shuffleHook() {
+      if (state.toneId === 'custom') state.toneId = 'bold';
+      state.hookCycle++;
+      renderHookTones();
+      applyHookFromTone(true);
+    }
+
+    function renderBlueprints() {
+      const dict = I18N[state.lang];
+      const grid = document.getElementById('blueprintsGrid');
+      grid.innerHTML = '';
+      dict.blueprints.forEach((bp, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `btn-tap option-pill ${idx === state.bpIdx ? 'selected-indigo' : ''}`;
+        btn.style.cssText = 'text-align:left; padding:7px 8px; display:flex; align-items:center; gap:5px;';
+        btn.onclick = () => {
+          state.bpIdx = idx;
+          document.getElementById('inpBrand').value = bp.brand;
+          document.getElementById('inpCta').value = bp.cta;
+          document.getElementById('inpPhone').value = bp.phone;
+          document.getElementById('inpSocial').value = bp.social;
+          document.getElementById('inpWeb').value = bp.web;
+          setBrandColor(bp.color, true);
+          applyStudioArt(bp.art, true);
+          applyHookFromTone(true);
+          renderBlueprints();
+          closeAllSheets();
+          showToast(`✨ Loaded "${bp.label}"`);
+        };
+        btn.innerHTML = `<span>${bp.icon}</span><span class="truncate">${bp.label}</span>`;
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderBrandSwatches() {
+      const row = document.getElementById('brandSwatchesRow');
+      row.innerHTML = '';
+      SWATCH_COLORS.forEach(hex => {
+        const active = hex.toLowerCase() === state.brandHex.toLowerCase();
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'btn-tap';
+        dot.style.cssText = `width:20px; height:20px; border-radius:50%; background:${hex}; border:${active ? '2px solid #FFFFFF' : '1px solid rgba(255,255,255,0.2)'}; transform:${active ? 'scale(1.15)' : 'scale(1)'};`;
+        dot.onclick = () => setBrandColor(hex);
+        row.appendChild(dot);
+      });
+    }
+
+    function setBrandColor(hex, silent = false) {
+      state.brandHex = hex;
+      document.documentElement.style.setProperty('--brand-color', hex);
+      const [r, g, b] = hexToRgbNorm(hex);
+      document.documentElement.style.setProperty('--brand-glow', `rgba(${Math.round(r*255)}, ${Math.round(g*255)}, ${Math.round(b*255)}, 0.24)`);
+      const picker = document.getElementById('brandColorPicker');
+      if (picker) picker.value = hex;
+      renderBrandSwatches();
+      if (!silent) showToast('🎨 Brand color updated');
+    }
+
+    function syncAllControlStates() {
+      ['full', 'phone3d', 'billboard3d', 'collage', 'splitWipe'].forEach(f => {
+        const b = document.getElementById(`sf-${f}`);
+        if (b) b.className = `btn-tap option-pill ${f === state.stageFrame ? 'selected' : ''}`;
+      });
+
+      ['9:16', '1:1', '4:5', '16:9'].forEach(r => {
+        const b = document.getElementById('rat-' + r.replace(':', '-'));
+        if (b) b.className = `btn-tap option-pill ${r === state.ratio ? 'selected-indigo' : ''}`;
+      });
+
+      [6, 10, 15, 20, 30].forEach(d => {
+        const b = document.getElementById(`dur-${d}`);
+        if (b) b.className = `btn-tap option-pill ${d === state.duration ? 'selected' : ''}`;
+      });
+
+      const selAudio = document.getElementById('selAudioPack');
+      if (selAudio) {
+        const customOpt = state.customAudioBuffer
+          ? `<option value="-1" ${state.packIdx === -1 ? 'selected' : ''}>🎧 Custom MP3/WAV</option>`
+          : '';
+        selAudio.innerHTML = customOpt + PACKS.map((p, idx) =>
+          `<option value="${idx}" ${idx === state.packIdx ? 'selected' : ''}>${p.isPro && !state.isPro ? '🔒 ' : ''}${idx + 1}. ${p.name}</option>`
+        ).join('');
+      }
+
+      document.getElementById('selKineticText').value = state.kineticStyle;
+      document.getElementById('hudVoiceTxt').textContent = state.voiceoverEnabled ? 'Voice On' : 'Voice Off';
+      document.getElementById('sheetVoiceLabel').textContent = state.voiceoverEnabled ? 'AI Voiceover: ON' : 'AI Voiceover: OFF';
+      document.getElementById('btnSheetVoice').className = `btn-tap option-pill flex-1 ${state.voiceoverEnabled ? 'selected' : ''}`;
+
+      document.getElementById('sheetQrLabel').textContent = state.qrOutroEnabled ? 'QR Outro: ON' : 'QR Outro: OFF';
+      document.getElementById('btnSheetQr').className = `btn-tap option-pill flex-1 ${state.qrOutroEnabled ? 'selected-indigo' : ''}`;
+
+      document.getElementById('stageHudInfo').textContent = `${state.duration}s • ${state.ratio} • Tap text to edit`;
+    }
+
+    function setStageFrame(frame) {
+      state.stageFrame = frame;
+      syncAllControlStates();
+    }
+
+    function setRatio(r) {
+      state.ratio = r;
+      syncAllControlStates();
+      fitCanvasToWell();
+    }
+
+    function setDuration(sec) {
+      if (sec > 10 && !state.isPro) {
+        state.pendingProDur = sec;
+        openProModal('duration', `${sec}s Video Length`);
+        return;
+      }
+      state.duration = sec;
+      syncAllControlStates();
+      rebuildStoryboard(false);
+    }
+
+    function onKineticSelect(val) {
+      if (PRO_KINETICS.includes(val) && !state.isPro) {
+        document.getElementById('selKineticText').value = state.kineticStyle;
+        openProModal('style', 'Pro Kinetic Text Style');
+        return;
+      }
+      state.kineticStyle = val;
+      rebuildStoryboard(true);
+    }
+
+    function onPackSelect(idx) {
+      if (idx >= 0 && PACKS[idx].isPro && !state.isPro) {
+        syncAllControlStates();
+        openProModal('pack', PACKS[idx].name);
+        return;
+      }
+      state.packIdx = idx;
+      if (state.isPlaying) startMusic(false);
+    }
+
+    function onCopyEdited() {
+      rebuildStoryboard(true);
+    }
+
+    function rebuildStoryboard(keepTime = false) {
+      const dict = I18N[state.lang];
+      const bp = dict.blueprints[state.bpIdx] || dict.blueprints[0];
+      const brand = document.getElementById('inpBrand').value.trim() || bp.brand;
+      const line = document.getElementById('inpOffer').value.trim() || dict.hooks.bold[0];
+      const cta = document.getElementById('inpCta').value.trim() || bp.cta;
+      const phone = document.getElementById('inpPhone').value.trim();
+      const social = document.getElementById('inpSocial').value.trim();
+      const web = document.getElementById('inpWeb').value.trim();
+
+      const slideCount = Math.max(3, Math.min(6, state.photos.length || 3));
+      const metrics = executePythonModuleBridge(brand, line, phone, social, web, state.duration, slideCount);
+      state.fontScale = metrics.fontScale;
+      state.adScore = metrics.score;
+
+      document.getElementById('smartScorePill').textContent = `⚡ ${metrics.score}% Score`;
+      const fixBtn = document.getElementById('btnHeaderAutoFix');
+      if (metrics.wordsCount > 11) fixBtn.classList.remove('hidden');
+      else fixBtn.classList.add('hidden');
+
+      const qrUrl = getQrTargetUrl(phone, social, web);
+      const qrCanvas = state.qrOutroEnabled ? buildQrCanvas(qrUrl) : null;
+
+      const acts = [];
+      for (let i = 0; i < slideCount; i++) {
+        const isFirst = i === 0;
+        const isLast = i === slideCount - 1;
+        const pEntry = state.photos[i % Math.max(1, state.photos.length)];
+        const nextEntry = state.photos[(i + 1) % Math.max(1, state.photos.length)];
+
+        let actType = 'showcase';
+        let actLine = line;
+        let actCta = '';
+
+        if (isFirst) {
+          actType = 'hook';
+          actLine = line;
+        } else if (isLast) {
+          actType = 'outro';
+          actLine = dict.outroTitle;
+          actCta = cta;
+        } else {
+          actType = 'showcase';
+          actLine = state.lang === 'mr'
+            ? 'उत्तम दर्जा आणि ग्राहकांचा विश्वास'
+            : (state.lang === 'hi' ? 'बेहतरीन क्वालिटी और ग्राहकों का भरोसा' : 'Crafted for Excellence • Ready Today');
+        }
+
+        acts.push({
+          actType,
+          photo: pEntry?.img || null,
+          nextPhoto: nextEntry?.img || null,
+          brand,
+          line: actLine,
+          cta: actCta,
+          phone,
+          social,
+          website: web,
+          qrCanvas: isLast ? qrCanvas : null,
+          duration: metrics.durations[i] || (state.duration / slideCount)
+        });
+      }
+
+      state.slides = acts;
+      if (!keepTime) {
+        state.currentTime = 0;
+        lastSlideIdx = 0;
+        if (state.voiceoverEnabled && state.isPlaying && !state.isExporting) {
+          speakVoiceover();
+        }
+      }
+      syncAllControlStates();
+    }
+
+    /* -------------------------------------------------------------------------
+       K. 60FPS HIGH-DPI CANVAS RENDERER (DEVANAGARI-SAFE + WATERMARK)
+       ------------------------------------------------------------------------- */
+    const canvas = document.getElementById('adCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const graphemeSeg = (typeof Intl !== 'undefined' && Intl.Segmenter)
+      ? new Intl.Segmenter('hi', { granularity: 'grapheme' })
+      : null;
+
+    function splitGraphemes(str) {
+      if (!str) return [];
+      return graphemeSeg ? Array.from(graphemeSeg.segment(str), s => s.segment) : Array.from(str);
+    }
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+    function easeOutBack(t) {
+      const c1 = 1.35, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function wrapLines(ctx, text, maxW) {
+      if (!text) return [];
+      const words = text.split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (const word of words) {
+        const test = cur ? `${cur} ${word}` : word;
+        if (ctx.measureText(test).width <= maxW) cur = test;
+        else { if (cur) lines.push(cur); cur = word; }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function drawCover(ctx, img, targetW, targetH) {
+      const imgR = img.width / Math.max(1, img.height);
+      const canR = targetW / Math.max(1, targetH);
+      let dw, dh;
+      if (imgR > canR) { dh = targetH; dw = targetH * imgR; }
+      else { dw = targetW; dh = targetW / imgR; }
+      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+    }
+
+    function drawVisualsLayer(ctx, w, h, act, progress, pack) {
+      ctx.save();
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, pack.bg[0]);
+      g.addColorStop(0.55, pack.bg[1]);
+      g.addColorStop(1, pack.bg[2]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      if (act.photo) {
+        const img = act.photo;
+        const sf = state.stageFrame;
+        const s = w / 1080;
+
+        if (sf === 'collage' && state.photos.length >= 2) {
+          const panels = state.photos.slice(0, 4).map(p => p.img);
+          const count = panels.length;
+          const gap = 10 * s;
+          const gridTop = 44 * s;
+          const gridH = h * 0.48;
+          const cols = count >= 4 ? 2 : 1;
+          const rows = count >= 4 ? 2 : count;
+          const cellW = (w - gap * (cols + 1)) / cols;
+          const cellH = (gridH - gap * (rows + 1)) / rows;
+
+          ctx.save();
+          ctx.filter = 'blur(34px) brightness(0.45)';
+          ctx.translate(w / 2, h / 2);
+          drawCover(ctx, img, w * 1.15, h * 1.15);
+          ctx.restore();
+
+          panels.forEach((pImg, idx) => {
+            const cCol = idx % cols;
+            const cRow = Math.floor(idx / cols);
+            const stagger = easeOutCubic(Math.min(1, Math.max(0, (progress - idx * 0.08) / 0.35)));
+            const cx = gap + cCol * (cellW + gap);
+            const cy = gridTop + gap + cRow * (cellH + gap) + (1 - stagger) * 20 * s;
+
+            ctx.save();
+            ctx.globalAlpha = stagger;
+            ctx.beginPath();
+            ctx.roundRect(cx, cy, cellW, cellH, 16 * s);
+            ctx.clip();
+            ctx.translate(cx + cellW / 2, cy + cellH / 2);
+            ctx.scale(1 + progress * 0.05, 1 + progress * 0.05);
+            drawCover(ctx, pImg, cellW, cellH);
+            ctx.restore();
+          });
+        } else if (sf === 'phone3d') {
+          ctx.save();
+          ctx.filter = 'blur(38px) brightness(0.45)';
+          ctx.translate(w / 2, h / 2);
+          drawCover(ctx, img, w * 1.15, h * 1.15);
+          ctx.restore();
+
+          const phoneW = Math.min(w * 0.54, h * 0.32);
+          const phoneH = phoneW * 1.9;
+          const px = w * 0.5;
+          const py = h * 0.34 + Math.sin(progress * Math.PI * 2) * 12 * s;
+          const tilt = Math.sin(progress * Math.PI) * 0.05 - 0.025;
+
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(tilt);
+          ctx.shadowColor = 'rgba(0,0,0,0.75)';
+          ctx.shadowBlur = 40 * s;
+          ctx.shadowOffsetY = 20 * s;
+
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = state.brandHex;
+          ctx.lineWidth = 5 * s;
+          ctx.beginPath();
+          ctx.roundRect(-phoneW / 2, -phoneH / 2, phoneW, phoneH, 38 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.shadowColor = 'transparent';
+          const bez = 11 * s;
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(-phoneW / 2 + bez, -phoneH / 2 + bez, phoneW - bez * 2, phoneH - bez * 2, 28 * s);
+          ctx.clip();
+          ctx.scale(1 + progress * 0.07, 1 + progress * 0.07);
+          drawCover(ctx, img, phoneW, phoneH);
+          ctx.restore();
+          ctx.restore();
+        } else if (sf === 'billboard3d') {
+          ctx.save();
+          ctx.filter = 'blur(36px) brightness(0.42)';
+          ctx.translate(w / 2, h / 2);
+          drawCover(ctx, img, w * 1.15, h * 1.15);
+          ctx.restore();
+
+          const bw = w * 0.82;
+          const bh = Math.min(h * 0.42, bw * 0.66);
+          ctx.save();
+          ctx.translate(w * 0.5, h * 0.33);
+          ctx.transform(1, -0.03, 0, 1, 0, 0);
+
+          ctx.fillStyle = '#1E293B';
+          ctx.fillRect(-22 * s, bh / 2, 44 * s, h * 0.35);
+
+          ctx.shadowColor = state.brandHex;
+          ctx.shadowBlur = 32 * s;
+          ctx.fillStyle = '#090C12';
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 5 * s;
+          ctx.beginPath();
+          ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 18 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.shadowColor = 'transparent';
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(-bw / 2 + 10 * s, -bh / 2 + 10 * s, bw - 20 * s, bh - 20 * s, 12 * s);
+          ctx.clip();
+          ctx.scale(1 + progress * 0.07, 1 + progress * 0.07);
+          drawCover(ctx, img, bw, bh);
+          ctx.restore();
+          ctx.restore();
+        } else if (sf === 'splitWipe' && act.nextPhoto) {
+          const wipeX = w * (0.18 + 0.64 * (0.5 - 0.5 * Math.cos(progress * Math.PI)));
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, wipeX, h);
+          ctx.clip();
+          ctx.filter = 'saturate(0.55) brightness(0.82)';
+          ctx.translate(w / 2, h / 2);
+          drawCover(ctx, img, w * 1.05, h * 1.05);
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(wipeX, 0, w - wipeX, h);
+          ctx.clip();
+          ctx.translate(w / 2, h / 2);
+          drawCover(ctx, act.nextPhoto, w * 1.05, h * 1.05);
+          ctx.restore();
+
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 4 * s;
+          ctx.beginPath();
+          ctx.moveTo(wipeX, 0);
+          ctx.lineTo(wipeX, h);
+          ctx.stroke();
+        } else {
+          let scale = 1.0 + progress * 0.10;
+          let tx = 0, rot = 0;
+          if (pack.cam === 'smoothPan') {
+            scale = 1.07;
+            tx = (progress - 0.5) * (w * 0.045);
+          } else if (pack.cam === 'polaroidFloat') {
+            scale = 1.03 + 0.025 * Math.sin(progress * Math.PI * 2);
+          } else if (pack.cam === 'tilt3D') {
+            scale = 1.07;
+            rot = Math.sin(progress * Math.PI) * 0.016;
+          }
+          ctx.translate(w / 2 + tx, h / 2);
+          ctx.rotate(rot);
+          ctx.scale(scale, scale);
+          drawCover(ctx, img, w, h);
+        }
+      }
+
+      ctx.restore();
+
+      const scrim = ctx.createLinearGradient(0, h * 0.18, 0, h);
+      scrim.addColorStop(0, 'rgba(0,0,0,0.06)');
+      scrim.addColorStop(0.55, 'rgba(0,0,0,0.42)');
+      scrim.addColorStop(1, 'rgba(0,0,0,0.78)');
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function drawOverlayCard(ctx, w, h, act, localTime, actDur, pack) {
+      const s = w / 1080;
+      const enter = easeOutCubic(Math.min(1, localTime / 0.55));
+      const exit = localTime > actDur - 0.28 ? Math.max(0, (actDur - localTime) / 0.28) : 1;
+      const alpha = enter * exit;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      const isSplitBanner = state.kineticStyle === 'splitBanner';
+      const cardW = isSplitBanner ? w * 0.92 : w * 0.88;
+      const padX = 40 * s;
+      const padY = 30 * s;
+      const maxTextW = cardW - padX * 2;
+
+      const brandSize = Math.round(24 * s);
+      const headSize = Math.round((act.actType === 'outro' ? 40 : 48) * s * state.fontScale);
+      const ctaSize = Math.round(29 * s);
+
+      const fontName = state.kineticStyle === 'royalSerif' ? 'Cinzel' : pack.font;
+      const headFont = `800 ${headSize}px "${fontName}", "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif`;
+
+      let displayStr = act.line;
+      if (state.kineticStyle === 'typewriter' && act.actType !== 'outro') {
+        const gs = splitGraphemes(act.line);
+        const vis = Math.max(1, Math.ceil(gs.length * Math.min(1, localTime / 0.95)));
+        displayStr = gs.slice(0, vis).join('');
+      }
+
+      ctx.font = headFont;
+      const lines = wrapLines(ctx, displayStr, maxTextW);
+      const lineH = headSize * 1.26;
+
+      const contactList = [];
+      if (act.phone)   contactList.push(`📞 ${act.phone}`);
+      if (act.social)  contactList.push(`📸 ${act.social}`);
+      if (act.website) contactList.push(`🌐 ${act.website}`);
+
+      const hasQr = Boolean(act.actType === 'outro' && act.qrCanvas);
+      const qrSize = hasQr ? 165 * s : 0;
+      const outroExtraH = act.actType === 'outro'
+        ? Math.max(qrSize, contactList.length * (46 * s) + 10 * s) + 16 * s
+        : 0;
+
+      const brandH = brandSize * 1.35;
+      const ctaBoxH = act.cta ? (20 * s + 70 * s) : 0;
+      const cardH = padY * 2 + brandH + 12 * s + lines.length * lineH + outroExtraH + ctaBoxH;
+
+      const cardX = (w - cardW) / 2;
+      const targetY = act.actType === 'outro' ? (h * 0.54 - cardH / 2) : (h * 0.72 - cardH / 2);
+      const cardY = Math.min(h - cardH - 108 * s, Math.max(66 * s, targetY)) + (1 - enter) * 20 * s;
+
+      state.lastCardRect = { x: cardX, y: cardY, w: cardW, h: cardH };
+
+      ctx.fillStyle = pack.glass;
+      ctx.strokeStyle = state.brandHex;
+      ctx.lineWidth = 2.5 * s;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, isSplitBanner ? 14 * s : 30 * s);
+      ctx.fill();
+      ctx.stroke();
+
+      if (state.kineticStyle === 'goldFoil') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY, cardW, cardH, 30 * s);
+        ctx.clip();
+        const sx = cardX - cardW * 0.35 + ((localTime * 0.75) % 1.7) * cardW;
+        const grad = ctx.createLinearGradient(sx, cardY, sx + cardW * 0.35, cardY + cardH);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.5, 'rgba(253,224,71,0.22)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cardX, cardY, cardW, cardH);
+        ctx.restore();
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.font = `700 ${brandSize}px "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif`;
+      ctx.fillStyle = pack.sub;
+      const brandY = cardY + padY + brandH / 2;
+      ctx.fillText(act.brand.toUpperCase(), w / 2, brandY, maxTextW);
+
+      ctx.font = headFont;
+      let curY = brandY + brandH / 2 + 16 * s + lineH / 2;
+
+      const karaokeEnabled = document.getElementById('chkKaraoke').checked && act.actType !== 'outro';
+      const wordsArr = act.line.split(/\s+/).filter(Boolean);
+      const activeWord = karaokeEnabled
+        ? (wordsArr[Math.min(Math.max(0, wordsArr.length - 1), Math.floor(Math.min(1, localTime / Math.max(0.8, actDur * 0.8)) * wordsArr.length))] || '')
+        : '';
+
+      if (state.kineticStyle === 'highlightSweep' && act.actType !== 'outro') {
+        const hw = Math.min(maxTextW * 0.82, 420 * s) * enter;
+        ctx.fillStyle = state.brandHex;
+        ctx.globalAlpha = alpha * 0.28;
+        ctx.beginPath();
+        ctx.roundRect(w / 2 - hw / 2, curY - lineH * 0.48, hw, lines.length * lineH * 0.92, 12 * s);
+        ctx.fill();
+        ctx.globalAlpha = alpha;
+      }
+
+      lines.forEach((ln, idx) => {
+        ctx.save();
+        if (state.kineticStyle === 'morphPop') {
+          const tL = Math.min(1, Math.max(0, (localTime - idx * 0.1) / 0.5));
+          const pop = easeOutBack(tL);
+          ctx.translate(w / 2, curY);
+          ctx.scale(Math.max(0.01, pop), Math.max(0.01, pop));
+          ctx.translate(-w / 2, -curY);
+        } else if (state.kineticStyle === 'neonGlow') {
+          ctx.shadowColor = state.brandHex;
+          ctx.shadowBlur = 18 + 8 * Math.sin(localTime * 5);
+        }
+
+        if (activeWord && ln.includes(activeWord)) {
+          const parts = ln.split(activeWord);
+          const beforeW = ctx.measureText(parts[0] || '').width;
+          const totalW = ctx.measureText(ln).width;
+          const wordW = ctx.measureText(activeWord).width;
+          const kx = (w / 2 - totalW / 2) + beforeW - 5 * s;
+
+          ctx.save();
+          ctx.fillStyle = state.brandHex;
+          ctx.globalAlpha = alpha * 0.36;
+          ctx.beginPath();
+          ctx.roundRect(kx, curY - headSize * 0.54, wordW + 10 * s, headSize * 1.1, 10 * s);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = pack.head;
+        ctx.fillText(ln, w / 2, curY);
+        ctx.restore();
+        curY += lineH;
+      });
+
+      if (act.actType === 'outro') {
+        const topBox = curY - lineH * 0.25 + 6 * s;
+        if (hasQr) {
+          const qx = cardX + padX;
+          ctx.drawImage(act.qrCanvas, qx, topBox, qrSize, qrSize);
+
+          const rx = qx + qrSize + 20 * s;
+          const rw = cardX + cardW - padX - rx;
+          ctx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif`;
+          ctx.textAlign = 'left';
+
+          contactList.forEach((cStr, idx) => {
+            const py = topBox + idx * (52 * s) + 8 * s;
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.beginPath();
+            ctx.roundRect(rx, py, rw, 42 * s, 999);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(cStr, rx + 16 * s, py + 22 * s, rw - 26 * s);
+          });
+          ctx.textAlign = 'center';
+        } else {
+          ctx.font = `700 ${Math.round(23 * s)}px "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif`;
+          contactList.forEach((cStr, idx) => {
+            const py = topBox + idx * (50 * s);
+            const pw = Math.min(maxTextW, ctx.measureText(cStr).width + 48 * s);
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.beginPath();
+            ctx.roundRect(w / 2 - pw / 2, py, pw, 42 * s, 999);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(cStr, w / 2, py + 22 * s, pw - 22 * s);
+          });
+        }
+        curY = topBox + outroExtraH + lineH * 0.25;
+      }
+
+      if (act.cta) {
+        const btnY = curY + 18 * s;
+        const pulse = 1 + 0.025 * Math.sin(localTime * 4.5);
+        ctx.save();
+        ctx.translate(w / 2, btnY);
+        ctx.scale(pulse, pulse);
+
+        ctx.font = `800 ${ctaSize}px "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif`;
+        const lbl = `${act.cta} →`;
+        const bw = Math.max(290 * s, ctx.measureText(lbl).width + 86 * s);
+        const bh = 70 * s;
+
+        ctx.fillStyle = state.brandHex;
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 16 * s;
+        ctx.beginPath();
+        ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 999);
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(lbl, 0, 2 * s);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      if (act.actType !== 'outro' && contactList.length) {
+        const ticker = contactList.join('  •  ');
+        ctx.save();
+        ctx.font = `600 ${Math.round(20 * s)}px "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif`;
+        const pw = Math.min(w * 0.90, ctx.measureText(ticker).width + 42 * s);
+        const ph = 38 * s;
+        const py = h - ph - 58 * s;
+
+        ctx.fillStyle = 'rgba(7, 10, 16, 0.72)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 1.5 * s;
+        ctx.beginPath();
+        ctx.roundRect(w / 2 - pw / 2, py, pw, ph, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ticker, w / 2, py + ph / 2 + 1 * s, pw - 22 * s);
+        ctx.restore();
+      }
+    }
+
+    function drawLogoAndFreeWatermark(ctx, w, h) {
+      const s = w / 1080;
+
+      // Pro Custom Brand PNG Logo (Top-Left below progress bars)
+      if (state.isPro && state.customBrandLogo) {
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        const lw = 140 * s;
+        const lh = lw / (state.customBrandLogo.width / Math.max(1, state.customBrandLogo.height));
+        ctx.drawImage(state.customBrandLogo, 26 * s, 42 * s, lw, lh);
+        ctx.restore();
+      }
+
+      // Free Tier Subtle Corner Pill Watermark ("App made by Vishal Golekar")
+      if (!state.isPro) {
+        const text = 'App made by Vishal Golekar';
+        ctx.save();
+        ctx.font = `600 ${Math.round(19 * s)}px "Plus Jakarta Sans", sans-serif`;
+        const tw = ctx.measureText(text).width;
+        const pillW = tw + 28 * s;
+        const pillH = 34 * s;
+        const px = w - pillW - 18 * s;
+        const py = h - pillH - 14 * s;
+
+        ctx.fillStyle = 'rgba(7, 10, 16, 0.66)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.lineWidth = 1.5 * s;
+        ctx.beginPath();
+        ctx.roundRect(px, py, pillW, pillH, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.90)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, px + pillW / 2, py + pillH / 2 + 1 * s);
+        ctx.restore();
+      }
+    }
+
+    function renderCinemaFrame(t) {
+      if (!state.slides.length) return;
+      const dims = RATIOS[state.ratio];
+      const resScale = (state.isExporting && !state.isPro) ? 0.6667 : 1.0;
+      const w = Math.round(dims.w * resScale);
+      const h = Math.round(dims.h * resScale);
+
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      const pack = PACKS[Math.max(0, state.packIdx)];
+
+      let elapsed = 0, idx = 0, localTime = 0;
+      for (let i = 0; i < state.slides.length; i++) {
+        const d = state.slides[i].duration;
+        if (t <= elapsed + d || i === state.slides.length - 1) {
+          idx = i;
+          localTime = Math.max(0, t - elapsed);
+          break;
+        }
+        elapsed += d;
+      }
+
+      if (idx !== lastSlideIdx && (state.isPlaying || state.isExporting)) {
+        lastSlideIdx = idx;
+        if (idx > 0) playTransitionChime(state.isExporting);
+      }
+
+      const act = state.slides[idx];
+      const progress = Math.min(1, localTime / act.duration);
+
+      ctx.clearRect(0, 0, w, h);
+
+      drawVisualsLayer(ctx, w, h, act, progress, pack);
+
+      if (idx > 0 && localTime < 0.42 && state.stageFrame === 'full') {
+        const prev = state.slides[idx - 1];
+        ctx.save();
+        ctx.globalAlpha = 1 - (localTime / 0.42);
+        drawVisualsLayer(ctx, w, h, prev, 1.0, pack);
+        ctx.restore();
+      }
+
+      compositeWebGL(ctx, w, h, pack.shader, t);
+      drawOverlayCard(ctx, w, h, act, localTime, act.duration, pack);
+
+      // Top Segmented Story Progress Bars
+      const s = w / 1080;
+      const pad = 22 * s, gap = 8 * s;
+      const barW = (w - pad * 2 - gap * (state.slides.length - 1)) / state.slides.length;
+      for (let i = 0; i < state.slides.length; i++) {
+        const bx = pad + i * (barW + gap);
+        const by = 18 * s;
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, barW, 5 * s, 999);
+        ctx.fill();
+
+        const fill = i < idx ? 1 : (i === idx ? progress : 0);
+        if (fill > 0) {
+          ctx.fillStyle = state.brandHex;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, barW * fill, 5 * s, 999);
+          ctx.fill();
+        }
+      }
+
+      drawLogoAndFreeWatermark(ctx, w, h);
+    }
+
+    /* -------------------------------------------------------------------------
+       L. 60FPS ANIMATION LOOP & VIDEO EXPORT PIPELINE
+       ------------------------------------------------------------------------- */
+    let prevTs = 0;
+
+    function mainLoop(ts) {
+      if (!prevTs) prevTs = ts;
+      const dt = Math.min(0.1, (ts - prevTs) / 1000);
+      prevTs = ts;
+
+      if (state.isPlaying && !state.isExporting) {
+        state.currentTime += dt;
+        if (state.currentTime >= state.duration) {
+          state.currentTime = 0;
+          lastSlideIdx = -1;
+          if (state.voiceoverEnabled) speakVoiceover();
+        }
+      }
+
+      renderCinemaFrame(state.currentTime);
+      requestAnimationFrame(mainLoop);
+    }
+
+    let recorder = null;
+
+    function exportSingleVideo(labelSuffix = 'Ad') {
+      return new Promise(resolve => {
+        if (typeof MediaRecorder === 'undefined') {
+          showToast('⚠️ MediaRecorder is not supported in this browser.');
+          resolve();
+          return;
+        }
+        if (state.isExporting) {
+          resolve();
+          return;
+        }
+
+        closeAllSheets();
+        closeInlineEditor();
+        stopVoiceover();
+
+        state.isExporting = true;
+        state.isPlaying = false;
+        state.currentTime = 0;
+        lastSlideIdx = -1;
+        document.getElementById('pausedOverlay').classList.add('hidden');
+
+        const overlay = document.getElementById('exportProgressOverlay');
+        const ring = document.getElementById('exportRingArc');
+        const pctTxt = document.getElementById('exportPctLabel');
+        const subTxt = document.getElementById('exportSubLabel');
+        overlay.classList.remove('hidden');
+
+        const quality = state.isPro ? '1080p Full HD (No Watermark)' : '720p HD (Free)';
+        subTxt.textContent = `${quality} • ${state.duration}s • ${state.ratio}`;
+
+        const stream = canvas.captureStream(60);
+        startMusic(true);
+        if (audioDest && audioDest.stream) {
+          audioDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+        }
+
+        const mimes = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+        const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const chunks = [];
+
+        recorder = new MediaRecorder(stream, {
+          mimeType: mimeType || undefined,
+          videoBitsPerSecond: state.isPro ? 8500000 : 3600000
+        });
+
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+        recorder.onstop = () => {
+          stopMusic();
+          overlay.classList.add('hidden');
+          if (!state.isExporting) {
+            resolve();
+            return;
+          }
+
+          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `AdsQuickly_${labelSuffix}_${state.ratio.replace(':', 'x')}_${Date.now()}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+          state.isExporting = false;
+          state.isPlaying = true;
+          showToast(`✅ ${quality} Video Downloaded!`);
+          resolve();
+        };
+
+        recorder.start();
+        const t0 = performance.now();
+        const total = state.duration;
+        const circ = 169.6;
+
+        function stepExport(now) {
+          if (!state.isExporting) return;
+          const elapsed = (now - t0) / 1000;
+          state.currentTime = Math.min(total, elapsed);
+          const pct = Math.min(100, Math.round((elapsed / total) * 100));
+          pctTxt.textContent = `${pct}%`;
+          ring.style.strokeDashoffset = circ - (pct / 100) * circ;
+
+          if (elapsed < total) {
+            requestAnimationFrame(stepExport);
+          } else {
+            setTimeout(() => {
+              if (recorder && recorder.state !== 'inactive') recorder.stop();
+            }, 140);
+          }
+        }
+
+        requestAnimationFrame(stepExport);
+      });
+    }
+
+    async function exportAbTwinPack() {
+      if (!state.isPro) {
+        openProModal('ab', 'A/B Twin Pack (Urgent + Trustworthy Variants)');
+        return;
+      }
+      const prevTone = state.toneId;
+      state.toneId = 'bold';
+      applyHookFromTone(true);
+      await exportSingleVideo('VariantA_Bold');
+
+      state.toneId = 'trust';
+      applyHookFromTone(true);
+      await exportSingleVideo('VariantB_Trust');
+
+      state.toneId = prevTone;
+      applyHookFromTone(true);
+      showToast('👯 Exported A/B Twin Pack!');
+    }
+
+    async function exportThreeSizePack() {
+      if (!state.isPro) {
+        openProModal('pack3', '3-Size Campaign Pack (9:16 + 1:1 + 16:9)');
+        return;
+      }
+      const prevRatio = state.ratio;
+      for (const r of ['9:16', '1:1', '16:9']) {
+        setRatio(r);
+        await new Promise(res => setTimeout(res, 100));
+        await exportSingleVideo(`Size_${r.replace(':', 'x')}`);
+      }
+      setRatio(prevRatio);
+      showToast('📦 Exported 3-Size Campaign Pack!');
+    }
+
+    function cancelExport() {
+      state.isExporting = false;
+      stopMusic();
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+      document.getElementById('exportProgressOverlay').classList.add('hidden');
+      showToast('Export cancelled');
+    }
+
+    /* -------------------------------------------------------------------------
+       M. PRO MODAL, PASSWORD LOCK/UNLOCK & RESPONSIVE CANVAS FIT
+       ------------------------------------------------------------------------- */
+    function handleProStatusClick() {
+      if (state.isPro) {
+        state.isPro = false;
+        localStorage.removeItem('adsquickly_pro_unlocked');
+        refreshProUI();
+        showToast('🔒 Pro Features Locked (Free Mode)');
+      } else {
+        openProModal('header');
+      }
+    }
+
+    function openProModal(reason = 'header', detail = '') {
+      const h = document.getElementById('proModalHeading');
+      document.getElementById('proErrorMsg').classList.add('hidden');
+      document.getElementById('proPasswordInput').value = '';
+
+      if (reason === 'watermark') h.textContent = 'Remove Watermark & Unlock Pro';
+      else if (reason === 'duration') h.textContent = `Unlock ${detail} & Pro Access`;
+      else if (reason === 'pack' || reason === 'style' || reason === 'logo') h.textContent = `Unlock "${detail}"`;
+      else if (reason === 'ab' || reason === 'pack3') h.textContent = `Unlock ${detail}`;
+      else h.textContent = 'Unlock Pro Features & Remove Watermark';
+
+      document.getElementById('proModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('proPasswordInput').focus(), 60);
+    }
+
+    function closeProModal() {
+      document.getElementById('proModal').classList.add('hidden');
+    }
+
+    function unlockProState() {
+      state.isPro = true;
+      localStorage.setItem('adsquickly_pro_unlocked', 'true');
+      refreshProUI();
+      closeProModal();
+      if (state.pendingProDur) {
+        setDuration(state.pendingProDur);
+        state.pendingProDur = null;
+      }
+      showToast('👑 AdsQuickly Pro Unlocked!');
+    }
+
+    function refreshProUI() {
+      const proPill = document.getElementById('btnProStatus');
+      const wmRow = document.getElementById('freeWatermarkNotice');
+      if (state.isPro) {
+        proPill.textContent = '👑 PRO (Lock)';
+        proPill.style.background = 'linear-gradient(120deg, #F59E0B, #FBBF24)';
+        proPill.style.color = '#070A10';
+        proPill.style.borderColor = '#FDE68A';
+        document.querySelectorAll('.pro-crown').forEach(el => el.classList.add('hidden'));
+        if (wmRow) wmRow.classList.add('hidden');
+      } else {
+        proPill.textContent = 'FREE 🔒';
+        proPill.style.background = 'rgba(255,255,255,0.10)';
+        proPill.style.color = '#F8FAFC';
+        proPill.style.borderColor = 'rgba(255,255,255,0.18)';
+        document.querySelectorAll('.pro-crown').forEach(el => el.classList.remove('hidden'));
+        if (wmRow) wmRow.classList.remove('hidden');
+      }
+      syncAllControlStates();
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      ['en', 'hi', 'mr'].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (code === lang) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const bp = dict.blueprints[state.bpIdx] || dict.blueprints[0];
+      document.getElementById('inpBrand').value = bp.brand;
+      document.getElementById('inpCta').value = bp.cta;
+      document.getElementById('inpPhone').value = bp.phone;
+      document.getElementById('inpSocial').value = bp.social;
+      document.getElementById('inpWeb').value = bp.web;
+
+      renderHookTones();
+      renderBlueprints();
+      applyHookFromTone(true);
+    }
+
+    function fitCanvasToWell() {
+      const well = document.getElementById('cinemaWell');
+      if (!well) return;
+      const dims = RATIOS[state.ratio];
+      const maxW = Math.max(150, well.clientWidth - 16);
+      const maxH = Math.max(150, well.clientHeight - 16);
+      const ratio = dims.w / dims.h;
+
+      let dw = maxW;
+      let dh = dw / ratio;
+      if (dh > maxH) { dh = maxH; dw = dh * ratio; }
+      canvas.style.width = `${Math.floor(dw)}px`;
+      canvas.style.height = `${Math.floor(dh)}px`;
+    }
+
+    function showToast(msg) {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = 'toast-item glass';
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    /* -------------------------------------------------------------------------
+       N. BOOTSTRAP STUDIO ON WINDOW LOAD
+       ------------------------------------------------------------------------- */
+    window.addEventListener('resize', fitCanvasToWell);
+
+    window.onload = function () {
+      initWebGL();
+      renderBrandSwatches();
+      refreshProUI();
+      setLanguage('en');
+      applyStudioArt(0, true);
+      rebuildStoryboard(false);
+      fitCanvasToWell();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>

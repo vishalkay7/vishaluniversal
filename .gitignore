@@ -1,0 +1,17 @@
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Temp & backup files
+*.bak
+*.tmp
+*.log
+
+# Secrets & local environment
+.env
+.env.*
+*token*
+*.pem
+*.key

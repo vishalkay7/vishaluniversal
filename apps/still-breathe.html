@@ -1,0 +1,1700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091824" id="themeColorMeta">
+<title>Still — breathe</title>
+<meta name="description" content="A simple breathing practice guided by a gentle, glowing orb.">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #091824;
+  --panel: #142b3b;
+  --line: #355667;
+  --mint: #8effd2;
+  --muted: #b0cbd2;
+  --white: #f5fbff;
+  --moodA: #55f5d0;
+  --moodB: #2dc7df;
+  --moodC: #4f78ee;
+  --phase-dur: 4s;
+  --stage-bg: linear-gradient(145deg, #163d4bef, #1b2948ed 56%, #173d43ed);
+  --stage-border: #5b8a91;
+  --orb-center: ॐ;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--white);
+  font: 16px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 8%, #264d77 0, transparent 36%),
+    radial-gradient(ellipse at 88% 22%, #4b2d70 0, transparent 34%),
+    radial-gradient(ellipse at 48% 72%, #125e62 0, transparent 42%),
+    linear-gradient(160deg, #0b1728, #102a3b 52%, #101c31);
+  background-size: 130% 130%;
+  animation: auroraDrift 18s ease-in-out infinite alternate;
+  transition: background 1.1s ease, color .6s ease;
+  overflow-x: hidden;
+}
+
+body:before,
+body:after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: .2;
+  pointer-events: none;
+  animation: mistFloat 15s ease-in-out infinite alternate;
+  transition: background 1s ease, opacity .8s ease;
+}
+body:before { background: #26f0c0; top: 18%; left: -120px; }
+body:after { background: #ad79ff; right: -120px; bottom: 8%; animation-delay: -7s; }
+
+/* Practice color accents (Aurora default) */
+body[data-practice="calm"]    { --moodA: #55f5d0; --moodB: #2dc7df; --moodC: #4f78ee; }
+body[data-practice="box"]     { --moodA: #72dcff; --moodB: #438cff; --moodC: #9277ff; }
+body[data-practice="relax"]   { --moodA: #c9a2ff; --moodB: #8b78f5; --moodC: #e08bdc; }
+body[data-practice="balance"] { --moodA: #9bffc0; --moodB: #42d6ad; --moodC: #64b9ed; }
+body[data-practice="energy"]  { --moodA: #ffe18a; --moodB: #ff9d73; --moodC: #ff72b5; }
+body[data-practice="custom"]  { --moodA: #a7f6ff; --moodB: #67c8f3; --moodC: #a88bff; }
+
+/* =========================================================
+   AMBIENT WORLDS (Aurora, Space, Nature, Buddha, Spiritual, Void)
+   ========================================================= */
+
+/* 1. SPACE: Deep cosmic midnight, silver-blue corona, drifting stars */
+body[data-theme="space"] {
+  --bg: #040711;
+  --panel: #0d1426;
+  --line: #283655;
+  --muted: #9eb0d1;
+  --moodA: #d8e6ff;
+  --moodB: #6998ff;
+  --moodC: #3d4bb8;
+  --stage-bg: linear-gradient(155deg, #0b1224f0, #070b18f5);
+  --stage-border: #32446b;
+  background:
+    radial-gradient(1.5px 1.5px at 18% 22%, #ffffffaa 50%, transparent 100%),
+    radial-gradient(1px 1px at 74% 16%, #cde0ff99 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 68%, #ffffff88 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 76%, #a8c7ff99 50%, transparent 100%),
+    radial-gradient(1px 1px at 54% 12%, #ffffff77 50%, transparent 100%),
+    radial-gradient(ellipse at 50% 25%, #162347 0, #070b17 55%, #03050c 100%);
+  background-size: 100% 100%;
+  animation: none;
+}
+body[data-theme="space"]:before { background: #4876ff; opacity: .14; }
+body[data-theme="space"]:after  { background: #88aaff; opacity: .10; }
+
+/* 2. NATURE: Forest canopy slate, sunlit emerald & moss fireflies */
+body[data-theme="nature"] {
+  --bg: #081710;
+  --panel: #11291e;
+  --line: #2c5240;
+  --muted: #a9ccb9;
+  --moodA: #a6f7b2;
+  --moodB: #48c78e;
+  --moodC: #d4c46a;
+  --stage-bg: linear-gradient(155deg, #122c20ef, #0d2018f5);
+  --stage-border: #3a6952;
+  background:
+    radial-gradient(ellipse at 20% 15%, #1f4d36 0, transparent 45%),
+    radial-gradient(ellipse at 85% 80%, #2b4726 0, transparent 45%),
+    linear-gradient(165deg, #081710, #0e241a 55%, #091811);
+}
+body[data-theme="nature"]:before { background: #52e396; opacity: .16; }
+body[data-theme="nature"]:after  { background: #e3d36b; opacity: .14; }
+
+/* 3. BUDDHA: Saffron dusk, lotus-petal rings & serene golden glow */
+body[data-theme="buddha"] {
+  --bg: #18110b;
+  --panel: #291d14;
+  --line: #573f2c;
+  --muted: #d6bfa9;
+  --moodA: #ffe09e;
+  --moodB: #f2a65a;
+  --moodC: #c96a4b;
+  --stage-bg: linear-gradient(155deg, #2b1e14f0, #1c130df5);
+  --stage-border: #6e5038;
+  background:
+    radial-gradient(ellipse at 50% 18%, #472e1b 0, transparent 50%),
+    radial-gradient(ellipse at 15% 85%, #382019 0, transparent 45%),
+    linear-gradient(165deg, #17100a, #241810 55%, #140d08);
+}
+body[data-theme="buddha"]:before { background: #ffb85c; opacity: .16; }
+body[data-theme="buddha"]:after  { background: #e07a5f; opacity: .13; }
+body[data-theme="buddha"] .orbit-one { border-style: dotted; border-width: 1.5px; }
+body[data-theme="buddha"] .center-glyph { display: block; color: #5c3718; font-size: 40px; }
+
+/* 4. SPIRITUAL: Temple indigo & sandalwood gold, sacred Om center */
+body[data-theme="spiritual"] {
+  --bg: #120d21;
+  --panel: #201838;
+  --line: #493973;
+  --muted: #c8bddb;
+  --moodA: #ffdf8e;
+  --moodB: #e09f5a;
+  --moodC: #8b5cf6;
+  --stage-bg: linear-gradient(155deg, #22183bf0, #150f26f5);
+  --stage-border: #5c488c;
+  background:
+    radial-gradient(ellipse at 50% 20%, #382463 0, transparent 52%),
+    radial-gradient(ellipse at 85% 85%, #4a2a3b 0, transparent 45%),
+    linear-gradient(165deg, #100b1f, #1c1433 55%, #0e0a1a);
+}
+body[data-theme="spiritual"]:before { background: #f5b962; opacity: .16; }
+body[data-theme="spiritual"]:after  { background: #9b6dff; opacity: .15; }
+body[data-theme="spiritual"] .center-glyph { display: block; color: #593818; font-size: 44px; }
+
+/* 5. VOID: Pure OLED pitch black, ultra-minimalist alabaster ring */
+body[data-theme="void"] {
+  --bg: #000000;
+  --panel: #0a0a0c;
+  --line: #222226;
+  --muted: #8a8a93;
+  --moodA: #e4e4e7;
+  --moodB: #a1a1aa;
+  --moodC: #52525b;
+  --stage-bg: #050506;
+  --stage-border: #1e1e22;
+  background: #000000;
+  animation: none;
+}
+body[data-theme="void"]:before,
+body[data-theme="void"]:after { display: none; }
+body[data-theme="void"] .orb {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0, #d4d4d8 42%, #3f3f46 100%);
+  box-shadow: 0 0 24px #ffffff18;
+}
+body[data-theme="void"] .halo {
+  border-color: #ffffff18;
+  box-shadow: none;
+}
+body[data-theme="void"] .spark { opacity: .2; text-shadow: none; }
+body[data-theme="void"].session-active .top,
+body[data-theme="void"].session-active .note,
+body[data-theme="void"].session-active .credit {
+  opacity: .35;
+  transition: opacity .8s ease;
+}
+
+.app {
+  max-width: 480px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 6px;
+}
+.brand {
+  font-size: 14px;
+  letter-spacing: .24em;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+}
+.mark {
+  color: var(--moodA, var(--mint));
+  font-size: 20px;
+  margin-right: 7px;
+  transition: color .6s ease;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip-btn {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.chip-btn:hover {
+  border-color: var(--moodA, var(--mint));
+  color: var(--white);
+}
+
+/* Feeling Check-in Modal */
+.checkin-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #06121de8;
+  backdrop-filter: blur(16px);
+  overflow: auto;
+}
+.checkin-backdrop.closed { display: none; }
+.checkin {
+  width: min(100%, 450px);
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  border: 1px solid var(--stage-border);
+  border-radius: 25px;
+  padding: 20px 18px 18px;
+  background: var(--stage-bg);
+  box-shadow: 0 25px 90px #0009;
+  display: grid;
+  gap: 14px;
+}
+.checkin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.checkin-title {
+  font-size: 12px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--moodA, var(--mint));
+  font-weight: 700;
+}
+.close-modal {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.close-modal:hover { color: var(--white); background: #ffffff12; }
+
+.question {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--white);
+}
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.choice {
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 85%, #000);
+  color: var(--white);
+  padding: 7px 5px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: background .25s, border-color .25s, transform .18s;
+}
+.choice span { font-size: 16px; line-height: 1.1; }
+.choice.active {
+  border-color: var(--moodA, #8effd2);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--moodA, #8effd2) 22%, var(--panel)),
+    color-mix(in srgb, var(--moodB, #3b7dd8) 16%, var(--panel))
+  );
+  box-shadow: inset 0 0 0 1px #ffffff0a, 0 5px 18px #00000022;
+}
+.choice:active { transform: scale(.97); }
+
+.recommendation {
+  border: 1px solid color-mix(in srgb, var(--moodA, #8effd2) 34%, var(--line));
+  background: color-mix(in srgb, var(--panel) 90%, #000);
+  border-radius: 16px;
+  padding: 11px 13px;
+  display: grid;
+  gap: 3px;
+}
+.recommendation-kicker {
+  font-size: 9px;
+  letter-spacing: .16em;
+  color: var(--moodA, #8effd2);
+  font-weight: 750;
+}
+.recommendation strong { font-size: 15px; letter-spacing: -.02em; }
+.recommendation > span:last-child { font-size: 12px; line-height: 1.45; color: var(--muted); }
+
+.start-wide {
+  width: 100%;
+  padding: 14px;
+  border-radius: 999px;
+  background: linear-gradient(105deg, var(--moodA), var(--moodB));
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--moodA) 25%, transparent);
+  color: #0b1620;
+  border: 0;
+  font-weight: 750;
+  transition: transform .18s, filter .18s;
+}
+.start-wide:active { transform: scale(.985); filter: brightness(1.06); }
+
+/* Main Breathing Stage */
+.stage {
+  position: relative;
+  text-align: center;
+  border: 1px solid var(--stage-border);
+  background: var(--stage-bg);
+  box-shadow: 0 18px 60px #02091566, inset 0 1px #ffffff12;
+  border-radius: 26px;
+  padding: 12px 14px 18px;
+  overflow: hidden;
+  transition: padding .4s ease, margin .4s ease, background .9s ease, border-color .9s ease;
+}
+
+.orb-area {
+  height: 185px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  transition: height .45s ease;
+}
+
+/* SVG Phase Progress Ring */
+.phase-ring {
+  position: absolute;
+  width: 168px;
+  height: 168px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  transition: width .45s ease, height .45s ease;
+}
+.phase-ring circle { fill: none; stroke-width: 1.6; }
+.phase-ring .ring-track { stroke: color-mix(in srgb, var(--moodA, #a5fff0) 14%, transparent); }
+.phase-ring .ring-fill {
+  stroke: var(--moodA, #8effd2);
+  stroke-linecap: round;
+  stroke-dasharray: 471.24;
+  stroke-dashoffset: 471.24;
+  opacity: .78;
+  transition: stroke .6s ease;
+}
+
+.halo {
+  position: absolute;
+  width: 142px;
+  height: 142px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--moodA, #a5fff0) 32%, transparent);
+  box-shadow:
+    0 0 0 16px color-mix(in srgb, var(--moodA, #69f9e3) 8%, transparent),
+    0 0 0 32px color-mix(in srgb, var(--moodC, #8b7bff) 6%, transparent);
+  animation: haloGlow 5s ease-in-out infinite;
+  transition: width .45s ease, height .45s ease;
+}
+
+.ripple {
+  position: absolute;
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  border: 1.5px solid var(--moodA, #8effd2);
+  opacity: 0;
+  pointer-events: none;
+}
+.ripple.pulse { animation: breathRipple 1.6s cubic-bezier(.16, .84, .44, 1) forwards; }
+
+.orbit {
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--moodA, #a5fff0) 36%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: width .45s ease, height .45s ease;
+}
+.orbit-one { width: 184px; height: 184px; animation: orbitSpin 28s linear infinite; }
+.orbit-two {
+  width: 212px;
+  height: 212px;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--moodC, #9d8cff) 28%, transparent);
+  animation: orbitSpin 42s linear infinite reverse;
+}
+
+.orb {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  position: relative;
+  background: radial-gradient(
+    circle at 30% 24%,
+    #fff 0,
+    var(--moodA, #c8fff0) 18%,
+    var(--moodB, #39c9e5) 56%,
+    var(--moodC, #5878ef) 100%
+  );
+  box-shadow:
+    0 0 32px color-mix(in srgb, var(--moodA, #73ffe0) 68%, transparent),
+    0 0 88px color-mix(in srgb, var(--moodB, #39c9e5) 38%, transparent),
+    0 0 130px color-mix(in srgb, var(--moodC, #9273ff) 22%, transparent);
+  transform: scale(.82);
+  transition:
+    transform var(--phase-dur, 3s) cubic-bezier(.37, 0, .63, 1),
+    filter .8s ease,
+    box-shadow .8s ease,
+    width .45s ease,
+    height .45s ease;
+  animation: orbFloat 6s ease-in-out infinite;
+  will-change: transform, filter;
+}
+.orb:after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+}
+.orb.inhale,
+.orb.hold {
+  transform: scale(1.22);
+  filter: brightness(1.16) saturate(1.15);
+}
+.orb.exhale,
+.orb.rest {
+  transform: scale(.76);
+  filter: brightness(.9);
+}
+
+.spark {
+  position: absolute;
+  color: var(--moodA, #e0fff8);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--moodA) 70%, transparent);
+  opacity: .55;
+  z-index: 3;
+  pointer-events: none;
+  animation: sparkDrift 4s ease-in-out infinite;
+}
+.spark-a { top: 20%; left: 26%; font-size: 15px; }
+.spark-b { top: 70%; right: 26%; font-size: 24px; animation-delay: -1.5s; }
+.spark-c { top: 25%; right: 24%; font-size: 13px; animation-delay: -2.3s; }
+
+/* Center Sacred Glyph (Om / Buddha / Spiritual) */
+.center-glyph {
+  display: none;
+  color: #633d20;
+  font-size: 44px;
+  font-family: serif;
+  text-shadow: 0 1px 14px #fff9, 0 0 20px #fff6;
+  line-height: 1;
+  animation: glyphPulse 5s ease-in-out infinite;
+}
+.om-mode .center-glyph { display: block; }
+.om-mode .orb {
+  background: radial-gradient(circle at 30% 24%, #fffef7 0, #fff0b5 17%, #ffd36b 38%, #ff9b66 62%, #c46cff 100%);
+  box-shadow: 0 0 38px #ffdb6f88, 0 0 90px #ff9e6c4f, 0 0 130px #b56cff32;
+}
+
+/* Guidance Text */
+.phase {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  margin: 2px 0 0;
+  transition: opacity .28s ease;
+}
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 11px;
+  min-height: 18px;
+  transition: opacity .28s ease;
+}
+.text-fade { opacity: .15; }
+
+.mood {
+  display: inline-block;
+  color: var(--moodA, var(--mint));
+  font-size: 18px;
+  vertical-align: middle;
+  margin-left: 4px;
+  animation: moodBob 3s ease-in-out infinite;
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--white);
+  opacity: .88;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.bar {
+  height: 3px;
+  background: #ffffff14;
+  border-radius: 5px;
+  margin-top: 11px;
+  overflow: hidden;
+}
+.bar div {
+  height: 100%;
+  width: 0;
+  background: var(--moodA, var(--mint));
+  transition: width .25s linear, background .6s ease;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.btn {
+  border-radius: 999px;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 88%, #000);
+  color: var(--white);
+  min-width: 78px;
+  transition: transform .15s, border-color .2s, background .2s;
+}
+.btn:hover { border-color: var(--moodA, var(--mint)); }
+.btn:active { transform: scale(.97); }
+.btn.primary {
+  background: linear-gradient(105deg, var(--moodA, #9bffe0), var(--moodB, #7ce7ff));
+  color: #0b1620;
+  border: 0;
+  font-weight: 750;
+  min-width: 128px;
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--moodA, #55dff0) 26%, transparent);
+}
+
+.stage.finished .orb { animation: finishBloom 1.4s ease-out 1; filter: brightness(1.25); }
+.stage.finished .spark { animation-duration: 1.2s; opacity: 1; }
+.stage.finished .phase { color: var(--moodA, #aaffdf); }
+
+/* Settings Drawer */
+.menu {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+}
+.menu summary {
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--white);
+  opacity: .9;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary:after { content: '＋'; color: var(--moodA, var(--mint)); font-weight: 600; }
+.menu[open] summary:after { content: '−'; }
+
+.setup {
+  padding: 2px 14px 14px;
+  display: grid;
+  gap: 12px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+.field label {
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Theme Selector Pills */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.theme-pill {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 90%, #000);
+  color: var(--muted);
+  border-radius: 11px;
+  padding: 8px 6px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.theme-pill.active {
+  border-color: var(--moodA);
+  color: var(--white);
+  background: color-mix(in srgb, var(--moodA) 18%, var(--panel));
+  font-weight: 600;
+}
+
+.select-wrap { position: relative; }
+.select-wrap:after {
+  content: '⌄';
+  position: absolute;
+  right: 14px;
+  top: 7px;
+  color: var(--moodA, var(--mint));
+  font-size: 19px;
+  pointer-events: none;
+}
+select,
+input[type="number"] {
+  width: 100%;
+  appearance: none;
+  background: color-mix(in srgb, var(--panel) 92%, #000);
+  color: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 10px 34px 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+input[type="number"] { padding-right: 10px; text-align: center; }
+select:focus,
+input[type="number"]:focus {
+  border-color: var(--moodA, var(--mint));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--moodA) 15%, transparent);
+}
+
+.two-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.three-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.custom-sub { font-size: 10px; color: var(--muted); text-align: center; margin-top: 3px; display: block; }
+
+.choice-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--moodA, var(--mint));
+  margin: 2px 0 0;
+}
+
+.menu-content {
+  padding: 0 12px 12px;
+  display: grid;
+  gap: 9px;
+}
+.setting {
+  background: color-mix(in srgb, var(--panel) 75%, #000);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 10px 12px;
+}
+.setting-title {
+  font-size: 10px;
+  letter-spacing: .1em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.quiet { font-size: 12px; color: var(--muted); margin: 0; }
+
+.note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: .78;
+  margin: 14px 5px 0;
+}
+.streak-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--moodA);
+  margin: 6px 0 0;
+  opacity: .85;
+}
+.credit {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: .02em;
+  color: var(--muted);
+  opacity: .75;
+  margin-top: auto;
+  padding-top: 14px;
+}
+.hidden { display: none !important; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--moodA, var(--mint)); outline-offset: 3px; }
+
+/* Active Session Immersion */
+body.session-active .stage {
+  margin-top: 4px;
+  padding: 16px 14px 20px;
+}
+body.session-active .orb-area { height: clamp(220px, 36vh, 290px); }
+body.session-active .orb { width: 122px; height: 122px; }
+body.session-active .halo { width: 170px; height: 170px; }
+body.session-active .phase-ring { width: 202px; height: 202px; }
+body.session-active .orbit-one { width: 208px; height: 208px; }
+body.session-active .orbit-two { width: 236px; height: 236px; }
+body.session-active .ripple { width: 124px; height: 124px; }
+body.session-active .menu { display: none; }
+
+/* Keyframes */
+@keyframes auroraDrift {
+  0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0%; }
+  100% { background-position: 30% 20%, 70% 30%, 45% 60%, 0 0%; }
+}
+@keyframes mistFloat {
+  0% { transform: translate3d(0, 0, 0) scale(.92); }
+  100% { transform: translate3d(40px, -28px, 0) scale(1.16); }
+}
+@keyframes orbFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+@keyframes haloGlow {
+  0%, 100% { opacity: .65; scale: .98; }
+  50% { opacity: 1; scale: 1.04; }
+}
+@keyframes orbitSpin { to { rotate: 360deg; } }
+@keyframes sparkDrift {
+  0%, 100% { translate: 0 0; opacity: .35; }
+  50% { translate: 0 -8px; opacity: .85; }
+}
+@keyframes glyphPulse {
+  0%, 100% { transform: scale(.96); opacity: .82; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+@keyframes moodBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes breathRipple {
+  0% { transform: scale(1); opacity: .55; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+@keyframes finishBloom {
+  0% { scale: 1; }
+  45% { scale: 1.28; filter: brightness(1.7); }
+  100% { scale: 1; filter: brightness(1.1); }
+}
+
+@media (max-width: 370px) {
+  .app { padding-left: 12px; padding-right: 12px; }
+  .choice-grid, .theme-grid { gap: 5px; }
+  .choice { min-height: 45px; font-size: 11px; }
+  .orb-area { height: 165px; }
+  body.session-active .orb-area { height: 215px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, body:before, body:after, .orb, .halo, .orbit, .spark, .center-glyph, .mood, .ripple {
+    animation: none !important;
+    transition: none !important;
+  }
+  .checkin-backdrop { backdrop-filter: none; }
+}
+</style>
+</head>
+<body data-practice="calm" data-theme="aurora">
+<main class="app">
+  <header class="top">
+    <div class="brand"><span class="mark">◉</span>STILL</div>
+    <div class="top-actions">
+      <button class="chip-btn" id="cycleTheme" title="Switch ambient world">◐ Aurora</button>
+      <button class="chip-btn" id="openCheckin" title="Change how you feel">✦ Mood</button>
+      <button class="chip-btn" id="soundToggle" aria-pressed="true" title="Toggle ambient & breath sound">♫ On</button>
+    </div>
+  </header>
+
+  <!-- Feeling Check-in Modal -->
+  <div class="checkin-backdrop" id="checkinBackdrop">
+    <section class="checkin" id="checkin" role="dialog" aria-modal="true" aria-label="Personalise your breathing practice">
+      <div class="checkin-head">
+        <span class="checkin-title">Your little pause</span>
+        <button class="close-modal" id="closeCheckin" aria-label="Skip check-in">✕</button>
+      </div>
+
+      <div class="question-block">
+        <p class="question">How are you feeling right now?</p>
+        <div class="choice-grid current-grid" role="group" aria-label="Current feeling">
+          <button class="choice active" data-current="stressed" aria-pressed="true"><span>😮‍💨</span> Stressed</button>
+          <button class="choice" data-current="anxious" aria-pressed="false"><span>🌊</span> Anxious</button>
+          <button class="choice" data-current="tired" aria-pressed="false"><span>🥱</span> Tired</button>
+          <button class="choice" data-current="scattered" aria-pressed="false"><span>🌀</span> Scattered</button>
+          <button class="choice" data-current="okay" aria-pressed="false"><span>🙂</span> Okay</button>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <p class="question">How would you like to feel?</p>
+        <div class="choice-grid goal-grid" role="group" aria-label="Desired feeling">
+          <button class="choice active" data-goal="calm" aria-pressed="true"><span>🍃</span> Calmer</button>
+          <button class="choice" data-goal="relaxed" aria-pressed="false"><span>🌙</span> Relaxed</button>
+          <button class="choice" data-goal="focused" aria-pressed="false"><span>🎯</span> Focused</button>
+          <button class="choice" data-goal="uplifted" aria-pressed="false"><span>☀️</span> Uplifted</button>
+          <button class="choice" data-goal="steady" aria-pressed="false"><span>🌿</span> Balanced</button>
+          <button class="choice" data-goal="still" aria-pressed="false"><span>ॐ</span> Still</button>
+        </div>
+      </div>
+
+      <div class="recommendation" id="recommendation" aria-live="polite">
+        <span class="recommendation-kicker">YOUR GENTLE RESET</span>
+        <strong id="recommendTitle">A calming breath</strong>
+        <span id="recommendText">A soft, longer exhale to help you settle. No need to force anything.</span>
+      </div>
+
+      <button class="start-wide checkin-go" id="confirmFeeling">Create my practice ✨</button>
+    </section>
+  </div>
+
+  <!-- Main Breathing Stage -->
+  <section class="stage" id="stage" aria-live="polite">
+    <div class="orb-area">
+      <svg class="phase-ring" viewBox="0 0 160 160" aria-hidden="true">
+        <circle class="ring-track" cx="80" cy="80" r="75"></circle>
+        <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="75"></circle>
+      </svg>
+      <div class="halo"></div>
+      <div class="ripple" id="ripple"></div>
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="orb" id="orb"><span class="center-glyph" id="centerGlyph">ॐ</span></div>
+      <span class="spark spark-a" id="sparkA">✦</span>
+      <span class="spark spark-b" id="sparkB">·</span>
+      <span class="spark spark-c" id="sparkC">✧</span>
+    </div>
+
+    <p class="phase" id="phase">Ready when you are <span class="mood" id="mood">☺</span></p>
+    <p class="hint" id="hint">Let the breath stay comfortable.</p>
+
+    <div class="time-row">
+      <span id="timer">03:00 left</span>
+      <span>·</span>
+      <span id="cycleTime">Natural rhythm</span>
+    </div>
+    <div class="bar"><div id="progress"></div></div>
+
+    <div class="controls">
+      <button class="btn hidden" id="reset">Reset</button>
+      <button class="btn primary" id="start">Begin</button>
+      <button class="btn hidden" id="stop">End</button>
+    </div>
+  </section>
+
+  <!-- Flattened Practice & Ambience Settings -->
+  <details class="menu" id="focusedSettings">
+    <summary>Adjust practice · ambience, style &amp; time</summary>
+    <div class="setup" id="setup">
+      <div class="field">
+        <label>Ambience world</label>
+        <div class="theme-grid" role="group" aria-label="Ambient theme">
+          <button type="button" class="theme-pill active" data-theme-choice="aurora">🌌 Aurora</button>
+          <button type="button" class="theme-pill" data-theme-choice="space">🪐 Space</button>
+          <button type="button" class="theme-pill" data-theme-choice="nature">🌿 Nature</button>
+          <button type="button" class="theme-pill" data-theme-choice="buddha">🪷 Buddha</button>
+          <button type="button" class="theme-pill" data-theme-choice="spiritual">ॐ Spiritual</button>
+          <button type="button" class="theme-pill" data-theme-choice="void">🌑 Void</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="exerciseSelect">Breathing style</label>
+        <div class="select-wrap">
+          <select id="exerciseSelect">
+            <option value="calm">◌  Calm — settle and unwind</option>
+            <option value="box">□  Focus — box breathing</option>
+            <option value="relax">☾  Relax — 4–7–8 rhythm</option>
+            <option value="balance">⇄  Balance — even breathing</option>
+            <option value="energy">✧  Energy — gentle alertness</option>
+            <option value="om">ॐ  Om — sound meditation</option>
+            <option value="custom">⚙  Custom — your own rhythm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two-fields">
+        <div class="field">
+          <label for="durationSelect">Time</label>
+          <div class="select-wrap">
+            <select id="durationSelect">
+              <option value="1">1 minute</option>
+              <option value="3" selected>3 minutes</option>
+              <option value="5">5 minutes</option>
+              <option value="10">10 minutes</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="paceSelect">Breath pace</label>
+          <div class="select-wrap">
+            <select id="paceSelect">
+              <option value="1">Natural</option>
+              <option value="1.2">Slow</option>
+              <option value="1.4">Slower</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field hidden" id="customFields">
+        <label>Custom rhythm · seconds</label>
+        <div class="three-fields">
+          <div>
+            <input id="inSec" aria-label="Inhale seconds" type="number" min="2" max="12" value="4">
+            <span class="custom-sub">Inhale</span>
+          </div>
+          <div>
+            <input id="holdSec" aria-label="Hold seconds" type="number" min="0" max="12" value="0">
+            <span class="custom-sub">Hold</span>
+          </div>
+          <div>
+            <input id="outSec" aria-label="Exhale seconds" type="number" min="2" max="15" value="6">
+            <span class="custom-sub">Exhale</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="choice-note" id="choiceNote">A softer rhythm to settle into.</p>
+    </div>
+  </details>
+
+  <!-- Gentle Guidance Notes -->
+  <details class="menu extra-settings">
+    <summary>How it works</summary>
+    <div class="menu-content">
+      <div class="setting">
+        <div class="setting-title">AMBIENT WORLDS</div>
+        <p class="quiet">Each world pairs its visual atmosphere with a subtle procedural soundscape—cosmic hum in Space, soft wind in Nature, singing bowls in Buddha, 136.1 Hz Om drone in Spiritual, and pure night silence in Void.</p>
+      </div>
+      <div class="setting">
+        <div class="setting-title">EYES-FREE GUIDANCE</div>
+        <p class="quiet">On supported phones, gentle vibration pulses mark each breath shift so you can rest your eyes completely.</p>
+      </div>
+      <div class="setting">
+        <div class="setting-title">SHORTCUTS &amp; TIPS</div>
+        <p class="quiet">Press Space to pause or resume anytime. No breath hold is ever required—stop or reset whenever you wish.</p>
+      </div>
+    </div>
+  </details>
+
+  <p class="note">Breathe gently. Skip holds or stop whenever you need.</p>
+  <p class="streak-note hidden" id="streakNote"></p>
+  <footer class="credit">Made with care · © Vishal Golekar</footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  let ex = 'calm',
+      theme = 'aurora',
+      duration = 180,
+      pace = 1,
+      running = false,
+      paused = false,
+      preparing = false,
+      prepTimer = 0,
+      started = 0,
+      elapsed0 = 0,
+      raf = 0,
+      last = '',
+      audio = null,
+      ambNodes = [],
+      ambFilter = null,
+      soundEnabled = true,
+      wakeLock = null,
+      sessionCount = 0;
+
+  try {
+    soundEnabled = localStorage.getItem('stillSound') !== 'off';
+    theme = localStorage.getItem('stillTheme') || 'aurora';
+    sessionCount = Number(localStorage.getItem('stillSessions')) || 0;
+  } catch {}
+
+  const themeOrder = ['aurora', 'space', 'nature', 'buddha', 'spiritual', 'void'];
+  const themeMeta = {
+    aurora:    { label: 'Aurora',    glyph: '',  sparks: ['✦', '·', '✧'], metaColor: '#091824' },
+    space:     { label: 'Space',     glyph: '',  sparks: ['✦', '⋆', '·'], metaColor: '#040711' },
+    nature:    { label: 'Nature',    glyph: '',  sparks: ['🍃', '·', '✨'], metaColor: '#081710' },
+    buddha:    { label: 'Buddha',    glyph: '☸', sparks: ['🪷', '·', '✧'], metaColor: '#18110b' },
+    spiritual: { label: 'Spiritual', glyph: 'ॐ', sparks: ['✦', 'ॐ', '✧'], metaColor: '#120d21' },
+    void:      { label: 'Void',      glyph: '',  sparks: ['·', '',  '·'], metaColor: '#000000' }
+  };
+
+  const patterns = {
+    calm: [4, 0, 6, 0],
+    box: [4, 4, 4, 4],
+    relax: [4, 7, 8, 0],
+    balance: [5, 0, 5, 0],
+    energy: [3, 0, 3, 0],
+    om: [4, 0, 6, 0],
+    custom: [4, 0, 6, 0]
+  };
+
+  const phaseNames = {
+    in: 'Breathe in',
+    hold: 'Hold softly',
+    out: 'Breathe out',
+    rest: 'Rest'
+  };
+
+  let feeling = 'stressed', goal = 'calm';
+
+  const recommendationMap = {
+    calm:     { ex: 'calm',    title: 'A calming breath',   text: 'A soft, longer exhale to help you settle. No need to force anything.', pace: 1 },
+    relaxed:  { ex: 'calm',    title: 'A softer landing',   text: 'Easy breathing with a gentle, unhurried exhale to help you unwind.', pace: 1.2 },
+    focused:  { ex: 'balance', title: 'A steadying breath', text: 'An even, comfortable rhythm to bring your attention back to the present.', pace: 1 },
+    uplifted: { ex: 'energy',  title: 'A little lift',      text: 'A light, natural rhythm to help you feel more awake—without deep or fast breaths.', pace: 1 },
+    steady:   { ex: 'balance', title: 'Find your centre',   text: 'An even rhythm with no required holds. Let it feel natural.', pace: 1 },
+    still:    { ex: 'om',      title: 'Quiet Om resonance', text: 'Rest your attention on ॐ and a warm, continuous harmonic hum.', pace: 1 }
+  };
+
+  function applyTheme(nextTheme) {
+    if (!themeMeta[nextTheme]) nextTheme = 'aurora';
+    theme = nextTheme;
+    document.body.dataset.theme = theme;
+    const info = themeMeta[theme];
+    $('cycleTheme').textContent = '◐ ' + info.label;
+    $('themeColorMeta').setAttribute('content', info.metaColor);
+    $('sparkA').textContent = info.sparks[0];
+    $('sparkB').textContent = info.sparks[1];
+    $('sparkC').textContent = info.sparks[2];
+
+    document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeChoice === theme);
+    });
+
+    updateCenterGlyph();
+    try { localStorage.setItem('stillTheme', theme); } catch {}
+
+    if (running && !paused && !preparing) {
+      startAmbience();
+    }
+  }
+
+  function updateCenterGlyph() {
+    const info = themeMeta[theme];
+    if (ex === 'om') {
+      $('centerGlyph').textContent = 'ॐ';
+    } else if (info.glyph) {
+      $('centerGlyph').textContent = info.glyph;
+    } else {
+      $('centerGlyph').textContent = 'ॐ';
+    }
+  }
+
+  function updateRecommendation() {
+    let rec = { ...recommendationMap[goal] };
+    if (feeling === 'tired' && goal !== 'uplifted' && goal !== 'still') {
+      rec = { ex: 'balance', title: 'A gentle reset', text: 'Keep the breath light and comfortable; no need to slow it more than feels good.', pace: 1 };
+    }
+    if ((feeling === 'anxious' || feeling === 'stressed') && (goal === 'focused' || goal === 'steady')) {
+      rec = { ex: 'calm', title: 'Settle, then steady', text: 'Start with an easy exhale and let your attention settle without forcing a rhythm.', pace: 1 };
+    }
+    if (feeling === 'scattered' && goal === 'focused') {
+      rec = { ex: 'balance', title: 'One breath at a time', text: 'A simple even rhythm gives your attention one gentle thing to follow.', pace: 1 };
+    }
+
+    ex = rec.ex;
+    pace = rec.pace;
+    $('exerciseSelect').value = ex;
+    $('paceSelect').value = String(pace);
+    document.body.dataset.practice = ex;
+    document.body.classList.toggle('om-mode', ex === 'om');
+    updateCenterGlyph();
+    $('recommendTitle').textContent = rec.title;
+    $('recommendText').textContent = rec.text;
+    $('choiceNote').textContent = rec.text;
+    $('cycleTime').textContent = pace === 1 ? 'Natural rhythm' : pace === 1.2 ? 'Slow rhythm' : 'Slower rhythm';
+    $('customFields').classList.toggle('hidden', ex !== 'custom');
+    reset();
+    $('hint').textContent = rec.text;
+  }
+
+  function wireChoiceButtons(selector, attr, setter) {
+    document.querySelectorAll(selector).forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll(selector).forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        setter(btn.dataset[attr]);
+        updateRecommendation();
+      });
+    });
+  }
+
+  wireChoiceButtons('[data-current]', 'current', v => feeling = v);
+  wireChoiceButtons('[data-goal]', 'goal', v => goal = v);
+
+  function num(id, f) {
+    const v = Number($(id).value);
+    return Number.isFinite(v) ? Math.max(0, v) : f;
+  }
+
+  function pat() {
+    const p = ex === 'custom'
+      ? [num('inSec', 4), num('holdSec', 0), num('outSec', 6), 0]
+      : [...patterns[ex]];
+    return p.map(v => v ? Math.max(1, Math.round(v * pace)) : 0);
+  }
+
+  function fmt(n) {
+    n = Math.max(0, Math.ceil(n));
+    return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+  }
+
+  function total(p) {
+    return p.reduce((a, b) => a + b, 0);
+  }
+
+  function current(t) {
+    const p = pat();
+    const parts = [['in', p[0]], ['hold', p[1]], ['out', p[2]], ['rest', p[3]]].filter(x => x[1] > 0);
+    let pos = t % total(p);
+    for (const [name, secs] of parts) {
+      if (pos < secs) {
+        return { name, remaining: secs - pos, secs, progress: pos / secs };
+      }
+      pos -= secs;
+    }
+    return { name: 'in', remaining: p[0], secs: p[0], progress: 0 };
+  }
+
+  function setGuidance(phaseText, hintText) {
+    const pEl = $('phase');
+    const hEl = $('hint');
+    pEl.classList.add('text-fade');
+    hEl.classList.add('text-fade');
+    setTimeout(() => {
+      pEl.firstChild.textContent = phaseText;
+      hEl.textContent = hintText;
+      pEl.classList.remove('text-fade');
+      hEl.classList.remove('text-fade');
+    }, 150);
+  }
+
+  function triggerRipple() {
+    const r = $('ripple');
+    r.classList.remove('pulse');
+    void r.offsetWidth;
+    r.classList.add('pulse');
+  }
+
+  function haptic(ms = 14) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (wakeLock) { wakeLock.release(); wakeLock = null; }
+    } catch {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && running && !paused) requestWakeLock();
+  });
+
+  /* =========================================================
+     PROCEDURAL WEB AUDIO SOUNDSCAPES PER THEME
+     ========================================================= */
+  function context() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      return audio;
+    } catch {
+      return null;
+    }
+  }
+
+  function tone(freqs, dur = 0.5, peak = 0.012) {
+    if (!soundEnabled) return;
+    const list = Array.isArray(freqs) ? freqs : [freqs];
+    try {
+      const a = context();
+      if (!a) return;
+      list.forEach(f => {
+        const o = a.createOscillator();
+        const g = a.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, a.currentTime);
+        g.gain.exponentialRampToValueAtTime(peak / list.length, a.currentTime + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+        o.connect(g);
+        g.connect(a.destination);
+        o.start();
+        o.stop(a.currentTime + dur + 0.05);
+      });
+    } catch {}
+  }
+
+  function playPhaseCue(phaseName) {
+    if (!soundEnabled || ex === 'om') return;
+    if (theme === 'void') {
+      // Ultra-soft low wooden/felt tap
+      tone(phaseName === 'in' ? 220 : 174.6, 0.25, 0.006);
+    } else if (theme === 'buddha') {
+      // Singing bowl harmonic overtones
+      const base = { in: 256, hold: 384, out: 192, rest: 170.7 }[phaseName] || 256;
+      tone([base, base * 2.01], 1.3, 0.013);
+    } else if (theme === 'space') {
+      const base = { in: 293.66, hold: 329.63, out: 220, rest: 196 }[phaseName] || 293.66;
+      tone(base, 0.75, 0.009);
+    } else {
+      tone(({ in: 523.25, hold: 392.0, out: 349.23, rest: 293.66 })[phaseName], 0.48, 0.011);
+    }
+  }
+
+  function startAmbience() {
+    stopAmbience();
+    if (!soundEnabled) return;
+    const a = context();
+    if (!a) return;
+
+    const activeWorld = ex === 'om' ? 'spiritual' : theme;
+    if (activeWorld === 'aurora' || activeWorld === 'void') return;
+
+    const master = a.createGain();
+    master.gain.setValueAtTime(0.0001, a.currentTime);
+    master.gain.linearRampToValueAtTime(0.024, a.currentTime + 2.2);
+    master.connect(a.destination);
+    ambNodes.push(master);
+
+    if (activeWorld === 'spiritual') {
+      // 136.1 Hz Earth-year Om Tanpura drone
+      [136.1, 272.2, 408.3].forEach((f, i) => {
+        const o = a.createOscillator();
+        const g = a.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.value = [0.68, 0.20, 0.07][i];
+        o.connect(g);
+        g.connect(master);
+        o.start();
+        ambNodes.push(o, g);
+      });
+    } else if (activeWorld === 'space') {
+      // Deep cosmic fifth drone + slow filter
+      const filter = a.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 180;
+      filter.connect(master);
+      ambFilter = filter;
+      [65.41, 98.0, 130.81].forEach((f, i) => {
+        const o = a.createOscillator();
+        const g = a.createGain();
+        o.type = i === 0 ? 'sine' : 'triangle';
+        o.frequency.value = f;
+        g.gain.value = [0.65, 0.22, 0.10][i];
+        o.connect(g);
+        g.connect(filter);
+        o.start();
+        ambNodes.push(o, g);
+      });
+    } else if (activeWorld === 'nature') {
+      // Procedural pink-noise gentle forest breeze
+      const bufSize = a.sampleRate * 3;
+      const buf = a.createBuffer(1, bufSize, a.sampleRate);
+      const data = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+        b6 = white * 0.115926;
+      }
+      const noise = a.createBufferSource();
+      noise.buffer = buf;
+      noise.loop = true;
+      const filter = a.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 340;
+      ambFilter = filter;
+      noise.connect(filter);
+      filter.connect(master);
+      noise.start();
+      ambNodes.push(noise, filter);
+    } else if (activeWorld === 'buddha') {
+      // Warm temple singing bowl harmonic bed
+      [128, 256, 384].forEach((f, i) => {
+        const o = a.createOscillator();
+        const g = a.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.value = [0.55, 0.25, 0.08][i];
+        o.connect(g);
+        g.connect(master);
+        o.start();
+        ambNodes.push(o, g);
+      });
+    }
+  }
+
+  function stopAmbience() {
+    ambFilter = null;
+    if (audio && ambNodes.length) {
+      const master = ambNodes[0];
+      try {
+        master.gain.cancelScheduledValues(audio.currentTime);
+        master.gain.setTargetAtTime(0.0001, audio.currentTime, 0.22);
+      } catch {}
+      ambNodes.forEach(n => {
+        if (n !== master && n.stop) {
+          try { n.stop(audio.currentTime + 0.85); } catch {}
+        }
+      });
+      setTimeout(() => { ambNodes = []; }, 950);
+    }
+  }
+
+  function modulateAmbience(phaseName, secs) {
+    if (!ambFilter || !audio) return;
+    try {
+      const now = audio.currentTime;
+      const target = phaseName === 'in' ? 520 : phaseName === 'hold' ? 460 : 240;
+      ambFilter.frequency.cancelScheduledValues(now);
+      ambFilter.frequency.linearRampToValueAtTime(target, now + Math.max(0.5, secs));
+    } catch {}
+  }
+
+  function elapsed() {
+    return elapsed0 + (running && !paused ? (performance.now() - started) / 1000 : 0);
+  }
+
+  function updateSoundUI() {
+    $('soundToggle').textContent = soundEnabled ? '♫ On' : '♫ Off';
+    $('soundToggle').setAttribute('aria-pressed', String(soundEnabled));
+  }
+
+  function showControls(active) {
+    $('reset').classList.toggle('hidden', !active);
+    $('stop').classList.toggle('hidden', !active);
+    $('start').textContent = active ? (paused ? 'Resume' : 'Pause') : 'Begin';
+    updateSoundUI();
+  }
+
+  function setMood(name) {
+    if (ex === 'om' || theme === 'spiritual') $('mood').textContent = 'ॐ';
+    else if (theme === 'buddha') $('mood').textContent = '🪷';
+    else $('mood').textContent = ({ in: '☺', hold: '·', out: '☻', rest: '🌿' }[name] || '☺');
+  }
+
+  const RING_CIRC = 471.24;
+  function setRingProgress(fraction) {
+    const clamped = Math.max(0, Math.min(1, fraction));
+    $('ringFill').style.strokeDashoffset = String(RING_CIRC * (1 - clamped));
+  }
+
+  function tick() {
+    if (!running || paused) return;
+    const e = elapsed();
+    const left = duration - e;
+    if (left <= 0) {
+      complete();
+      return;
+    }
+
+    const p = current(e);
+    $('timer').textContent = fmt(left) + ' left';
+    $('progress').style.width = (e / duration * 100) + '%';
+
+    const ringFraction = p.name === 'out' ? (1 - p.progress) : p.progress;
+    setRingProgress(ringFraction);
+
+    if (p.name !== last) {
+      last = p.name;
+      document.documentElement.style.setProperty('--phase-dur', p.secs + 's');
+
+      const nextPhase = ex === 'om' ? 'Breathe with ॐ ' : phaseNames[p.name] + ' ';
+      const nextHint = ex === 'om'
+        ? 'Let the gentle Om sound anchor your attention.'
+        : p.name === 'in'
+          ? 'Let the breath arrive.'
+          : p.name === 'out'
+            ? 'Soften as you breathe out.'
+            : p.name === 'hold'
+              ? 'Only as long as comfortable.'
+              : 'Rest naturally.';
+
+      setGuidance(nextPhase, nextHint);
+      $('orb').className = 'orb ' + (p.name === 'in' ? 'inhale' : p.name === 'out' ? 'exhale' : p.name);
+      setMood(p.name);
+      haptic(p.name === 'in' ? 16 : 10);
+      modulateAmbience(p.name, p.secs);
+
+      if (p.name === 'hold' || (p.name === 'out' && pat()[1] === 0 && e > 1)) {
+        triggerRipple();
+      }
+
+      playPhaseCue(p.name);
+    }
+
+    raf = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    preparing = false;
+    running = true;
+    paused = false;
+    elapsed0 = 0;
+    started = performance.now();
+    last = '';
+    startAmbience();
+    tick();
+  }
+
+  function begin() {
+    if (running && paused) {
+      paused = false;
+      started = performance.now();
+      document.body.classList.add('session-active');
+      $('focusedSettings').open = false;
+      startAmbience();
+      requestWakeLock();
+      showControls(true);
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    if (running || preparing) return;
+
+    // 2.5-second gentle "Settle in" preparation before first inhale
+    preparing = true;
+    $('stage').classList.remove('finished');
+    document.body.classList.add('session-active');
+    $('focusedSettings').open = false;
+    requestWakeLock();
+    showControls(true);
+    $('start').textContent = 'Pause';
+    setGuidance('Settle in… ', 'Let your shoulders drop.');
+    haptic(12);
+
+    prepTimer = setTimeout(() => {
+      if (preparing) startLoop();
+    }, 2400);
+  }
+
+  function pause() {
+    if (preparing) {
+      reset();
+      return;
+    }
+    if (!running) return;
+    if (!paused) {
+      elapsed0 = elapsed();
+      paused = true;
+      cancelAnimationFrame(raf);
+      stopAmbience();
+      releaseWakeLock();
+      setGuidance('Paused ', 'Take your time.');
+      $('orb').className = 'orb';
+      showControls(true);
+    } else {
+      begin();
+    }
+  }
+
+  function updateStreakUI() {
+    if (sessionCount > 0) {
+      $('streakNote').textContent = `${sessionCount} mindful ${sessionCount === 1 ? 'pause' : 'pauses'} taken`;
+      $('streakNote').classList.remove('hidden');
+    }
+  }
+
+  function complete() {
+    running = false;
+    paused = false;
+    preparing = false;
+    clearTimeout(prepTimer);
+    cancelAnimationFrame(raf);
+    stopAmbience();
+    releaseWakeLock();
+    elapsed0 = 0;
+    last = '';
+    sessionCount += 1;
+    try { localStorage.setItem('stillSessions', String(sessionCount)); } catch {}
+    updateStreakUI();
+
+    setGuidance('You showed up. That counts. ', 'Take one easy breath before moving on. ☺');
+    $('stage').classList.add('finished');
+    $('timer').textContent = fmt(duration) + ' total';
+    $('progress').style.width = '100%';
+    setRingProgress(0);
+    $('orb').className = 'orb';
+    showControls(false);
+    document.body.classList.remove('session-active');
+    haptic([18, 80, 18]);
+    tone([392.0, 523.25], 1.5, 0.018);
+  }
+
+  function reset() {
+    $('stage').classList.remove('finished');
+    running = false;
+    paused = false;
+    preparing = false;
+    clearTimeout(prepTimer);
+    cancelAnimationFrame(raf);
+    stopAmbience();
+    releaseWakeLock();
+    elapsed0 = 0;
+    last = '';
+    document.documentElement.style.setProperty('--phase-dur', '2.5s');
+    $('phase').firstChild.textContent = 'Ready when you are ';
+    $('hint').textContent = 'Let the breath stay comfortable.';
+    $('timer').textContent = fmt(duration) + ' left';
+    $('progress').style.width = '0%';
+    setRingProgress(0);
+    $('orb').className = 'orb';
+    showControls(false);
+    document.body.classList.remove('session-active');
+    document.body.classList.toggle('om-mode', ex === 'om');
+    setMood('in');
+  }
+
+  function updateSelection() {
+    reset();
+    document.body.dataset.practice = ex;
+    $('cycleTime').textContent = pace === 1 ? 'Natural rhythm' : pace === 1.2 ? 'Slow rhythm' : 'Slower rhythm';
+    $('customFields').classList.toggle('hidden', ex !== 'custom');
+    document.body.classList.toggle('om-mode', ex === 'om');
+    updateCenterGlyph();
+    $('hint').textContent = ex === 'om'
+      ? 'Rest your attention on ॐ and the gentle drone.'
+      : 'Let the breath stay comfortable.';
+    $('choiceNote').textContent = ({
+      calm: 'A softer rhythm to settle into.',
+      box: 'A steady rhythm for focused attention.',
+      relax: 'A gentle practice to wind down.',
+      balance: 'An even rhythm, at your own pace.',
+      energy: 'A little lift, without forcing the breath.',
+      om: 'Let ॐ become the quiet centre of your attention.',
+      custom: 'Make the rhythm feel right for you.'
+    }[ex] || 'A little space, just for you.');
+  }
+
+  /* Theme Switchers */
+  $('cycleTheme').addEventListener('click', () => {
+    const nextIdx = (themeOrder.indexOf(theme) + 1) % themeOrder.length;
+    applyTheme(themeOrder[nextIdx]);
+  });
+
+  document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.themeChoice));
+  });
+
+  /* Exercise & Controls */
+  $('exerciseSelect').addEventListener('change', e => {
+    ex = e.target.value;
+    updateSelection();
+  });
+
+  $('durationSelect').addEventListener('change', e => {
+    duration = Number(e.target.value) * 60;
+    updateSelection();
+  });
+
+  $('paceSelect').addEventListener('change', e => {
+    pace = Number(e.target.value);
+    updateSelection();
+  });
+
+  ['inSec', 'holdSec', 'outSec'].forEach(id => {
+    $(id).addEventListener('change', () => {
+      if (ex === 'custom') updateSelection();
+    });
+  });
+
+  $('start').addEventListener('click', () => ((running || preparing) ? pause() : begin()));
+  $('reset').addEventListener('click', reset);
+  $('stop').addEventListener('click', () => {
+    reset();
+    setGuidance('Session ended ', 'Return whenever you are ready.');
+  });
+
+  $('soundToggle').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem('stillSound', soundEnabled ? 'on' : 'off'); } catch {}
+    updateSoundUI();
+    if (running && !paused) {
+      if (soundEnabled) startAmbience();
+      else stopAmbience();
+    }
+    if (!soundEnabled) last = '';
+  });
+
+  function closeCheckinModal(applyRec) {
+    $('checkinBackdrop').classList.add('closed');
+    if (applyRec) {
+      $('phase').firstChild.textContent = 'Ready when you are ';
+      $('hint').textContent = $('recommendText').textContent;
+    }
+  }
+
+  $('confirmFeeling').addEventListener('click', () => closeCheckinModal(true));
+  $('closeCheckin').addEventListener('click', () => closeCheckinModal(false));
+  $('openCheckin').addEventListener('click', () => {
+    if (running && !paused) pause();
+    $('checkinBackdrop').classList.remove('closed');
+  });
+
+  /* Keyboard Shortcuts */
+  document.addEventListener('keydown', e => {
+    const modalOpen = !$('checkinBackdrop').classList.contains('closed');
+    if (e.key === 'Escape' && modalOpen) {
+      closeCheckinModal(false);
+    } else if (e.code === 'Space' && !modalOpen && !['SELECT', 'INPUT', 'SUMMARY'].includes(document.activeElement.tagName)) {
+      e.preventDefault();
+      (running || preparing) ? pause() : begin();
+    }
+  });
+
+  /* Initialize */
+  applyTheme(theme);
+  updateSoundUI();
+  updateStreakUI();
+  setMood('in');
+  updateRecommendation();
+})();
+</script>
+</body>
+</html>

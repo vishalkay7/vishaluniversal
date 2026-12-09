@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Cozy Paws — 3D Living Pet Sanctuary</title>
+<style>
+  :root {
+    --glass: rgba(255, 255, 255, 0.80);
+    --glass-border: rgba(255, 255, 255, 0.94);
+    --text: #221b17;
+    --muted: #5e524a;
+    --accent: #ff477e;
+    --accent2: #6c63ff;
+    --gold: #f59e0b;
+    --shadow: 0 14px 36px rgba(25, 18, 15, 0.16);
+  }
+  body.night {
+    --glass: rgba(18, 22, 38, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --text: #f8f5f2;
+    --muted: #a8b2cf;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #fef6e4; color: var(--text); touch-action: none;
+  }
+  #threeMount, #fallbackCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+  }
+  #fallbackCanvas { display: none; }
+
+  /* Top Minimal HUD */
+  .top-hud {
+    position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px;
+    z-index: 10; display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none;
+  }
+  .pill-btn {
+    pointer-events: auto; min-height: 44px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--glass-border); background: var(--glass);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    color: var(--text); font-weight: 700; font-size: 13px;
+    display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease, background 0.2s;
+  }
+  .pill-btn:active { transform: scale(0.92); }
+  .sound-pulse { animation: pulseRing 2s infinite; }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(255, 71, 126, 0.6); }
+    70% { box-shadow: 0 0 0 12px rgba(255, 71, 126, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 71, 126, 0); }
+  }
+  .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; display: inline-block; }
+  .recording .rec-dot { animation: blink 0.8s infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+
+  /* Floating Pet Badge & Emotion Bubble */
+  .pet-header {
+    position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+    left: 50%; transform: translateX(-50%); z-index: 8; text-align: center; pointer-events: none;
+  }
+  .pet-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; text-shadow: 0 2px 14px rgba(255,255,255,0.9); }
+  body.night .pet-title { text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
+  .pet-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+
+  .emotion-bubble {
+    position: fixed; top: 19%; left: 50%; transform: translateX(-50%) translateY(10px) scale(0.9);
+    z-index: 9; background: var(--glass); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px); padding: 7px 15px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none; white-space: nowrap; max-width: 92vw;
+    transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .emotion-bubble.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+  /* Empty Stage Call-to-Action Card (Zero default pets on load) */
+  .empty-stage-cta {
+    position: fixed; top: 48%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 9; background: var(--glass); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    padding: 20px 22px; border-radius: 26px; box-shadow: var(--shadow);
+    text-align: center; width: min(88vw, 330px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .empty-stage-cta.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, -46%) scale(0.95); }
+
+  /* Reel-Style Quick Floating Action Pill (Add Random Animal + Remove + Next Reel) */
+  .reel-dock {
+    position: fixed; bottom: max(26px, env(safe-area-inset-bottom)); left: 50%;
+    transform: translateX(-50%); z-index: 10;
+    display: flex; align-items: center; gap: 6px;
+    pointer-events: none; max-width: 96vw;
+  }
+  .reel-pill {
+    pointer-events: auto; min-height: 44px; padding: 0 13px; border-radius: 999px;
+    border: 1px solid var(--glass-border); background: var(--glass);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    color: var(--text); font-weight: 800; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 5px;
+    box-shadow: var(--shadow); cursor: pointer; transition: transform 0.14s ease, opacity 0.2s;
+    white-space: nowrap;
+  }
+  .reel-pill:active { transform: scale(0.92); }
+  .reel-pill.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .reel-pill.danger { color: #e11d48; }
+  .reel-pill.hidden { display: none; }
+
+  /* Dynamic Auto-Hiding Smart Hint (Positioned cleanly above Reel Dock) */
+  .smart-hint {
+    position: fixed; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 54px); left: 50%;
+    transform: translateX(-50%) translateY(14px); z-index: 10;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px); padding: 8px 15px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.2, 1.3, 0.4, 1);
+    max-width: 92vw; white-space: nowrap;
+  }
+  .smart-hint.visible { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .smart-hint button {
+    background: var(--accent); color: #fff; border: none; border-radius: 999px;
+    padding: 4px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+
+  /* Floating Emoji Reactions */
+  .float-emoji {
+    position: fixed; pointer-events: none; z-index: 12;
+    font-size: 26px; animation: floatUp 1.05s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.6); }
+    40% { opacity: 1; transform: translate(-50%, -36px) scale(1.2); }
+    100% { opacity: 0; transform: translate(-50%, -88px) scale(0.85); }
+  }
+
+  /* Always-on Watermark */
+  .watermark {
+    position: fixed; bottom: 6px; right: 12px; z-index: 6;
+    font-size: 10px; font-weight: 700; opacity: 0.56; pointer-events: none;
+  }
+
+  /* Slide-Up Drawer */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.42); z-index: 20;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 82vh;
+    background: var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border-top: 1px solid var(--glass-border); border-radius: 26px 26px 0 0;
+    padding: 14px 16px max(20px, env(safe-area-inset-bottom));
+    transform: translateY(102%); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -10px 40px rgba(0,0,0,0.25);
+  }
+  .drawer.open { transform: translateY(0); }
+  .drawer-handle { width: 40px; height: 4px; border-radius: 4px; background: var(--muted); opacity: 0.35; margin: 0 auto 2px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.52); color: var(--text); font-weight: 700; font-size: 12px;
+    white-space: nowrap; cursor: pointer;
+  }
+  body.night .tab-btn { background: rgba(255,255,255,0.08); }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tab-body { overflow-y: auto; flex: 1; padding-right: 2px; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .card-btn {
+    min-height: 54px; padding: 9px 6px; border-radius: 16px;
+    border: 1px solid var(--glass-border); background: rgba(255,255,255,0.62);
+    color: var(--text); font-weight: 700; font-size: 11.5px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; text-align: center;
+  }
+  body.night .card-btn { background: rgba(255,255,255,0.07); }
+  .card-btn.selected { border: 2px solid var(--accent); background: rgba(255, 71, 126, 0.16); }
+  .card-btn.locked { opacity: 0.56; }
+  .stat-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(120,107,99,0.2); overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s; }
+
+  /* Modal */
+  .modal {
+    position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,0.6);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 390px; background: var(--glass);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border); border-radius: 24px;
+    padding: 18px; box-shadow: var(--shadow); max-height: 88vh; overflow-y: auto;
+  }
+  .primary-btn {
+    width: 100%; min-height: 44px; border-radius: 14px; border: none;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 8px;
+  }
+  .secondary-btn {
+    width: 100%; min-height: 42px; border-radius: 14px; border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.55); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 6px;
+  }
+  body.night .secondary-btn { background: rgba(255,255,255,0.1); }
+  input[type="text"], input[type="number"] {
+    width: 100%; min-height: 42px; border-radius: 12px; border: 1px solid var(--glass-border);
+    padding: 0 12px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,0.88); color: #222;
+  }
+</style>
+</head>
+<body>
+
+<div id="threeMount"></div>
+<canvas id="fallbackCanvas"></canvas>
+
+<!-- Minimal Top HUD -->
+<div class="top-hud">
+  <button id="soundBtn" class="pill-btn sound-pulse" aria-label="Toggle Sound">🔇 Sound Off</button>
+  <div style="display:flex; gap:8px;">
+    <button id="recBtn" class="pill-btn" aria-label="Record Video"><span class="rec-dot"></span> <span id="recLabel">Rec</span></button>
+    <button id="menuBtn" class="pill-btn" aria-label="Open Menu">☰ Menu</button>
+  </div>
+</div>
+
+<!-- Pet Name & Blended Emotion Bubble -->
+<div class="pet-header" id="petHeader">
+  <div class="pet-title" id="petNameDisplay">Empty Sanctuary</div>
+  <div class="pet-sub" id="petSubDisplay">Swipe or tap Random Friend to start!</div>
+</div>
+<div class="emotion-bubble" id="emotionBubble">💖 95% Loved!</div>
+
+<!-- Empty Stage Call-to-Action Card (Zero default pets on load) -->
+<div class="empty-stage-cta" id="emptyStageCta">
+  <div style="font-size:36px;margin-bottom:6px;">🐾✨</div>
+  <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Your 3D Stage is Ready!</div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Add 1 or more adorable friends, or swipe up/left like Reels to meet random cuties!</div>
+  <button class="primary-btn" id="ctaRandomBtn" style="margin-top:0;">🎲 Add Random Cute Friend</button>
+  <button class="secondary-btn" id="ctaPickBtn">➕ Choose Pets (1 to 3)</button>
+  <button class="secondary-btn" id="ctaDuoBtn">🥊 Duo: Mochi vs Barnaby</button>
+</div>
+
+<!-- Auto-Hiding Dynamic Suggestion Pill -->
+<div class="smart-hint" id="smartHint">
+  <span id="hintText">Swipe to scroll pets like Reels • Tap + Random Friend!</span>
+  <button id="hintActionBtn" style="display:none;">Go</button>
+</div>
+
+<!-- Simple One-Thumb Reel Scroll, Random Friend & Remove Bar -->
+<div class="reel-dock" id="reelDock">
+  <button class="reel-pill primary" id="addRandomBtn" aria-label="Add Random Animal on Screen">🎲 + Random</button>
+  <button class="reel-pill danger hidden" id="removePetBtn" aria-label="Remove Animal from Screen">🗑️ Remove</button>
+  <button class="reel-pill" id="nextReelBtn" aria-label="Scroll Next Pet">⏭️ Next</button>
+</div>
+
+<div class="watermark">© Vishal Golekar • Cozy Paws</div>
+
+<!-- Unified Intuitive Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="drawer" id="drawer" role="dialog" aria-label="Cozy Paws Menu">
+  <div class="drawer-handle"></div>
+  <div class="tabs" id="tabBar">
+    <button class="tab-btn active" data-tab="squad">➕ Add / Remove</button>
+    <button class="tab-btn" data-tab="actions">🎭 Expressions & Acts</button>
+    <button class="tab-btn" data-tab="care">🐾 Care & Quests</button>
+    <button class="tab-btn" data-tab="style">🎀 Style</button>
+    <button class="tab-btn" data-tab="world">🏙️ Ambience</button>
+    <button class="tab-btn" data-tab="settings">⚙️ More</button>
+  </div>
+  <div class="tab-body" id="tabBody"></div>
+</div>
+
+<!-- Universal Modal -->
+<div class="modal" id="modal">
+  <div class="modal-card" id="modalContent"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+     1. COMPLETE 34-PET ROSTER (TALLER, SUPER-CUTE CHIBI PROPORTIONS + VOICES)
+  ============================================================================ */
+  const PETS = [
+    // Cats & Mice
+    { id:'mochi', name:'Mochi', desi:'Mithu', species:'Calico Cat', cat:'Cats & Mice', unlockLove:0, archetype:'Royal', voice:'meow', pitch:580, c1:0xfff7ed, c2:0xf59e0b, c3:0x3f3f46, eye:0x10b981, nose:0xfb7185, ear:'cat', tail:'long', snout:0.24, icon:'🐱' },
+    { id:'cheesy', name:'Cheesy', desi:'Chintu', species:'Pocket Mouse', cat:'Cats & Mice', unlockLove:0, archetype:'Mischievous', voice:'squeak', pitch:950, c1:0xf5f5f4, c2:0xd6d3d1, c3:0xfbcfe8, eye:0x18181b, nose:0xf472b6, ear:'mouse', tail:'mouse', snout:0.30, icon:'🐭' },
+    { id:'whiskers', name:'Whiskers', desi:'Sheru', species:'Tuxedo Cat', cat:'Cats & Mice', unlockLove:0, archetype:'Bold', voice:'meow', pitch:500, c1:0x27272a, c2:0x09090b, c3:0xffffff, eye:0xfacc15, nose:0xfb7185, ear:'cat', tail:'long', snout:0.24, icon:'🐈‍⬛' },
+    { id:'nibbles', name:'Nibbles', desi:'Mushak', species:'Cinnamon Mouse', cat:'Cats & Mice', unlockLove:0, archetype:'Hyper', voice:'squeak', pitch:990, c1:0xd97706, c2:0x92400e, c3:0xfef3c7, eye:0x1c1917, nose:0xfb7185, ear:'mouse', tail:'mouse', snout:0.30, icon:'🐁' },
+    { id:'milo', name:'Milo', desi:'Sonu', species:'Ginger Tabby', cat:'Cats & Mice', unlockLove:15, archetype:'Hyper', voice:'meow', pitch:620, c1:0xfdba74, c2:0xea580c, c3:0xfff7ed, eye:0x0284c7, nose:0xfb7185, ear:'cat', tail:'long', snout:0.24, icon:'🐈' },
+    { id:'snowball', name:'Snowball', desi:'Barfi', species:'Persian Kitty', cat:'Cats & Mice', unlockLove:25, archetype:'Royal', voice:'meow', pitch:650, c1:0xffffff, c2:0xe2e8f0, c3:0xffffff, eye:0x38bdf8, nose:0xf472b6, ear:'cat', tail:'bushy', snout:0.20, icon:'🐱' },
+
+    // Pets
+    { id:'barnaby', name:'Barnaby', desi:'Tommy', species:'Golden Pup', cat:'Pets', unlockLove:0, archetype:'Bold', voice:'woof', pitch:410, c1:0xfbbf24, c2:0xd97706, c3:0xfef3c7, eye:0x451a03, nose:0x1c1917, ear:'floppy', tail:'wag', snout:0.40, icon:'🐶' },
+    { id:'clover', name:'Clover', desi:'Golu', species:'Meadow Bunny', cat:'Pets', unlockLove:0, archetype:'Timid Poet', voice:'squeak', pitch:750, c1:0xfafaf9, c2:0xfbcfe8, c3:0xffffff, eye:0xbe185d, nose:0xf472b6, ear:'bunny', tail:'puff', snout:0.22, icon:'🐰' },
+    { id:'luna', name:'Luna', desi:'Chandni', species:'Samoyed Pup', cat:'Pets', unlockLove:35, archetype:'Gentle', voice:'woof', pitch:480, c1:0xffffff, c2:0xe2e8f0, c3:0xffffff, eye:0x1e293b, nose:0x334155, ear:'cat', tail:'bushy', snout:0.38, icon:'🐩' },
+    { id:'peanut', name:'Peanut', desi:'Badam', species:'Dwarf Hamster', cat:'Pets', unlockLove:45, archetype:'Shy', voice:'squeak', pitch:900, c1:0xfde047, c2:0xca8a04, c3:0xffffff, eye:0x18181b, nose:0xf43f5e, ear:'round', tail:'puff', snout:0.20, icon:'🐹' },
+    { id:'coco', name:'Coco', desi:'Bholu', species:'Teddy Pup', cat:'Pets', unlockLove:55, archetype:'Bold', voice:'woof', pitch:520, c1:0x92400e, c2:0x451a03, c3:0xfef3c7, eye:0x1c1917, nose:0x09090b, ear:'floppy', tail:'puff', snout:0.34, icon:'🐶' },
+    { id:'goldie', name:'Goldie', desi:'Ladoo', species:'Guinea Pig', cat:'Pets', unlockLove:65, archetype:'Hyper', voice:'squeak', pitch:830, c1:0xfb923c, c2:0xc2410c, c3:0xffffff, eye:0x18181b, nose:0xfda4af, ear:'round', tail:'puff', snout:0.24, icon:'🐹' },
+
+    // Wild & Reptiles
+    { id:'simba', name:'Simba', desi:'Raja', species:'Wild Lion Cub', cat:'Wild', unlockLove:0, archetype:'Royal', voice:'roar', pitch:350, c1:0xf59e0b, c2:0x92400e, c3:0xfef3c7, eye:0x78350f, nose:0x451a03, ear:'lion', tail:'long', snout:0.36, icon:'🦁' },
+    { id:'rusty', name:'Rusty', desi:'Lomdi', species:'Red Fox', cat:'Wild', unlockLove:75, archetype:'Mischievous', voice:'chatter', pitch:550, c1:0xea580c, c2:0x7c2d12, c3:0xffffff, eye:0xb45309, nose:0x09090b, ear:'cat', tail:'bushy', snout:0.42, icon:'🦊' },
+    { id:'bagheera', name:'Bagheera', desi:'Bagheera', species:'Black Panther', cat:'Wild', unlockLove:85, archetype:'Royal', voice:'roar', pitch:360, c1:0x27272a, c2:0x09090b, c3:0x3f3f46, eye:0xfacc15, nose:0x18181b, ear:'round', tail:'long', snout:0.34, icon:'🐆' },
+    { id:'tofu', name:'Tofu', desi:'Panda', species:'Giant Panda', cat:'Wild', unlockLove:95, archetype:'Lazy', voice:'coo', pitch:390, c1:0xffffff, c2:0x18181b, c3:0xffffff, eye:0x09090b, nose:0x09090b, ear:'round', tail:'puff', snout:0.28, icon:'🐼' },
+    { id:'peaches', name:'Peaches', desi:'Aam', species:'Red Panda', cat:'Wild', unlockLove:105, archetype:'Hyper', voice:'chatter', pitch:610, c1:0xdc2626, c2:0x7f1d1d, c3:0xffffff, eye:0x1c1917, nose:0x09090b, ear:'cat', tail:'bushy', snout:0.28, icon:'🦝' },
+    { id:'bubbles', name:'Bubbles', desi:'Appu', species:'Baby Elephant', cat:'Wild', unlockLove:115, archetype:'Gentle', voice:'trumpet', pitch:300, c1:0x93c5fd, c2:0x3b82f6, c3:0xeff6ff, eye:0x1e3a8a, nose:0x60a5fa, ear:'elephant', tail:'wag', snout:0.70, icon:'🐘' },
+    { id:'kaju', name:'Kaju', desi:'Kaju', species:'Palm Squirrel', cat:'Wild', unlockLove:125, archetype:'Hyper', voice:'chatter', pitch:790, c1:0xd97706, c2:0x78350f, c3:0xfef3c7, eye:0x1c1917, nose:0xfb7185, ear:'round', tail:'bushy', snout:0.26, icon:'🐿️' },
+    { id:'chikoo', name:'Chikoo', desi:'Chikoo', species:'Baby Macaque', cat:'Wild', unlockLove:135, archetype:'Mischievous', voice:'chatter', pitch:680, c1:0xa16207, c2:0x713f12, c3:0xfef9c3, eye:0x1c1917, nose:0x78350f, ear:'round', tail:'long', snout:0.30, icon:'🐒' },
+    { id:'snowy', name:'Snowy', desi:'Him', species:'Arctic Wolf Pup', cat:'Wild', unlockLove:145, archetype:'Bold', voice:'howl', pitch:430, c1:0xf1f5f9, c2:0x94a3b8, c3:0xffffff, eye:0x0ea5e9, nose:0x0f172a, ear:'cat', tail:'bushy', snout:0.42, icon:'🐺' },
+    { id:'nori', name:'Nori', desi:'Nori', species:'Sea Otter Pup', cat:'Wild', unlockLove:155, archetype:'Shy', voice:'coo', pitch:620, c1:0x9a3412, c2:0x431407, c3:0xffedd5, eye:0x1c1917, nose:0x09090b, ear:'round', tail:'wag', snout:0.28, icon:'🦦' },
+    { id:'koala', name:'Koko', desi:'Koko', species:'Baby Koala', cat:'Wild', unlockLove:165, archetype:'Lazy', voice:'coo', pitch:420, c1:0x94a3b8, c2:0x475569, c3:0xf1f5f9, eye:0x0f172a, nose:0x1e293b, ear:'round', tail:'puff', snout:0.30, icon:'🐨' },
+    { id:'ziggy', name:'Ziggy', desi:'Girgit', species:'Chameleon', cat:'Wild', unlockLove:0, archetype:'Timid Poet', voice:'ribbit', pitch:650, c1:0x22c55e, c2:0x15803d, c3:0xdcfce7, eye:0xf59e0b, nose:0x16a34a, ear:'crest', tail:'long', snout:0.32, icon:'🦎' },
+    { id:'draco', name:'Draco', desi:'Draco', species:'Emerald Iguana', cat:'Wild', unlockLove:180, archetype:'Bold', voice:'hiss', pitch:470, c1:0x16a34a, c2:0x14532d, c3:0xdcfce7, eye:0xf59e0b, nose:0x166534, ear:'crest', tail:'long', snout:0.40, icon:'🦖' },
+    { id:'shelly', name:'Shelly', desi:'Kachua', species:'Star Tortoise', cat:'Wild', unlockLove:195, archetype:'Lazy', voice:'coo', pitch:370, c1:0x84cc16, c2:0x854d0e, c3:0xfef08a, eye:0x365314, nose:0x3f6212, ear:'round', tail:'puff', snout:0.26, icon:'🐢' },
+    { id:'berry', name:'Berry', desi:'Gulabo', species:'Pink Axolotl', cat:'Wild', unlockLove:210, archetype:'Shy', voice:'ribbit', pitch:720, c1:0xfbcfe8, c2:0xf472b6, c3:0xfff1f2, eye:0x831843, nose:0xdb2777, ear:'axolotl', tail:'long', snout:0.24, icon:'🌸' },
+    { id:'snap', name:'Snap', desi:'Magar', species:'Baby Crocodile', cat:'Wild', unlockLove:225, archetype:'Bold', voice:'hiss', pitch:350, c1:0x15803d, c2:0x052e16, c3:0x86efac, eye:0xeab308, nose:0x15803d, ear:'crest', tail:'long', snout:0.52, icon:'🐊' },
+    { id:'sparkle', name:'Sparkle', desi:'Sitara', species:'Star Unicorn', cat:'Wild', unlockLove:260, archetype:'Royal', voice:'coo', pitch:740, c1:0xfdf4ff, c2:0xd946ef, c3:0xffffff, eye:0x4f46e5, nose:0xf472b6, ear:'unicorn', tail:'bushy', snout:0.38, icon:'🦄' },
+
+    // Birds
+    { id:'pip', name:'Pip', desi:'Mithu', species:'Sun Conure', cat:'Birds', unlockLove:0, archetype:'Hyper', voice:'chirp', pitch:860, c1:0xfacc15, c2:0xea580c, c3:0x22c55e, eye:0x1e1b4b, nose:0xf97316, ear:'crest', tail:'wag', snout:0.28, icon:'🦜' },
+    { id:'hoot', name:'Hoot', desi:'Ullu', species:'Barn Owlet', cat:'Birds', unlockLove:235, archetype:'Timid Poet', voice:'coo', pitch:510, c1:0xfef3c7, c2:0xb45309, c3:0xffffff, eye:0xf59e0b, nose:0x78350f, ear:'cat', tail:'wag', snout:0.24, icon:'🦉' },
+    { id:'oreo', name:'Oreo', desi:'Oreo', species:'Emperor Chick', cat:'Birds', unlockLove:245, archetype:'Gentle', voice:'chirp', pitch:740, c1:0x334155, c2:0x0f172a, c3:0xffffff, eye:0x0f172a, nose:0xf59e0b, ear:'round', tail:'puff', snout:0.28, icon:'🐧' },
+    { id:'neel', name:'Neel', desi:'Mayur', species:'Indian Peafowl', cat:'Birds', unlockLove:255, archetype:'Royal', voice:'chirp', pitch:650, c1:0x0284c7, c2:0x1e3a8a, c3:0x2dd4bf, eye:0x1e1b4b, nose:0xf59e0b, ear:'crest', tail:'peacock', snout:0.28, icon:'🦚' },
+    { id:'rosie', name:'Rosie', desi:'Gulabi', species:'Flamingo Chick', cat:'Birds', unlockLove:265, archetype:'Gentle', voice:'chirp', pitch:690, c1:0xf9a8d4, c2:0xdb2777, c3:0xfff1f2, eye:0x831843, nose:0x18181b, ear:'round', tail:'wag', snout:0.34, icon:'🦩' }
+  ];
+
+  const AMBIENCES = [
+    { id:'park', name:'Sunlit Park', icon:'🌳', skyTop:'#fef9c3', skyBot:'#bbf7d0', gnd:0x4ade80, nSkyTop:'#090d16', nSkyBot:'#162038', nGnd:0x065f46 },
+    { id:'living', name:'Living Room', icon:'🛋️', skyTop:'#ffedd5', skyBot:'#fed7aa', gnd:0xd97706, nSkyTop:'#1e1b4b', nSkyBot:'#312e81', nGnd:0x78350f },
+    { id:'party', name:'Disco Party', icon:'🪩', skyTop:'#fae8ff', skyBot:'#f5d0fe', gnd:0xc084fc, nSkyTop:'#1e1035', nSkyBot:'#3b0764', nGnd:0x581c87 },
+    { id:'street', name:'Street Side', icon:'🏙️', skyTop:'#e0f2fe', skyBot:'#bae6fd', gnd:0x64748b, nSkyTop:'#020617', nSkyBot:'#0f172a', nGnd:0x334155 },
+    { id:'beach', name:'Golden Beach', icon:'🏖️', skyTop:'#ffe4e6', skyBot:'#fde68a', gnd:0xfcd34d, nSkyTop:'#0f172a', nSkyBot:'#1e3a8a', nGnd:0x92400e },
+    { id:'snow', name:'Snowy Cabin', icon:'❄️', skyTop:'#e0f2fe', skyBot:'#f8fafc', gnd:0xf1f5f9, nSkyTop:'#020617', nSkyBot:'#1e1b4b', nGnd:0x475569 }
+  ];
+
+  const EMOTIONS = [
+    { id:'Happy', emoji:'😊', brow:0.25, eye:1.05, mouth:'smile', blush:0.45 },
+    { id:'Loved', emoji:'🥰', brow:0.38, eye:0.88, mouth:'smile', blush:1.0, hearts:true },
+    { id:'Shocked', emoji:'😱', brow:0.85, eye:1.38, mouth:'gasp', blush:0.2, dizzy:true },
+    { id:'Surprised', emoji:'😲', brow:0.70, eye:1.30, mouth:'gasp', blush:0.45 },
+    { id:'Funny Fall', emoji:'💫', brow:-0.45, eye:0.35, mouth:'tongue', blush:0.75, dizzy:true },
+    { id:'Ecstatic', emoji:'🤩', brow:0.55, eye:1.18, mouth:'laugh', blush:0.85 },
+    { id:'Playful', emoji:'😜', brow:0.28, eye:1.05, mouth:'tongue', blush:0.55 },
+    { id:'Curious', emoji:'🧐', brow:0.45, eye:1.15, mouth:'o', blush:0.25 },
+    { id:'Shy', emoji:'😳', brow:-0.25, eye:0.82, mouth:'smile', blush:0.95 },
+    { id:'Bashful', emoji:'🙈', brow:-0.3, eye:0.72, mouth:'smile', blush:1.0 },
+    { id:'Sleepy', emoji:'😴', brow:-0.2, eye:0.2, mouth:'yawn', blush:0.25 },
+    { id:'Hungry', emoji:'🤤', brow:-0.35, eye:0.95, mouth:'lick', blush:0.35 },
+    { id:'Jealous', emoji:'😒', brow:-0.55, eye:0.65, mouth:'pout', blush:0.4 },
+    { id:'Proud', emoji:'👑', brow:0.4, eye:0.92, mouth:'grin', blush:0.55 },
+    { id:'Grumpy', emoji:'😠', brow:-0.7, eye:0.75, mouth:'pout', blush:0.35 },
+    { id:'Goofy', emoji:'🤪', brow:0.55, eye:1.12, mouth:'tongue', blush:0.65 }
+  ];
+
+  /* ============================================================================
+     2. PERSISTENT STATE
+  ============================================================================ */
+  const DEFAULT_STATE = {
+    activePets: [],
+    customNames: {},
+    useDesiNames: false,
+    love: 50, coins: 120, hearts: 15, xp: 20, level: 1, streak: 1,
+    hunger: 85, happiness: 90, energy: 88, cleanliness: 92,
+    babyMode: false, accessory: 'none', outfit: 'none',
+    room: 'park', season: 'clear', night: false,
+    soundMode: 'cute', haptics: true, pro: false,
+    upiId: 'vrajalwaysbest@okicici',
+    lastVisit: Date.now(),
+    lastDailyClaim: '',
+    quests: { date: new Date().toDateString(), pet: 0, feed: 0, act: 0 }
+  };
+
+  let state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem('cozyPawsReel_v13') || '{}'));
+  if (!Array.isArray(state.activePets)) state.activePets = [];
+  const todayStr = new Date().toDateString();
+  if (!state.quests || state.quests.date !== todayStr) {
+    state.quests = { date: todayStr, pet: 0, feed: 0, act: 0 };
+  }
+
+  function saveState() {
+    state.lastVisit = Date.now();
+    try { localStorage.setItem('cozyPawsReel_v13', JSON.stringify(state)); } catch(e){}
+  }
+
+  function getPetName(pet) {
+    if (state.customNames[pet.id]) return state.customNames[pet.id];
+    return state.useDesiNames ? pet.desi : pet.name;
+  }
+
+  function spawnFloatingEmoji(x, y, emoji) {
+    const el = document.createElement('div');
+    el.className = 'float-emoji';
+    el.textContent = emoji;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1050);
+  }
+
+  /* ============================================================================
+     3. WEB AUDIO SYNTHESIZER
+  ============================================================================ */
+  let audioCtx = null, soundOn = false, audioDest = null;
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { audioCtx = new AC(); audioDest = audioCtx.createMediaStreamDestination(); }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playVoice(pet, flavour = '') {
+    if (!soundOn || !pet) return;
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const p = (state.babyMode ? pet.pitch * 1.25 : pet.pitch) * (state.soundMode === 'calm' ? 0.85 : 1);
+    const vol = state.soundMode === 'calm' ? 0.08 : 0.15;
+    const mode = flavour || pet.voice || 'giggle';
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (audioDest) gain.connect(audioDest);
+
+    if (mode === 'fall' || mode === 'punch') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(p * 1.3, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.28);
+      gain.gain.setValueAtTime(vol * 1.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      osc.start(now); osc.stop(now + 0.31);
+    } else if (mode === 'gasp' || mode === 'shock') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(p * 0.9, now);
+      osc.frequency.exponentialRampToValueAtTime(p * 2.1, now + 0.14);
+      gain.gain.setValueAtTime(vol * 1.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.19);
+    } else if (mode === 'kungfu') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(p * 1.3, now);
+      osc.frequency.exponentialRampToValueAtTime(p * 2.1, now + 0.09);
+      osc.frequency.exponentialRampToValueAtTime(p * 0.9, now + 0.22);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (mode === 'warning') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(p * 0.85, now);
+      osc.frequency.setValueAtTime(p * 0.72, now + 0.11);
+      gain.gain.setValueAtTime(vol * 0.65, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now); osc.stop(now + 0.24);
+    } else if (mode === 'swag') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(p * 0.75, now);
+      osc.frequency.exponentialRampToValueAtTime(p * 1.45, now + 0.18);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (mode === 'meow') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(p * 0.82, now);
+      osc.frequency.exponentialRampToValueAtTime(p * 1.38, now + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(p * 0.72, now + 0.42);
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+      osc.start(now); osc.stop(now + 0.45);
+    } else if (mode === 'squeak' || mode === 'squeal') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(p * 1.15, now);
+      osc.frequency.exponentialRampToValueAtTime(p * 1.8, now + 0.07);
+      osc.frequency.setValueAtTime(p * 1.2, now + 0.11);
+      osc.frequency.exponentialRampToValueAtTime(p * 1.95, now + 0.19);
+      gain.gain.setValueAtTime(vol * 0.85, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+      osc.start(now); osc.stop(now + 0.22);
+    } else if (mode === 'woof') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(p * 0.75, now);
+      osc.frequency.exponentialRampToValueAtTime(p * 1.35, now + 0.06);
+      osc.frequency.exponentialRampToValueAtTime(p * 0.65, now + 0.15);
+      gain.gain.setValueAtTime(vol * 1.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.start(now); osc.stop(now + 0.18);
+    } else if (mode === 'chirp' || mode === 'giggle') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(p * 1.05, now);
+      osc.frequency.exponentialRampToValueAtTime(p * 1.75, now + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(p * 1.25, now + 0.15);
+      osc.frequency.exponentialRampToValueAtTime(p * 1.95, now + 0.24);
+      gain.gain.setValueAtTime(vol * 0.85, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.start(now); osc.stop(now + 0.27);
+    } else if (mode === 'roar' || mode === 'howl' || mode === 'trumpet') {
+      osc.type = mode === 'howl' ? 'sine' : 'sawtooth';
+      osc.frequency.setValueAtTime(p * 0.72, now);
+      osc.frequency.exponentialRampToValueAtTime(p * 1.45, now + 0.2);
+      osc.frequency.exponentialRampToValueAtTime(p * 0.65, now + 0.5);
+      gain.gain.setValueAtTime(vol * 0.8, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
+      osc.start(now); osc.stop(now + 0.56);
+    } else if (mode === 'tada') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(p, now);
+      osc.frequency.setValueAtTime(p * 1.25, now + 0.1);
+      osc.frequency.setValueAtTime(p * 1.5, now + 0.2);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now); osc.stop(now + 0.38);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(92, now);
+      osc.frequency.linearRampToValueAtTime(118, now + 0.34);
+      gain.gain.setValueAtTime(vol * 0.85, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.start(now); osc.stop(now + 0.4);
+    }
+  }
+
+  const HAPTIC_PATTERNS = {
+    pet: [15], tickle: [12, 24, 12, 24, 12], combo: [20, 30, 20, 30, 45],
+    punch: [35, 30, 45], sleep: [35, 180, 35], scared: [40, 40, 40]
+  };
+  function buzz(typeOrArr) {
+    if (!state.haptics || !navigator.vibrate) return;
+    try { navigator.vibrate(HAPTIC_PATTERNS[typeOrArr] || typeOrArr); } catch(e){}
+  }
+
+  /* ============================================================================
+     4. BLENDED EMOTION & DYNAMIC EXPRESSION ENGINE
+  ============================================================================ */
+  const emotionWeights = { Happy: 0.85, Curious: 0.15 };
+  let lastStrongEmotion = 'Happy', bubbleTimeout = null;
+
+  function showBubble(text, duration = 2400) {
+    const b = document.getElementById('emotionBubble');
+    b.textContent = text;
+    b.classList.add('show');
+    clearTimeout(bubbleTimeout);
+    bubbleTimeout = setTimeout(() => b.classList.remove('show'), duration);
+  }
+
+  function boostEmotion(name, amount = 0.85, announce = true) {
+    for (const k in emotionWeights) emotionWeights[k] *= 0.25;
+    emotionWeights[name] = Math.min(1.0, (emotionWeights[name] || 0) + amount);
+    const sorted = Object.entries(emotionWeights).filter(([,v]) => v > 0.05).sort((a,b) => b[1] - a[1]);
+    if (sorted.length > 0 && announce) {
+      const [top1, w1] = sorted[0];
+      const total = sorted.reduce((s, [,v]) => s + v, 0) || 1;
+      const p1 = Math.round((w1 / total) * 100);
+      const em1 = EMOTIONS.find(e => e.id === top1) || EMOTIONS[0];
+      let label = `${em1.emoji} ${p1}% ${top1}`;
+      if (sorted.length > 1) {
+        const [top2, w2] = sorted[1];
+        const p2 = Math.round((w2 / total) * 100);
+        if (p2 >= 15) label += ` + ${p2}% ${top2}`;
+      }
+      lastStrongEmotion = top1;
+      showBubble(label);
+    }
+  }
+
+  function getBlendedFaceParams(dt) {
+    let totalW = 0, brow = 0, eye = 0, blush = 0;
+    let dominant = 'Happy', maxW = -1;
+    for (const k in emotionWeights) {
+      const targetBase = k === 'Happy' ? 0.35 : 0.0;
+      emotionWeights[k] += (targetBase - emotionWeights[k]) * 0.18 * dt;
+      const w = Math.max(0, emotionWeights[k]);
+      const cfg = EMOTIONS.find(e => e.id === k);
+      if (cfg && w > 0.01) {
+        brow += cfg.brow * w; eye += cfg.eye * w; blush += cfg.blush * w;
+        totalW += w;
+        if (w > maxW) { maxW = w; dominant = k; }
+      }
+    }
+    if (totalW < 0.01) return { dominant:'Happy', brow:0.25, eye:1.05, blush:0.45, mouth:'smile', hearts:false, dizzy:false };
+    const domCfg = EMOTIONS.find(e => e.id === dominant) || EMOTIONS[0];
+    return {
+      dominant,
+      brow: brow / totalW,
+      eye: eye / totalW,
+      blush: blush / totalW,
+      mouth: domCfg.mouth,
+      hearts: !!domCfg.hearts,
+      dizzy: !!domCfg.dizzy
+    };
+  }
+
+  /* ============================================================================
+     5. ULTRA-CUTE TALLER 3D PROCEDURAL THREE.JS ENGINE
+        (Taller plush silhouette, larger expressive head, 3D heart-eyes,
+         3D dizzy halo stars, shock/surprise/love & funny fall physics)
+  ============================================================================ */
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let useThree = typeof THREE !== 'undefined';
+  let scene, camera, renderer, petGroup, groundMesh, particlesMesh, impactBurstMesh;
+  const petMeshes = [];
+
+  function createPlushMaterial(hexColor, roughness = 0.75) {
+    return new THREE.MeshStandardMaterial({ color: hexColor, roughness, metalness: 0.03 });
+  }
+
+  function createHeartShapeMesh(colorHex) {
+    const shape = new THREE.Shape();
+    const x = 0, y = 0;
+    shape.moveTo(x, y + 0.04);
+    shape.bezierCurveTo(x, y + 0.09, x - 0.08, y + 0.09, x - 0.08, y + 0.03);
+    shape.bezierCurveTo(x - 0.08, y - 0.03, x, y - 0.07, x, y - 0.11);
+    shape.bezierCurveTo(x, y - 0.07, x + 0.08, y - 0.03, x + 0.08, y + 0.03);
+    shape.bezierCurveTo(x + 0.08, y + 0.09, x, y + 0.09, x, y + 0.04);
+    const geo = new THREE.ShapeGeometry(shape);
+    return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide }));
+  }
+
+  function buildProcedural3DPet(petData, slotIndex = 0) {
+    const root = new THREE.Group();
+    const matMain = createPlushMaterial(petData.c1, 0.78);
+    const matDark = createPlushMaterial(petData.c2, 0.82);
+    const matBelly = createPlushMaterial(petData.c3, 0.85);
+    const matNose = createPlushMaterial(petData.nose, 0.28);
+    const matWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.08, metalness: 0.05 });
+    const matIris = new THREE.MeshStandardMaterial({ color: petData.eye, roughness: 0.12 });
+    const matPupil = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.04 });
+    const matBlush = new THREE.MeshBasicMaterial({ color: 0xff477e, transparent: true, opacity: 0.0 });
+    const matMouth = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.35 });
+    const matBrow = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.55 });
+
+    const bodyGroup = new THREE.Group();
+    root.add(bodyGroup);
+
+    // Taller, Graceful Chibi Plush Torso (increased height for cuter proportions!)
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.60, 28, 24), matMain);
+    torso.scale.set(0.92, 1.24, 0.88);
+    torso.position.y = 0.72;
+    torso.castShadow = true;
+    torso.receiveShadow = true;
+    bodyGroup.add(torso);
+
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.45, 22, 18), matBelly);
+    belly.scale.set(0.88, 1.18, 0.72);
+    belly.position.set(0, 0.70, 0.25);
+    bodyGroup.add(belly);
+
+    // Chubby Hind Feet with Pink Toe Beans
+    const footGeo = new THREE.SphereGeometry(0.17, 16, 14);
+    const footL = new THREE.Mesh(footGeo, matMain);
+    footL.scale.set(1.05, 0.74, 1.35);
+    footL.position.set(-0.31, 0.13, 0.28);
+    const beanL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), matNose);
+    beanL.position.set(0, -0.02, 0.14);
+    footL.add(beanL);
+    bodyGroup.add(footL);
+
+    const footR = footL.clone();
+    footR.position.set(0.31, 0.13, 0.28);
+    bodyGroup.add(footR);
+
+    // Outfit
+    const outfitGroup = new THREE.Group();
+    const sweaterMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.52, 0.58, 0.74, 24, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.88, side: THREE.DoubleSide })
+    );
+    sweaterMesh.position.y = 0.72;
+    outfitGroup.add(sweaterMesh);
+    bodyGroup.add(outfitGroup);
+
+    // Articulated Front Paws + Boxing Gloves
+    const pawGeo = new THREE.SphereGeometry(0.165, 16, 14);
+    const pawL = new THREE.Mesh(pawGeo, matMain);
+    pawL.scale.set(1.0, 0.85, 1.22);
+    pawL.position.set(-0.35, 0.44, 0.45);
+    pawL.castShadow = true;
+    bodyGroup.add(pawL);
+
+    const pawR = pawL.clone();
+    pawR.position.set(0.35, 0.44, 0.45);
+    bodyGroup.add(pawR);
+
+    const gloveColor = slotIndex === 0 ? 0xef4444 : (slotIndex === 1 ? 0x3b82f6 : 0xf59e0b);
+    const gloveMat = new THREE.MeshStandardMaterial({ color: gloveColor, roughness: 0.32, metalness: 0.1 });
+    const gloveL = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), gloveMat);
+    gloveL.visible = false;
+    pawL.add(gloveL);
+    const gloveR = gloveL.clone();
+    gloveR.visible = false;
+    pawR.add(gloveR);
+
+    // Tail Pivot
+    const tailPivot = new THREE.Group();
+    tailPivot.position.set(0, 0.46, -0.48);
+    bodyGroup.add(tailPivot);
+
+    if (petData.tail === 'puff') {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 14), matDark);
+      puff.position.set(0, 0.08, -0.14);
+      tailPivot.add(puff);
+    } else if (petData.tail === 'mouse') {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0,0,0), new THREE.Vector3(0.15,0.12,-0.35),
+        new THREE.Vector3(-0.15,0.28,-0.65), new THREE.Vector3(0.1,0.45,-0.9)
+      ]);
+      tailPivot.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.035, 8, false), matNose));
+    } else {
+      const tailMesh = new THREE.Mesh(new THREE.ConeGeometry(petData.tail === 'bushy' ? 0.25 : 0.12, 0.86, 16), matDark);
+      tailMesh.rotation.x = -0.85;
+      tailMesh.position.set(0, 0.28, -0.32);
+      tailPivot.add(tailMesh);
+    }
+
+    // Elevated Cute Chibi Head Pivot (matching taller torso!)
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 1.54, 0.06);
+    bodyGroup.add(headPivot);
+
+    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.68, 30, 26), matMain);
+    cranium.scale.set(1.12, 0.98, 1.02);
+    cranium.castShadow = true;
+    headPivot.add(cranium);
+
+    // Chubby Squishy Cheeks
+    const cheekGeo = new THREE.SphereGeometry(0.23, 16, 14);
+    const cheekL = new THREE.Mesh(cheekGeo, matMain);
+    cheekL.position.set(-0.35, -0.14, 0.38);
+    const cheekR = cheekL.clone();
+    cheekR.position.set(0.35, -0.14, 0.38);
+    headPivot.add(cheekL, cheekR);
+
+    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), matBelly);
+    muzzle.scale.set(1.12, 0.80, 0.82 + petData.snout);
+    muzzle.position.set(0, -0.11, 0.50 + petData.snout * 0.22);
+    headPivot.add(muzzle);
+
+    if (petData.id === 'bubbles') {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.65, 16), matMain);
+      trunk.rotation.x = 0.65;
+      trunk.position.set(0, -0.22, 0.74);
+      headPivot.add(trunk);
+    }
+
+    // Ears
+    const earLPivot = new THREE.Group();
+    earLPivot.position.set(-0.46, 0.48, -0.02);
+    headPivot.add(earLPivot);
+    const earRPivot = new THREE.Group();
+    earRPivot.position.set(0.46, 0.48, -0.02);
+    headPivot.add(earRPivot);
+
+    function makeEar(isLeft) {
+      const s = isLeft ? -1 : 1;
+      if (petData.ear === 'mouse') {
+        const g = new THREE.Group();
+        const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.06, 24), matMain);
+        outer.rotation.x = Math.PI * 0.5;
+        const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.07, 20), matNose);
+        inner.rotation.x = Math.PI * 0.5;
+        g.add(outer, inner);
+        g.position.set(s * 0.12, 0.12, 0);
+        return g;
+      } else if (petData.ear === 'bunny') {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), matDark);
+        m.scale.set(0.85, 3.2, 0.45);
+        m.position.set(0, 0.40, 0);
+        return m;
+      } else if (petData.ear === 'floppy') {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), matDark);
+        m.scale.set(0.7, 2.2, 0.55);
+        m.position.set(s * 0.14, -0.24, 0.04);
+        m.rotation.z = s * -0.25;
+        return m;
+      } else if (petData.ear === 'elephant') {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 16), matDark);
+        m.scale.set(1.0, 1.15, 0.22);
+        m.position.set(s * 0.26, -0.18, -0.05);
+        return m;
+      } else if (petData.ear === 'round') {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), matDark);
+        m.position.set(s * 0.06, 0.08, 0);
+        return m;
+      } else {
+        const g = new THREE.Group();
+        const outer = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.46, 16), matDark);
+        const inner = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 14), matNose);
+        inner.position.set(0, -0.04, 0.07);
+        g.add(outer, inner);
+        g.position.set(0, 0.18, 0);
+        g.rotation.z = s * -0.28;
+        return g;
+      }
+    }
+    earLPivot.add(makeEar(true));
+    earRPivot.add(makeEar(false));
+
+    if (petData.ear === 'lion') {
+      const mane = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.18, 14, 28), matDark);
+      mane.position.z = -0.06;
+      headPivot.add(mane);
+    } else if (petData.ear === 'unicorn') {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.50, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.4, roughness: 0.2 }));
+      horn.position.set(0, 0.74, 0.18);
+      horn.rotation.x = 0.28;
+      headPivot.add(horn);
+    }
+
+    // Extra-Large Sparkly Eyes + 3D Heart-Eyes Overlay
+    function buildEye(isLeft) {
+      const s = isLeft ? -1 : 1;
+      const eyeGroup = new THREE.Group();
+      eyeGroup.position.set(s * 0.25, 0.07, 0.58);
+
+      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.16, 22, 20), matWhite);
+      sclera.scale.set(0.96, 1.08, 0.72);
+      eyeGroup.add(sclera);
+
+      const pupilGroup = new THREE.Group();
+      pupilGroup.position.z = 0.085;
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.108, 18, 16), matIris);
+      iris.scale.z = 0.5;
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 14), matPupil);
+      pupil.position.z = 0.028;
+      pupil.scale.z = 0.5;
+      const catch1 = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      catch1.position.set(-0.034, 0.038, 0.052);
+      const catch2 = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      catch2.position.set(0.028, -0.026, 0.052);
+      pupilGroup.add(iris, pupil, catch1, catch2);
+      eyeGroup.add(pupilGroup);
+
+      // 3D Heart Eye Overlay (for Loved expression!)
+      const heartMesh = createHeartShapeMesh(0xff2a6d);
+      heartMesh.scale.setScalar(1.65);
+      heartMesh.position.set(0, 0.02, 0.13);
+      heartMesh.visible = false;
+      eyeGroup.add(heartMesh);
+
+      const eyelid = new THREE.Mesh(
+        new THREE.SphereGeometry(0.168, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.52),
+        matMain
+      );
+      eyelid.scale.set(0.98, 1.1, 0.76);
+      eyelid.rotation.x = -Math.PI * 0.48;
+      eyeGroup.add(eyelid);
+
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.038, 0.04), matBrow);
+      brow.position.set(0, 0.22, 0.04);
+      eyeGroup.add(brow);
+
+      headPivot.add(eyeGroup);
+      return { eyeGroup, pupilGroup, eyelid, brow, pupil, heartMesh, sclera };
+    }
+    const eyeL = buildEye(true);
+    const eyeR = buildEye(false);
+
+    // Dizzy / Funny Fall Orbiting Halo Stars above Head
+    const dizzyHalo = new THREE.Group();
+    dizzyHalo.position.set(0, 0.78, 0);
+    for (let i = 0; i < 4; i++) {
+      const ang = (Math.PI * 2 * i) / 4;
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      star.position.set(Math.cos(ang) * 0.42, 0, Math.sin(ang) * 0.42);
+      dizzyHalo.add(star);
+    }
+    dizzyHalo.visible = false;
+    headPivot.add(dizzyHalo);
+
+    // Stylish Cool Shades
+    const shadesGroup = new THREE.Group();
+    const lensMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.1, metalness: 0.8 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.2, metalness: 0.7 });
+    const lensL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.15, 0.04), lensMat);
+    lensL.position.set(-0.24, 0.07, 0.71);
+    const lensR = lensL.clone();
+    lensR.position.set(0.24, 0.07, 0.71);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.035, 0.045), frameMat);
+    bridge.position.set(0, 0.12, 0.71);
+    shadesGroup.add(lensL, lensR, bridge);
+    shadesGroup.visible = false;
+    headPivot.add(shadesGroup);
+
+    // Kung-Fu Red Headband
+    const headband = new THREE.Mesh(
+      new THREE.TorusGeometry(0.63, 0.045, 10, 28),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 })
+    );
+    headband.rotation.x = Math.PI * 0.46;
+    headband.position.y = 0.26;
+    headband.visible = false;
+    headPivot.add(headband);
+
+    // Nose, Mouth, Tongue, Blush, Crown
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 14), matNose);
+    nose.scale.set(1.25, 0.85, 0.85);
+    nose.position.set(0, -0.05, 0.67 + petData.snout * 0.32);
+    headPivot.add(nose);
+
+    const mouthMesh = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), matMouth);
+    mouthMesh.scale.set(1.1, 0.22, 0.6);
+    mouthMesh.position.set(0, -0.22, 0.61 + petData.snout * 0.20);
+    headPivot.add(mouthMesh);
+
+    const tongueMesh = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), matNose);
+    tongueMesh.scale.set(0.95, 0.38, 1.25);
+    tongueMesh.position.set(0, -0.25, 0.65 + petData.snout * 0.20);
+    tongueMesh.visible = false;
+    headPivot.add(tongueMesh);
+
+    const blushL = new THREE.Mesh(new THREE.CircleGeometry(0.14, 18), matBlush);
+    blushL.position.set(-0.39, -0.07, 0.54);
+    blushL.rotation.y = -0.45;
+    const blushR = blushL.clone();
+    blushR.position.set(0.39, -0.07, 0.54);
+    blushR.rotation.y = 0.45;
+    headPivot.add(blushL, blushR);
+
+    const crownMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.14, 0.16, 8),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.5, roughness: 0.2 })
+    );
+    crownMesh.position.set(0, 0.70, 0.04);
+    crownMesh.visible = false;
+    headPivot.add(crownMesh);
+
+    return {
+      root, bodyGroup, headPivot, earLPivot, earRPivot, tailPivot,
+      pawL, pawR, gloveL, gloveR, shadesGroup, headband, dizzyHalo,
+      eyeL, eyeR, mouthMesh, tongueMesh, matBlush, outfitGroup, crownMesh,
+      data: petData, slotIndex,
+      pos: new THREE.Vector3(), vel: new THREE.Vector3(),
+      headRot: new THREE.Vector3(), headVel: new THREE.Vector3(),
+      tailPhase: slotIndex * 1.3
+    };
+  }
+
+  function initThreeScene() {
+    if (!useThree) return false;
+    try {
+      const mount = document.getElementById('threeMount');
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 50);
+      camera.position.set(0, 1.62, 5.55);
+      camera.lookAt(0, 0.98, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      mount.appendChild(renderer.domElement);
+
+      const hemi = new THREE.HemisphereLight(0xfffbeb, 0x86efac, 0.98);
+      scene.add(hemi);
+
+      const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.05);
+      dirLight.position.set(2.8, 5.2, 3.6);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(1024, 1024);
+      scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0xfde68a, 0.45);
+      rimLight.position.set(-2.5, 3.0, -3.0);
+      scene.add(rimLight);
+
+      groundMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(4.4, 48),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.9 })
+      );
+      groundMesh.rotation.x = -Math.PI * 0.5;
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      impactBurstMesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.28, 0),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.0 })
+      );
+      impactBurstMesh.position.set(0, 1.15, 0.45);
+      scene.add(impactBurstMesh);
+
+      const pCount = 45;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 6;
+        pPos[i * 3 + 1] = Math.random() * 3.5;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 4;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      particlesMesh = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.08, transparent: true, opacity: 0.7 }));
+      scene.add(particlesMesh);
+
+      petGroup = new THREE.Group();
+      scene.add(petGroup);
+      return true;
+    } catch (e) {
+      useThree = false;
+      return false;
+    }
+  }
+
+  function rebuildActivePets3D() {
+    const emptyCta = document.getElementById('emptyStageCta');
+    const removeBtn = document.getElementById('removePetBtn');
+    if (state.activePets.length === 0) {
+      emptyCta.classList.remove('hidden');
+      removeBtn.classList.add('hidden');
+    } else {
+      emptyCta.classList.add('hidden');
+      removeBtn.classList.remove('hidden');
+    }
+
+    if (!useThree) return;
+    while (petGroup.children.length > 0) petGroup.remove(petGroup.children[0]);
+    petMeshes.length = 0;
+
+    state.activePets.slice(0, 3).forEach((pIdx, slot) => {
+      const data = PETS[pIdx] || PETS[0];
+      const rigObj = buildProcedural3DPet(data, slot);
+      const count = state.activePets.length;
+      // Slightly taller vertical scale (1.08 on Y) for an adorable upright chibi look!
+      const baseScale = count === 1 ? 0.96 : (count === 2 ? 0.84 : 0.72);
+      const speciesScale = (data.ear === 'mouse' || data.id === 'peanut') ? 0.82 : 1.0;
+      const s = baseScale * speciesScale;
+      rigObj.root.scale.set(s, s * 1.07, s);
+      rigObj.pos.set((slot - (count - 1) * 0.5) * 1.4, 0.35, 0);
+      petGroup.add(rigObj.root);
+      petMeshes.push(rigObj);
+    });
+    updateHeader();
+  }
+
+  /* ============================================================================
+     6. REEL SCROLL, RANDOM ADD, REMOVE ANIMAL & FUNNY FALL / SHOCK / SURPRISE / LOVE
+  ============================================================================ */
+  const ctrl = {
+    activity: 'idle',
+    actTimer: 0,
+    idleTimer: 5.0,
+    blinkTimer: 2.4,
+    saccadeTimer: 1.2,
+    lookTarget: new THREE.Vector2(0, 0),
+    lookCurrent: new THREE.Vector2(0, 0),
+    camZoom: 5.55,
+    dragOffset: new THREE.Vector2(0, 0),
+    isDraggingPet: false
+  };
+
+  let hintTimeout = null, currentHintAction = null;
+  function showSmartHint(text, btnLabel = '', actionFn = null, duration = 3800) {
+    const el = document.getElementById('smartHint'), txt = document.getElementById('hintText'), btn = document.getElementById('hintActionBtn');
+    txt.textContent = text;
+    if (btnLabel && actionFn) { btn.textContent = btnLabel; btn.style.display = 'inline-block'; currentHintAction = actionFn; }
+    else { btn.style.display = 'none'; currentHintAction = null; }
+    el.classList.add('visible');
+    clearTimeout(hintTimeout);
+    hintTimeout = setTimeout(() => el.classList.remove('visible'), duration);
+  }
+  document.getElementById('hintActionBtn').addEventListener('click', () => {
+    document.getElementById('smartHint').classList.remove('visible');
+    if (currentHintAction) currentHintAction();
+  });
+
+  function updateHeader() {
+    const count = state.activePets.length;
+    if (count === 0) {
+      document.getElementById('petNameDisplay').textContent = 'Empty Sanctuary';
+      document.getElementById('petSubDisplay').textContent = `💖 ${state.love} • 🪙 ${state.coins} • Swipe or tap + Random!`;
+      return;
+    }
+    const names = state.activePets.map(i => getPetName(PETS[i]));
+    const lead = PETS[state.activePets[0]];
+    document.getElementById('petNameDisplay').textContent = names.join(' • ');
+    document.getElementById('petSubDisplay').textContent = count >= 2
+      ? `${count} Friends on Stage • Swipe to scroll • 💖 ${state.love}`
+      : `${lead.species} • ${lead.archetype} • Lv.${state.level} • 💖 ${state.love}`;
+  }
+
+  function addRewards(loveAmt = 2, coinAmt = 5, xpAmt = 10) {
+    state.love += loveAmt; state.coins += coinAmt; state.xp += xpAmt;
+    if (state.xp >= state.level * 100) {
+      state.level++;
+      showSmartHint(`🌟 Level ${state.level} Unlocked!`);
+    }
+    updateHeader(); saveState();
+  }
+
+  let reelLock = false;
+  function scrollNextPet(dir = 1) {
+    if (reelLock) return;
+    reelLock = true;
+    setTimeout(() => reelLock = false, 240);
+
+    const mount = document.getElementById('threeMount');
+    mount.style.transform = `translateY(${dir > 0 ? '-14px' : '14px'}) scale(0.98)`;
+    setTimeout(() => { mount.style.transform = 'translateY(0) scale(1)'; }, 180);
+
+    if (state.activePets.length === 0) {
+      const randIdx = Math.floor(Math.random() * PETS.length);
+      state.activePets = [randIdx];
+    } else {
+      const currentLead = state.activePets[0];
+      let nextIdx = (currentLead + dir + PETS.length) % PETS.length;
+      while (state.activePets.includes(nextIdx) && state.activePets.length < PETS.length) {
+        nextIdx = (nextIdx + dir + PETS.length) % PETS.length;
+      }
+      state.activePets[0] = nextIdx;
+    }
+
+    ctrl.activity = 'idle';
+    rebuildActivePets3D();
+    saveState();
+    const newPet = PETS[state.activePets[0]];
+    boostEmotion(newPet.archetype === 'Shy' ? 'Shy' : 'Happy', 0.85);
+    playVoice(newPet);
+    buzz('pet');
+    spawnFloatingEmoji(window.innerWidth * 0.5, window.innerHeight * 0.45, newPet.icon);
+  }
+
+  function addRandomAnimalOnScreen() {
+    const available = PETS.map((_, i) => i).filter(i => !state.activePets.includes(i));
+    if (available.length === 0) return;
+    const pick = available[Math.floor(Math.random() * available.length)];
+
+    if (state.activePets.length < 3) {
+      state.activePets.push(pick);
+    } else {
+      state.activePets.shift();
+      state.activePets.push(pick);
+    }
+
+    rebuildActivePets3D();
+    saveState();
+    const addedPet = PETS[pick];
+    playVoice(addedPet);
+    buzz('combo');
+    spawnFloatingEmoji(window.innerWidth * 0.5, window.innerHeight * 0.42, '✨');
+
+    if (state.activePets.length === 2) {
+      const duoMoves = ['boxing', 'kung_fu', 'stylish_gesture', 'warning_playful', 'funny_fall', 'group_cuddle'];
+      triggerActivity(duoMoves[Math.floor(Math.random() * duoMoves.length)]);
+    } else {
+      boostEmotion('Loved', 0.9);
+      showSmartHint(`🎉 ${getPetName(addedPet)} joined! (${state.activePets.length}/3)`);
+    }
+  }
+
+  // Remove Animal from Screen (removes latest friend or clears stage)
+  function removeAnimalFromScreen() {
+    if (state.activePets.length === 0) return;
+    const removedIdx = state.activePets.pop();
+    const removedPet = PETS[removedIdx];
+    ctrl.activity = 'idle';
+    rebuildActivePets3D();
+    saveState();
+    buzz('pet');
+    showSmartHint(`👋 ${getPetName(removedPet)} went to rest! (${state.activePets.length} left)`);
+  }
+
+  document.getElementById('addRandomBtn').addEventListener('click', addRandomAnimalOnScreen);
+  document.getElementById('removePetBtn').addEventListener('click', removeAnimalFromScreen);
+  document.getElementById('nextReelBtn').addEventListener('click', () => scrollNextPet(1));
+  document.getElementById('ctaRandomBtn').addEventListener('click', addRandomAnimalOnScreen);
+  document.getElementById('ctaPickBtn').addEventListener('click', () => openDrawer('squad'));
+  document.getElementById('ctaDuoBtn').addEventListener('click', () => {
+    state.activePets = [0, 6];
+    rebuildActivePets3D();
+    saveState();
+    triggerActivity('boxing');
+  });
+
+  function ensurePetsOnScreen(minNeeded = 1) {
+    if (state.activePets.length === 0) {
+      state.activePets = minNeeded >= 2 ? [0, 6] : [0];
+      rebuildActivePets3D();
+      saveState();
+    } else if (minNeeded >= 2 && state.activePets.length < 2) {
+      addRandomAnimalOnScreen();
+    }
+  }
+
+  // Trigger Any Expression / Emoji or Activity with Full Dynamic Body + Face Reaction!
+  function triggerExpressionReaction(emotionId) {
+    ensurePetsOnScreen(1);
+    const p1 = PETS[state.activePets[0]];
+    const emObj = EMOTIONS.find(e => e.id === emotionId) || EMOTIONS[0];
+    boostEmotion(emotionId, 1.0, true);
+    spawnFloatingEmoji(window.innerWidth * 0.5, window.innerHeight * 0.42, emObj.emoji);
+
+    if (emotionId === 'Funny Fall') {
+      ctrl.activity = 'funny_fall';
+      ctrl.actTimer = 3.4;
+      playVoice(p1, 'fall');
+      buzz('punch');
+      showBubble(`💫 *Whoopsie-daisy!* Funny tumble & dizzy stars!`);
+    } else if (emotionId === 'Shocked') {
+      ctrl.activity = 'shock_jump';
+      ctrl.actTimer = 2.6;
+      playVoice(p1, 'shock');
+      buzz('scared');
+      showBubble(`😱 *GASP!!* Jaw-drop shock jump!`);
+    } else if (emotionId === 'Surprised') {
+      ctrl.activity = 'surprise_pop';
+      ctrl.actTimer = 2.6;
+      playVoice(p1, 'gasp');
+      buzz('combo');
+      showBubble(`😲 *BOING!* Big happy surprise!`);
+    } else if (emotionId === 'Loved') {
+      ctrl.activity = 'love_melt';
+      ctrl.actTimer = 3.2;
+      playVoice(p1, 'murmur');
+      buzz('sleep');
+      spawnFloatingEmoji(window.innerWidth * 0.42, window.innerHeight * 0.38, '💖');
+      spawnFloatingEmoji(window.innerWidth * 0.58, window.innerHeight * 0.38, '🥰');
+      showBubble(`🥰 *Heart-Eyes!* Melting with pure love!`);
+    } else if (emotionId === 'Ecstatic' || emotionId === 'Happy' || emotionId === 'Playful') {
+      ctrl.activity = 'jump_party';
+      ctrl.actTimer = 2.4;
+      playVoice(p1, 'giggle');
+      buzz('pet');
+    } else if (emotionId === 'Grumpy' || emotionId === 'Jealous') {
+      ctrl.activity = 'warning_playful';
+      ctrl.actTimer = 2.6;
+      playVoice(p1, 'warning');
+      buzz('scared');
+    } else if (emotionId === 'Proud') {
+      ctrl.activity = 'stylish_gesture';
+      ctrl.actTimer = 3.0;
+      playVoice(p1, 'swag');
+      buzz('combo');
+    } else {
+      playVoice(p1);
+      buzz('pet');
+    }
+  }
+
+  function triggerActivity(type) {
+    const twoPetActs = ['boxing', 'play_fight', 'kung_fu', 'warning_playful', 'stylish_gesture', 'cat_mouse_chase', 'group_cuddle'];
+    ensurePetsOnScreen(twoPetActs.includes(type) ? 2 : 1);
+
+    const p1 = PETS[state.activePets[0]];
+    const p2 = state.activePets[1] ? PETS[state.activePets[1]] : null;
+    ctrl.activity = type;
+    state.quests.act++;
+
+    if (type === 'funny_fall') {
+      ctrl.actTimer = 3.6;
+      boostEmotion('Funny Fall', 1.0, false);
+      showBubble(`💫 *Bonk!* Funny banana-peel slip & tumble!`);
+      playVoice(p1, 'fall'); buzz('punch');
+    } else if (type === 'shock_jump') {
+      ctrl.actTimer = 2.8;
+      boostEmotion('Shocked', 1.0, false);
+      showBubble(`😱 *WHOA!!* Total cartoon shock!`);
+      playVoice(p1, 'shock'); buzz('scared');
+    } else if (type === 'surprise_pop') {
+      ctrl.actTimer = 2.8;
+      boostEmotion('Surprised', 1.0, false);
+      showBubble(`😲 *OOH!* What a wonderful surprise!`);
+      playVoice(p1, 'gasp'); buzz('combo');
+    } else if (type === 'love_melt') {
+      ctrl.actTimer = 3.4;
+      boostEmotion('Loved', 1.0, false);
+      showBubble(`🥰💖 Heart-eyes & cuddle wobble!`);
+      playVoice(p1, 'murmur'); buzz('sleep');
+    } else if (type === 'boxing') {
+      ctrl.actTimer = 5.5;
+      boostEmotion('Ecstatic', 0.9, false);
+      showBubble(`🥊 ${getPetName(p1)} vs ${getPetName(p2)} — Ding! Ding! Friendly Boxing!`);
+      playVoice(p1, 'punch'); buzz('punch');
+    } else if (type === 'play_fight') {
+      ctrl.actTimer = 5.5;
+      boostEmotion('Playful', 0.95, false);
+      showBubble(`💥 Cartoon Tumble! *Bonk! Boing!*`);
+      playVoice(p1, 'punch'); setTimeout(() => playVoice(p2, 'squeak'), 220); buzz('combo');
+    } else if (type === 'kung_fu') {
+      ctrl.actTimer = 5.5;
+      boostEmotion('Proud', 0.95, false);
+      showBubble(`🥋 HII-YAA!! Kung Fu Showdown!`);
+      playVoice(p1, 'kungfu'); setTimeout(() => playVoice(p2, 'kungfu'), 350); buzz('combo');
+    } else if (type === 'warning_playful') {
+      ctrl.actTimer = 4.6;
+      boostEmotion('Grumpy', 0.85, false);
+      showBubble(`☝️😤 ${getPetName(p1)}: "Hey! Hands off my treats!"`);
+      playVoice(p1, 'warning'); buzz('scared');
+    } else if (type === 'stylish_gesture') {
+      ctrl.actTimer = 4.8;
+      boostEmotion('Proud', 1.0, false);
+      showBubble(`😎✨ Boss Swag! Cool Shades & Sync Salute!`);
+      playVoice(p1, 'swag'); buzz('combo');
+    } else if (type === 'dance') {
+      ctrl.actTimer = 5.0; boostEmotion('Ecstatic', 0.95); playVoice(p1, 'tada');
+    } else if (type === 'run_sprint') {
+      ctrl.actTimer = 4.5; boostEmotion('Playful', 0.9); playVoice(p1);
+    } else if (type === 'cat_mouse_chase') {
+      if (!state.activePets.some(i => PETS[i]?.ear === 'mouse')) {
+        state.activePets = [0, 1]; rebuildActivePets3D();
+      }
+      ctrl.actTimer = 5.5; boostEmotion('Playful', 0.95, false);
+      showBubble('🐱🐭 Cat & Mouse Chase!');
+      playVoice(PETS[0], 'meow'); setTimeout(() => playVoice(PETS[1], 'squeak'), 250);
+    } else if (type === 'group_cuddle') {
+      ctrl.actTimer = 4.2; boostEmotion('Loved', 1.0); playVoice(p1, 'murmur'); buzz('sleep');
+    } else if (type === 'jump_party') {
+      ctrl.actTimer = 3.8; boostEmotion('Ecstatic', 0.9); playVoice(p1, 'squeal');
+    }
+    saveState();
+  }
+
+  /* ============================================================================
+     7. REEL SWIPE / MOUSE WHEEL SCROLL + PET TOUCH GESTURES
+  ============================================================================ */
+  const interactionTarget = document.getElementById('threeMount');
+  let pDown = false, startX = 0, startY = 0, lastX = 0, lastY = 0;
+  let lastTap = 0, holdTimer = null, moves = 0, pinchStartDist = 0;
+
+  window.addEventListener('wheel', (e) => {
+    if (document.getElementById('drawer').classList.contains('open')) return;
+    if (Math.abs(e.deltaY) > 18) scrollNextPet(e.deltaY > 0 ? 1 : -1);
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') scrollNextPet(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') scrollNextPet(-1);
+  });
+
+  interactionTarget.addEventListener('pointerdown', (e) => {
+    pDown = true; startX = lastX = e.clientX; startY = lastY = e.clientY; moves = 0;
+    if (state.activePets.length === 0) return;
+
+    const nx = (e.clientX / window.innerWidth) * 2 - 1;
+    const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+    ctrl.lookTarget.set(nx * 0.8, ny * 0.8);
+    ctrl.isDraggingPet = Math.hypot(nx, ny) < 0.42;
+
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      if (pDown && moves < 5 && state.activePets.length > 0) {
+        triggerExpressionReaction('Loved');
+        addRewards(5, 10, 15);
+      }
+    }, 1200);
+  });
+
+  interactionTarget.addEventListener('pointermove', (e) => {
+    if (state.activePets.length === 0) return;
+    const nx = (e.clientX / window.innerWidth) * 2 - 1;
+    const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+    ctrl.lookTarget.set(nx * 0.8, ny * 0.8);
+    if (!pDown) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    moves++;
+
+    if (ctrl.isDraggingPet && moves > 8) {
+      ctrl.dragOffset.x = Math.max(-0.9, Math.min(0.9, nx * 1.0));
+      ctrl.dragOffset.y = Math.max(-0.3, Math.min(0.75, ny * 0.85));
+    }
+    if (Math.hypot(nx, ny) < 0.48 && moves % 7 === 0) {
+      const isTickle = Math.hypot(dx, dy) > 18;
+      boostEmotion(isTickle ? 'Goofy' : 'Loved', 0.65, false);
+      playVoice(PETS[state.activePets[0]], isTickle ? 'giggle' : 'murmur');
+      buzz(isTickle ? 'tickle' : 'pet');
+      spawnFloatingEmoji(e.clientX, e.clientY - 15, isTickle ? '✨' : '💖');
+      state.quests.pet++;
+    }
+  });
+
+  interactionTarget.addEventListener('pointerup', (e) => {
+    clearTimeout(holdTimer);
+    if (!pDown) return;
+    pDown = false;
+    ctrl.isDraggingPet = false;
+    ctrl.dragOffset.set(0, 0);
+
+    const totalDx = e.clientX - startX, totalDy = e.clientY - startY;
+
+    if (Math.abs(totalDx) > 65 && Math.abs(totalDx) > Math.abs(totalDy) * 1.25) {
+      scrollNextPet(totalDx < 0 ? 1 : -1);
+      return;
+    }
+    if (Math.abs(totalDy) > 75 && Math.abs(totalDy) > Math.abs(totalDx) * 1.25) {
+      scrollNextPet(totalDy < 0 ? 1 : -1);
+      return;
+    }
+
+    if (state.activePets.length === 0) return;
+
+    if (Math.hypot(totalDx, totalDy) < 18) {
+      const now = Date.now();
+      const tappedSlot = (e.clientX > window.innerWidth * 0.52 && state.activePets.length >= 2) ? 1 : 0;
+      const pet = PETS[state.activePets[tappedSlot]];
+      if (now - lastTap < 320) {
+        triggerActivity(state.activePets.length >= 2 ? 'stylish_gesture' : 'funny_fall');
+        addRewards(4, 8, 15);
+        spawnFloatingEmoji(e.clientX, e.clientY - 20, '🎉');
+      } else {
+        boostEmotion('Happy', 0.75, false);
+        showBubble(`${pet.icon} ${getPetName(pet)}: *${pet.voice}!*`);
+        playVoice(pet);
+        buzz('pet');
+        addRewards(1, 2, 5);
+        spawnFloatingEmoji(e.clientX, e.clientY - 15, '💗');
+      }
+      lastTap = now;
+    }
+  });
+
+  interactionTarget.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  interactionTarget.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchStartDist > 0) {
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      ctrl.camZoom = Math.max(3.0, Math.min(6.6, ctrl.camZoom + (pinchStartDist - dist) * 0.008));
+      pinchStartDist = dist;
+    }
+  }, { passive: true });
+
+  /* ============================================================================
+     8. MAIN 60FPS ANIMATION LOOP (DYNAMIC FUNNY FALL, SHOCK, SURPRISE, LOVE & DUO)
+  ============================================================================ */
+  let lastTime = performance.now();
+
+  function applyAmbienceTheme() {
+    const amb = AMBIENCES.find(a => a.id === state.room) || AMBIENCES[0];
+    document.body.classList.toggle('night', state.night);
+    document.body.style.background = `linear-gradient(180deg, ${state.night ? amb.nSkyTop : amb.skyTop}, ${state.night ? amb.nSkyBot : amb.skyBot})`;
+    if (useThree && groundMesh) groundMesh.material.color.setHex(state.night ? amb.nGnd : amb.gnd);
+  }
+
+  function animate(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    const t = now / 1000;
+
+    if (useThree && camera) camera.position.z += (ctrl.camZoom - camera.position.z) * 8 * dt;
+
+    const face = getBlendedFaceParams(dt);
+
+    ctrl.saccadeTimer -= dt;
+    if (ctrl.saccadeTimer <= 0) {
+      ctrl.saccadeTimer = 0.8 + Math.random() * 1.4;
+      if (!pDown) ctrl.lookTarget.set((Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.4);
+    }
+    ctrl.lookCurrent.lerp(ctrl.lookTarget, 8 * dt);
+
+    ctrl.blinkTimer -= dt;
+    let blinkMult = 1.0;
+    if (ctrl.blinkTimer <= 0) {
+      blinkMult = 0.08;
+      if (ctrl.blinkTimer <= -0.14) ctrl.blinkTimer = 2.0 + Math.random() * 3.2;
+    }
+
+    if (ctrl.activity !== 'idle') {
+      ctrl.actTimer -= dt;
+      if (ctrl.actTimer <= 0) ctrl.activity = 'idle';
+    }
+
+    const bSpeed = face.dominant === 'Ecstatic' ? 6.0 : (face.dominant === 'Sleepy' ? 1.5 : 2.8);
+    const breath = Math.sin(t * bSpeed) * 0.025;
+
+    if (impactBurstMesh) impactBurstMesh.material.opacity *= 0.82;
+
+    const count = petMeshes.length;
+    const slotPositions = count === 1
+      ? [[0, 0, 0]]
+      : (count === 2
+          ? [[-0.92, 0, 0.05], [0.92, 0, -0.05]]
+          : [[0, 0, 0.25], [-1.22, 0, -0.22], [1.22, 0, -0.22]]);
+
+    petMeshes.forEach((rig, idx) => {
+      const phase = idx * 1.15;
+      const basePos = slotPositions[idx] || [0, 0, 0];
+      let tx = basePos[0] + (idx === 0 ? ctrl.dragOffset.x : 0);
+      let ty = basePos[1] + (idx === 0 ? ctrl.dragOffset.y : 0);
+      let tz = basePos[2];
+      let rotX = 0, rotY = count >= 2 ? (idx === 0 ? 0.24 : (idx === 1 ? -0.24 : -0.32)) : 0, rotZ = 0;
+      let pawLTarget = [-0.35, 0.44, 0.45], pawRTarget = [0.35, 0.44, 0.45];
+      let squashX = 1 - breath, squashY = 1 + breath, squashZ = 1 - breath;
+
+      rig.gloveL.visible = (ctrl.activity === 'boxing');
+      rig.gloveR.visible = (ctrl.activity === 'boxing');
+      rig.headband.visible = (ctrl.activity === 'kung_fu');
+      rig.shadesGroup.visible = (ctrl.activity === 'stylish_gesture');
+      rig.dizzyHalo.visible = (face.dizzy || ctrl.activity === 'funny_fall');
+      if (rig.dizzyHalo.visible) rig.dizzyHalo.rotation.y = t * 5.0;
+
+      // Heart-eyes visibility when Loved!
+      [rig.eyeL, rig.eyeR].forEach(ey => {
+        ey.heartMesh.visible = face.hearts;
+        ey.pupilGroup.visible = !face.hearts;
+        if (face.hearts) ey.heartMesh.scale.setScalar(1.55 + Math.sin(t * 10) * 0.25);
+      });
+
+      if (ctrl.activity === 'funny_fall') {
+        // Slips sideways in the air, flops onto back with paws waving & dizzy stars!
+        const rem = ctrl.actTimer;
+        if (rem > 2.8) {
+          ty = 0.45; rotZ = 0.6; rotX = -0.4;
+          pawLTarget = [-0.55, 1.1, 0.4]; pawRTarget = [0.55, 1.1, 0.4];
+        } else {
+          ty = 0.18;
+          rotX = -Math.PI * 0.42; // Lying on back!
+          rotZ = Math.sin(t * 14 + phase) * 0.22;
+          squashX = 1.16; squashY = 0.82; squashZ = 1.16;
+          pawLTarget = [-0.38, 0.85 + Math.sin(t * 20) * 0.18, 0.55];
+          pawRTarget = [0.38, 0.85 - Math.sin(t * 20) * 0.18, 0.55];
+        }
+      } else if (ctrl.activity === 'shock_jump') {
+        // Cartoon vertical shock leap + trembling mid-air freeze + wide eyes!
+        const pulse = Math.max(0, Math.sin(t * 9 + phase));
+        ty = pulse * 0.68;
+        squashX = 1 - pulse * 0.16; squashY = 1 + pulse * 0.22; squashZ = 1 - pulse * 0.16;
+        rotZ = Math.sin(t * 36) * 0.08;
+        pawLTarget = [-0.48, 1.15, 0.52];
+        pawRTarget = [0.48, 1.15, 0.52];
+      } else if (ctrl.activity === 'surprise_pop') {
+        // Springy double-hop + leaning forward with paws on cheeks!
+        ty = Math.abs(Math.sin(t * 10 + phase)) * 0.35;
+        tz += 0.28;
+        pawLTarget = [-0.30, 1.18, 0.56];
+        pawRTarget = [0.30, 1.18, 0.56];
+      } else if (ctrl.activity === 'love_melt') {
+        // Swaying dreamily with heart-eyes and paws pressed over chest!
+        rotZ = Math.sin(t * 4.5 + phase) * 0.18;
+        squashX = 1.10; squashY = 0.90; squashZ = 1.10;
+        pawLTarget = [-0.14, 0.72, 0.56];
+        pawRTarget = [0.14, 0.72, 0.56];
+      } else if (ctrl.activity === 'boxing' && count >= 2) {
+        const dir = idx === 0 ? 1 : (idx === 1 ? -1 : 0);
+        if (idx < 2) {
+          tx = -dir * (0.68 + Math.sin(t * 7 + phase) * 0.14);
+          ty = Math.abs(Math.sin(t * 12 + phase)) * 0.12;
+          rotY = dir * 1.22;
+          rotZ = Math.sin(t * 10 + phase) * 0.14;
+          const jab = Math.sin(t * 14 + idx * Math.PI);
+          pawLTarget = [-0.28, 0.88, 0.56 + Math.max(0, jab) * 0.48];
+          pawRTarget = [0.28, 0.88, 0.56 + Math.max(0, -jab) * 0.48];
+          if (Math.abs(jab) > 0.94 && impactBurstMesh) {
+            impactBurstMesh.material.opacity = 0.95;
+            impactBurstMesh.rotation.z += 0.4;
+            impactBurstMesh.scale.setScalar(0.8 + Math.random() * 0.45);
+          }
+        } else {
+          ty = Math.abs(Math.sin(t * 11)) * 0.25;
+        }
+      } else if (ctrl.activity === 'play_fight' && count >= 2) {
+        const orbit = t * 8.5 + (idx * Math.PI * 2) / count;
+        tx = Math.cos(orbit) * 0.62;
+        tz = Math.sin(orbit) * 0.42;
+        ty = Math.abs(Math.sin(t * 18 + phase)) * 0.24;
+        rotY = orbit + Math.PI * 0.5;
+        rotZ = Math.sin(t * 20 + phase) * 0.32;
+        pawLTarget = [-0.36, 0.88 + Math.sin(t * 22) * 0.22, 0.64];
+        pawRTarget = [0.36, 0.88 - Math.sin(t * 22) * 0.22, 0.64];
+        if (impactBurstMesh) {
+          impactBurstMesh.material.opacity = 0.82;
+          impactBurstMesh.rotation.z += 0.35;
+        }
+      } else if (ctrl.activity === 'kung_fu' && count >= 2) {
+        const dir = idx === 0 ? 1 : -1;
+        if (idx < 2) {
+          const cycle = (t * 2.2 + idx * 0.5) % 2.0;
+          rotY = dir * 1.28;
+          if (cycle < 1.0) {
+            tx = -dir * (0.50 - Math.sin(cycle * Math.PI) * 0.24);
+            ty = Math.sin(cycle * Math.PI) * 0.58;
+            rotZ = -dir * Math.sin(cycle * Math.PI) * 0.52;
+            pawLTarget = [-0.42, 1.08, 0.52];
+            pawRTarget = [0.42, 0.68, 0.65];
+            if (cycle > 0.45 && cycle < 0.55 && impactBurstMesh) {
+              impactBurstMesh.material.opacity = 1.0;
+              impactBurstMesh.scale.setScalar(1.25);
+            }
+          } else {
+            tx = -dir * 0.78;
+            ty = 0.05;
+            pawLTarget = [-0.32, 1.14, 0.45];
+            pawRTarget = [0.22, 0.74, 0.58];
+          }
+        }
+      } else if (ctrl.activity === 'warning_playful') {
+        if (count >= 2) {
+          if (idx === 0) {
+            tx = -0.64; rotY = 0.95;
+            ty = Math.abs(Math.sin(t * 10)) * 0.12;
+            pawRTarget = [0.26 + Math.sin(t * 22) * 0.16, 1.08, 0.68];
+          } else if (idx === 1) {
+            tx = 0.86; rotY = -0.75; ty = -0.05; rotZ = -0.18;
+            pawLTarget = [-0.24, 0.94, 0.55];
+            pawRTarget = [0.24, 0.94, 0.55];
+          }
+        } else {
+          pawRTarget = [0.26 + Math.sin(t * 22) * 0.16, 1.08, 0.68];
+        }
+      } else if (ctrl.activity === 'stylish_gesture') {
+        const dir = idx === 0 ? 1 : -1;
+        tx = basePos[0] * 0.85;
+        rotY = count >= 2 ? dir * 0.32 : 0.18;
+        rotZ = -dir * 0.14 + Math.sin(t * 6 + phase) * 0.06;
+        rotX = Math.sin(t * 8 + phase) * 0.08;
+        pawLTarget = [-0.14, 0.68, 0.56];
+        pawRTarget = [0.46, 1.02 + Math.sin(t * 6 + phase) * 0.08, 0.52];
+      } else if (ctrl.activity === 'dance') {
+        tx = basePos[0] + Math.sin(t * 6 + phase) * 0.22;
+        ty = Math.abs(Math.sin(t * 11 + phase)) * 0.28;
+        rotZ = Math.sin(t * 11 + phase) * 0.22;
+        pawLTarget = [-0.46, 0.78 + Math.sin(t * 11 + phase) * 0.18, 0.42];
+        pawRTarget = [0.46, 0.78 - Math.sin(t * 11 + phase) * 0.18, 0.42];
+      } else if (ctrl.activity === 'run_sprint') {
+        const laneZ = (idx - 1) * 0.35;
+        tx = Math.sin(t * 4.5 + phase * 0.7) * 1.15;
+        tz = laneZ;
+        ty = Math.abs(Math.sin(t * 16 + phase)) * 0.24;
+        rotY = Math.cos(t * 4.5 + phase * 0.7) * 0.95;
+      } else if (ctrl.activity === 'cat_mouse_chase') {
+        const isMouse = rig.data.ear === 'mouse' || idx > 0;
+        const ang = t * 4.2 - (isMouse ? 0 : 0.72);
+        tx = Math.sin(ang) * 1.18;
+        tz = Math.cos(ang) * 0.58;
+        ty = Math.abs(Math.sin(t * 18 + phase)) * 0.22;
+        rotY = ang + Math.PI * 0.5;
+      } else if (ctrl.activity === 'group_cuddle') {
+        tx = (idx - (count - 1) * 0.5) * 0.56;
+        rotZ = (idx === 0 ? -0.15 : 0.15);
+        pawLTarget = [-0.22, 0.58, 0.52];
+        pawRTarget = [0.22, 0.58, 0.52];
+      } else if (ctrl.activity === 'jump_party') {
+        ty = Math.abs(Math.sin(t * 8 + phase)) * 0.52;
+        rotY = Math.sin(t * 8 + phase) * 0.4;
+      } else if (ctrl.activity === 'namaste') {
+        pawLTarget = [-0.10, 0.70, 0.58];
+        pawRTarget = [0.10, 0.70, 0.58];
+      }
+
+      rig.vel.x += ((tx - rig.pos.x) * 38 - rig.vel.x * 7.8) * dt;
+      rig.vel.y += ((ty - rig.pos.y) * 38 - rig.vel.y * 7.8) * dt;
+      rig.vel.z += ((tz - rig.pos.z) * 38 - rig.vel.z * 7.8) * dt;
+      rig.pos.addScaledVector(rig.vel, dt);
+      rig.root.position.copy(rig.pos);
+      rig.root.rotation.x += (rotX - rig.root.rotation.x) * 10 * dt;
+      rig.root.rotation.y += (rotY - rig.root.rotation.y) * 10 * dt;
+      rig.root.rotation.z += (rotZ - rig.root.rotation.z) * 10 * dt;
+
+      rig.bodyGroup.scale.set(squashX, squashY, squashZ);
+
+      rig.pawL.position.lerp(new THREE.Vector3(...pawLTarget), 14 * dt);
+      rig.pawR.position.lerp(new THREE.Vector3(...pawRTarget), 14 * dt);
+
+      const tgtHeadX = -ctrl.lookCurrent.y * 0.25;
+      const tgtHeadY = ctrl.lookCurrent.x * 0.30;
+      rig.headVel.x += ((tgtHeadX - rig.headRot.x) * 42 - rig.headVel.x * 8) * dt;
+      rig.headVel.y += ((tgtHeadY - rig.headRot.y) * 42 - rig.headVel.y * 8) * dt;
+      rig.headRot.addScaledVector(rig.headVel, dt);
+      rig.headPivot.rotation.set(rig.headRot.x, rig.headRot.y, 0);
+
+      rig.earLPivot.rotation.z = Math.sin(t * 3.5 + phase) * 0.06 - rig.vel.x * 0.12;
+      rig.earRPivot.rotation.z = -Math.sin(t * 3.5 + phase) * 0.06 - rig.vel.x * 0.12;
+      rig.tailPhase += (ctrl.activity !== 'idle' ? 12 : 4.2) * dt;
+      rig.tailPivot.rotation.y = Math.sin(rig.tailPhase) * 0.45;
+
+      const effectiveEyeOpen = Math.min(1.38, face.eye * blinkMult);
+      const lidAngle = -Math.PI * (0.10 + effectiveEyeOpen * 0.36);
+      [rig.eyeL, rig.eyeR].forEach((ey, eIdx) => {
+        const dir = eIdx === 0 ? -1 : 1;
+        ey.eyelid.rotation.x = lidAngle;
+        ey.brow.rotation.z = dir * face.brow * 0.55;
+        ey.pupilGroup.position.x = ctrl.lookCurrent.x * 0.032;
+        ey.pupilGroup.position.y = ctrl.lookCurrent.y * 0.032;
+      });
+
+      rig.matBlush.opacity = face.blush * 0.62;
+      rig.tongueMesh.visible = (face.mouth === 'tongue' || face.mouth === 'lick');
+      const mOpen = ['laugh','yawn','gasp'].includes(face.mouth) ? 0.92 : 0.22;
+      rig.mouthMesh.scale.y += (mOpen - rig.mouthMesh.scale.y) * 14 * dt;
+
+      rig.outfitGroup.visible = state.outfit !== 'none';
+      rig.crownMesh.visible = (state.accessory === 'crown' || state.level >= 4);
+    });
+
+    if (particlesMesh && !reducedMotion) particlesMesh.rotation.y = t * 0.06;
+    if (useThree && renderer && scene && camera) renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+
+  /* ============================================================================
+     9. INTUITIVE MENU TABS (ADD / REMOVE PETS, EXPRESSIONS & ACTS, CARE, STYLE, WORLD)
+  ============================================================================ */
+  const drawer = document.getElementById('drawer'), backdrop = document.getElementById('drawerBackdrop');
+  let petFilter = 'All';
+
+  function openDrawer(tab = 'squad') { drawer.classList.add('open'); backdrop.classList.add('open'); renderTab(tab); }
+  function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); }
+  document.getElementById('menuBtn').addEventListener('click', () => openDrawer(state.activePets.length === 0 ? 'squad' : 'actions'));
+  backdrop.addEventListener('click', closeDrawer);
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); renderTab(btn.dataset.tab);
+    });
+  });
+
+  function renderTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    const body = document.getElementById('tabBody');
+    const leadPet = state.activePets.length > 0 ? PETS[state.activePets[0]] : PETS[0];
+
+    if (tab === 'squad') {
+      const cats = ['All', 'Cats & Mice', 'Pets', 'Wild', 'Birds'];
+      const filtered = PETS.map((p, idx) => ({ p, idx })).filter(item => petFilter === 'All' || item.p.cat === petFilter);
+      const activeChips = state.activePets.map(idx => {
+        const p = PETS[idx];
+        return `<button class="pill-btn" data-rem="${idx}" style="min-height:34px;font-size:11.5px;padding:0 10px;">${p.icon} ${getPetName(p)} ✕</button>`;
+      }).join('');
+
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+          <span style="font-size:12px;font-weight:700;">On Stage: <b>${state.activePets.length}/3</b></span>
+          <div style="display:flex;gap:6px;">
+            <button class="pill-btn" id="togDesi" style="min-height:32px;font-size:11px;">${state.useDesiNames ? '🇮🇳 Desi' : '🌍 Global'}</button>
+            <button class="pill-btn" id="clearStageBtn" style="min-height:32px;font-size:11px;color:#e11d48;">Remove All</button>
+          </div>
+        </div>
+        ${state.activePets.length > 0 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${activeChips}</div>` : ''}
+        <div style="display:flex;gap:5px;overflow-x:auto;margin-bottom:8px;">
+          ${cats.map(c => `<button class="tab-btn ${petFilter===c?'active':''}" data-cat="${c}" style="min-height:32px;font-size:11px;">${c}</button>`).join('')}
+        </div>
+        <div class="grid-3">${filtered.map(({ p, idx }) => {
+          const onStage = state.activePets.includes(idx);
+          const unlocked = state.love >= p.unlockLove;
+          return `<button class="card-btn ${onStage ? 'selected' : ''} ${!unlocked ? 'locked' : ''}" data-idx="${idx}">
+            <span style="font-size:21px;">${unlocked ? p.icon : '🔒'}</span>
+            <span>${unlocked ? getPetName(p) : '???'}</span>
+            <span style="font-size:10px;color:${onStage ? '#e11d48' : 'var(--muted)'};">${onStage ? '✕ Remove' : (unlocked ? '+ Add' : `💖 ${p.unlockLove}`)}</span>
+          </button>`;
+        }).join('')}</div>
+      `;
+      document.getElementById('togDesi').onclick = () => { state.useDesiNames = !state.useDesiNames; updateHeader(); saveState(); renderTab('squad'); };
+      document.getElementById('clearStageBtn').onclick = () => { state.activePets = []; rebuildActivePets3D(); saveState(); renderTab('squad'); };
+      body.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => {
+        const idx = Number(b.dataset.rem);
+        state.activePets = state.activePets.filter(i => i !== idx);
+        rebuildActivePets3D(); saveState(); renderTab('squad');
+      });
+      body.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { petFilter = b.dataset.cat; renderTab('squad'); });
+      body.querySelectorAll('[data-idx]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.idx), target = PETS[idx];
+          if (state.love < target.unlockLove) { showSmartHint(`Reach 💖 ${target.unlockLove} Love to unlock ${getPetName(target)}!`); return; }
+          if (state.activePets.includes(idx)) {
+            state.activePets = state.activePets.filter(i => i !== idx);
+          } else if (state.activePets.length < 3) {
+            state.activePets.push(idx);
+            playVoice(target);
+            boostEmotion('Loved', 0.85);
+          } else {
+            showSmartHint('Max 3 companions on stage! Tap one to remove first.');
+            return;
+          }
+          rebuildActivePets3D();
+          saveState();
+          renderTab('squad');
+        };
+      });
+    }
+
+    else if (tab === 'actions') {
+      body.innerHTML = `
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">🎬 Funny Fall, Shock, Surprise, Love & Duo Acts</div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <button class="card-btn" data-act="funny_fall">💫<span>Funny Fall</span></button>
+          <button class="card-btn" data-act="shock_jump">😱<span>Shock Jump</span></button>
+          <button class="card-btn" data-act="surprise_pop">😲<span>Surprise!</span></button>
+          <button class="card-btn" data-act="love_melt">🥰<span>Love Melt</span></button>
+          <button class="card-btn" data-act="boxing">🥊<span>Boxing Match</span></button>
+          <button class="card-btn" data-act="kung_fu">🥋<span>Kung Fu</span></button>
+          <button class="card-btn" data-act="warning_playful">☝️<span>Play Warning</span></button>
+          <button class="card-btn" data-act="stylish_gesture">😎<span>Stylish Swag</span></button>
+          <button class="card-btn" data-act="cat_mouse_chase">🐱🐭<span>Cat & Mouse</span></button>
+        </div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">😊 Tap Any Emoji for Instant Dynamic Reaction</div>
+        <div class="grid-4">${EMOTIONS.map(em => `
+          <button class="card-btn" data-em="${em.id}" style="min-height:48px;">
+            <span style="font-size:19px;">${em.emoji}</span><span>${em.id}</span>
+          </button>
+        `).join('')}</div>
+      `;
+      body.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { closeDrawer(); triggerActivity(b.dataset.act); });
+      body.querySelectorAll('[data-em]').forEach(b => b.onclick = () => {
+        closeDrawer();
+        triggerExpressionReaction(b.dataset.em);
+      });
+    }
+
+    else if (tab === 'care') {
+      const canClaimDaily = state.lastDailyClaim !== todayStr;
+      body.innerHTML = `
+        <div class="stat-row"><span>Hunger</span><div class="bar"><i style="width:${state.hunger}%"></i></div><span>${state.hunger}%</span></div>
+        <div class="stat-row"><span>Energy</span><div class="bar"><i style="width:${state.energy}%"></i></div><span>${state.energy}%</span></div>
+        <div class="stat-row"><span>Clean</span><div class="bar"><i style="width:${state.cleanliness}%"></i></div><span>${state.cleanliness}%</span></div>
+        <div class="grid-4" style="margin-top:8px;">
+          <button class="card-btn" id="actFeed">🧀<span>Feed</span></button>
+          <button class="card-btn" id="actGames">🎮<span>Mini-Games</span></button>
+          <button class="card-btn" id="actClean">🫧<span>Clean</span></button>
+          <button class="card-btn" id="actSnap">📸<span>Photo Cam</span></button>
+        </div>
+        <div style="margin-top:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,0.45);font-size:12px;">
+          <b>📋 Daily Quests (Streak: ${state.streak}🔥)</b><br/>
+          • Pet (${Math.min(5, state.quests.pet)}/5) • Feed (${Math.min(2, state.quests.feed)}/2) • Action (${Math.min(2, state.quests.act)}/2)
+          ${canClaimDaily ? `<button class="primary-btn" id="claimDailyBtn" style="margin-top:6px;">🎁 Claim Daily Reward (+25 💖, +50 🪙)</button>` : ''}
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <input type="text" id="renameInput" value="${getPetName(leadPet)}" placeholder="Custom pet name..." />
+          <button class="pill-btn" id="saveNameBtn">Save</button>
+        </div>
+      `;
+      document.getElementById('actFeed').onclick = () => {
+        ensurePetsOnScreen(1); state.hunger = Math.min(100, state.hunger + 20); state.quests.feed++;
+        closeDrawer(); triggerExpressionReaction('Ecstatic'); addRewards(4, 10, 15);
+      };
+      document.getElementById('actGames').onclick = () => { closeDrawer(); openMiniGamesHub(); };
+      document.getElementById('actClean').onclick = () => {
+        ensurePetsOnScreen(1); state.cleanliness = 100; closeDrawer(); triggerExpressionReaction('Surprised'); addRewards(3, 8, 10);
+      };
+      document.getElementById('actSnap').onclick = () => { closeDrawer(); takePhoto(); };
+      if (canClaimDaily) {
+        document.getElementById('claimDailyBtn').onclick = () => {
+          state.lastDailyClaim = todayStr; addRewards(25, 50, 30); renderTab('care');
+          showSmartHint('🎁 Daily Reward Claimed!');
+        };
+      }
+      document.getElementById('saveNameBtn').onclick = () => {
+        const val = document.getElementById('renameInput').value.trim();
+        if (val) { state.customNames[leadPet.id] = val; updateHeader(); saveState(); showSmartHint(`Renamed to ${val}!`); }
+      };
+    }
+
+    else if (tab === 'style') {
+      body.innerHTML = `
+        <div class="grid-3">
+          <button class="card-btn ${state.babyMode ? 'selected' : ''}" id="togBaby">🍼<span>Baby Mode</span></button>
+          <button class="card-btn ${state.accessory==='none' ? 'selected' : ''}" data-acc="none">❌<span>No Crown</span></button>
+          <button class="card-btn ${state.accessory==='crown' ? 'selected' : ''}" data-acc="crown">👑<span>Star Crown</span></button>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <button class="card-btn ${state.outfit==='none' ? 'selected' : ''}" data-out="none">🐾<span>Natural 3D Coat</span></button>
+          <button class="card-btn ${state.outfit==='sweater' ? 'selected' : ''}" data-out="sweater">🧶<span>Cozy Sweater</span></button>
+        </div>
+      `;
+      document.getElementById('togBaby').onclick = () => { state.babyMode = !state.babyMode; saveState(); renderTab('style'); };
+      body.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { state.accessory = b.dataset.acc; saveState(); renderTab('style'); });
+      body.querySelectorAll('[data-out]').forEach(b => b.onclick = () => { state.outfit = b.dataset.out; saveState(); renderTab('style'); });
+    }
+
+    else if (tab === 'world') {
+      body.innerHTML = `
+        <div class="grid-3">${AMBIENCES.map(r => `
+          <button class="card-btn ${state.room===r.id ? 'selected' : ''}" data-room="${r.id}">
+            <span style="font-size:20px;">${r.icon}</span><span>${r.name}</span>
+          </button>
+        `).join('')}</div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="card-btn ${state.night ? 'selected' : ''}" id="togNight">${state.night ? '🌙 Night Mode' : '☀️ Sunlit Day'}</button>
+          <button class="card-btn" id="togZoom">${ctrl.camZoom < 4.5 ? '🔭 Sanctuary View' : '🔍 Face Close-Up'}</button>
+        </div>
+      `;
+      body.querySelectorAll('[data-room]').forEach(b => b.onclick = () => {
+        state.room = b.dataset.room; applyAmbienceTheme(); saveState(); renderTab('world');
+        if (state.room === 'party') { closeDrawer(); triggerActivity('dance'); }
+      });
+      document.getElementById('togNight').onclick = () => { state.night = !state.night; applyAmbienceTheme(); saveState(); renderTab('world'); };
+      document.getElementById('togZoom').onclick = () => { ctrl.camZoom = ctrl.camZoom < 4.5 ? 5.55 : 3.35; closeDrawer(); };
+    }
+
+    else if (tab === 'settings') {
+      body.innerHTML = `
+        <div class="grid-2">
+          <button class="card-btn" id="togSoundMode">🎵 Voice: ${state.soundMode.toUpperCase()}</button>
+          <button class="card-btn" id="togHaptics">📳 Haptics: ${state.haptics ? 'ON' : 'OFF'}</button>
+        </div>
+        <button class="primary-btn" id="openSupportBtn">💖 Support Vishal Golekar / Pro</button>
+        <button class="secondary-btn" id="resetBtn">Reset Progress</button>
+        <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px;">Made with love by Vishal Golekar © 2026 Cozy Paws. All rights reserved.</p>
+      `;
+      document.getElementById('togSoundMode').onclick = () => { state.soundMode = state.soundMode === 'cute' ? 'calm' : 'cute'; saveState(); renderTab('settings'); };
+      document.getElementById('togHaptics').onclick = () => { state.haptics = !state.haptics; saveState(); renderTab('settings'); };
+      document.getElementById('openSupportBtn').onclick = () => { closeDrawer(); openSupportModal(); };
+      document.getElementById('resetBtn').onclick = () => { localStorage.removeItem('cozyPawsReel_v13'); location.reload(); };
+    }
+  }
+
+  /* ============================================================================
+     10. SOUND, 1-MINUTE VIDEO RECORDER, PHOTO STUDIO, MINI-GAMES & UPI/QR
+  ============================================================================ */
+  const soundBtn = document.getElementById('soundBtn');
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    if (soundOn) {
+      initAudio(); soundBtn.textContent = '🔊 Sound On'; soundBtn.classList.remove('sound-pulse');
+      if (state.activePets.length > 0) playVoice(PETS[state.activePets[0]]);
+    } else {
+      soundBtn.textContent = '🔇 Sound Off'; soundBtn.classList.add('sound-pulse');
+    }
+  });
+
+  let mediaRecorder = null, recordedChunks = [], recInterval = null, recSeconds = 0;
+  const recBtn = document.getElementById('recBtn'), recLabel = document.getElementById('recLabel');
+  recBtn.addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
+    else startRecording();
+  });
+
+  function startRecording() {
+    const targetCanvas = renderer ? renderer.domElement : document.getElementById('fallbackCanvas');
+    if (!targetCanvas || !targetCanvas.captureStream) { showSmartHint('Video recording not supported in this browser.'); return; }
+    recordedChunks = []; recSeconds = 0;
+    const stream = targetCanvas.captureStream(30);
+    if (audioDest) audioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    try { mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' }); }
+    catch (e) { mediaRecorder = new MediaRecorder(stream); }
+    mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      openModal(`
+        <h3 style="margin:0 0 8px;">🎬 Play Video Ready!</h3>
+        <video src="${url}" controls autoplay loop playsinline style="width:100%;border-radius:16px;max-height:52vh;background:#000;"></video>
+        <a href="${url}" download="cozy-paws-3d.webm" style="text-decoration:none;"><button class="primary-btn">⬇️ Download Video</button></a>
+        <button class="secondary-btn" onclick="document.getElementById('modal').classList.remove('open')">Close</button>
+      `);
+    };
+    mediaRecorder.start(); recBtn.classList.add('recording');
+    const maxSec = state.pro ? 300 : 60;
+    recInterval = setInterval(() => {
+      recSeconds++;
+      const m = Math.floor(recSeconds / 60), s = String(recSeconds % 60).padStart(2, '0');
+      recLabel.textContent = `${m}:${s} / ${state.pro ? '5:00' : '1:00'}`;
+      if (recSeconds >= maxSec) {
+        stopRecording();
+        if (!state.pro) showSmartHint('1-min free limit reached! Unlock Pro for longer videos.', 'Pro', openSupportModal);
+      }
+    }, 1000);
+  }
+
+  function stopRecording() {
+    clearInterval(recInterval); recBtn.classList.remove('recording'); recLabel.textContent = 'Rec';
+    if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+  }
+
+  function openModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modal').classList.add('open'); }
+
+  function takePhoto() {
+    const srcCanvas = renderer ? renderer.domElement : document.getElementById('fallbackCanvas');
+    const out = document.createElement('canvas');
+    out.width = srcCanvas.width; out.height = srcCanvas.height;
+    const octx = out.getContext('2d');
+    octx.fillStyle = state.night ? '#131629' : '#fef9c3';
+    octx.fillRect(0, 0, out.width, out.height);
+    octx.drawImage(srcCanvas, 0, 0);
+    octx.fillStyle = 'rgba(255,255,255,0.85)';
+    octx.font = `bold ${Math.max(16, Math.floor(out.width * 0.032))}px sans-serif`;
+    octx.textAlign = 'right';
+    octx.fillText('© Vishal Golekar • Cozy Paws', out.width - 24, out.height - 24);
+    const dataUrl = out.toDataURL('image/png');
+    openModal(`
+      <h3 style="margin:0 0 8px;">📸 Cuddle Cam</h3>
+      <img src="${dataUrl}" style="width:100%;border-radius:16px;" alt="Pet Snapshot" />
+      <a href="${dataUrl}" download="cozy-paws-snap.png" style="text-decoration:none;"><button class="primary-btn">⬇️ Download Photo</button></a>
+      <button class="secondary-btn" onclick="document.getElementById('modal').classList.remove('open')">Close</button>
+    `);
+  }
+
+  function openMiniGamesHub() {
+    openModal(`
+      <h3 style="margin:0 0 8px;">🎮 Mini-Games</h3>
+      <button class="primary-btn" id="mgCatch">🍓 Catch Treats (15s)</button>
+      <button class="primary-btn" id="mgBubble">🫧 Bubble Pop Love (15s)</button>
+      <button class="secondary-btn" onclick="document.getElementById('modal').classList.remove('open')">Close</button>
+    `);
+    document.getElementById('mgCatch').onclick = () => runTappingGame('🍓 Catch Treats', ['🍓','🧀','🍪','🐟','🥕']);
+    document.getElementById('mgBubble').onclick = () => runTappingGame('🫧 Bubble Pop Love', ['🫧','💖','✨','🌸']);
+  }
+
+  function runTappingGame(title, emojis) {
+    let score = 0, timeLeft = 15;
+    openModal(`
+      <h3 style="margin:0 0 4px;">${title}</h3>
+      <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px;">
+        <span>Score: <b id="mgScore">0</b></span><span>Time: <b id="mgTime">15</b>s</span>
+      </div>
+      <div id="mgArena" style="position:relative;height:210px;border-radius:16px;background:rgba(255,255,255,0.4);overflow:hidden;"></div>
+    `);
+    const arena = document.getElementById('mgArena');
+    const spawner = setInterval(() => {
+      const item = document.createElement('button');
+      item.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      item.style.cssText = `position:absolute;left:${10+Math.random()*75}%;top:${10+Math.random()*70}%;font-size:28px;background:none;border:none;cursor:pointer;`;
+      item.onclick = () => { score++; document.getElementById('mgScore').textContent = score; item.remove(); };
+      arena.appendChild(item); setTimeout(() => item.remove(), 1100);
+    }, 520);
+    const timer = setInterval(() => {
+      timeLeft--; const el = document.getElementById('mgTime'); if (el) el.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(spawner); clearInterval(timer);
+        addRewards(score * 2, score * 3, score * 4);
+        openModal(`<h3>🎉 Victory!</h3><p>Score: <b>${score}</b> (+${score * 2} 💖 Love!)</p><button class="primary-btn" onclick="document.getElementById('modal').classList.remove('open')">Yay!</button>`);
+      }
+    }, 1000);
+  }
+
+  function openSupportModal() {
+    let amount = 51;
+    const renderSupport = () => {
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(state.upiId)}&pn=${encodeURIComponent('Vishal Golekar')}&am=${amount}&cu=INR`;
+      const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
+      openModal(`
+        <h3 style="margin:0 0 4px;">💖 Loved Cozy Paws?</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Support Vishal Golekar to unlock 5-min Pro video recording & more 3D pets!</p>
+        <div class="grid-4" style="margin-bottom:8px;">
+          ${[21, 51, 101].map(a => `<button class="card-btn ${amount===a?'selected':''}" data-amt="${a}">₹${a}</button>`).join('')}
+          <button class="card-btn" id="customAmtBtn">Custom</button>
+        </div>
+        <input type="text" id="upiField" value="${state.upiId}" placeholder="UPI ID" />
+        <!-- Replace with your UPI QR image URL if desired -->
+        <div style="text-align:center;margin:10px 0;">
+          <img src="${qrApi}" alt="Replace with your UPI QR" style="width:156px;height:156px;border-radius:12px;background:#fff;padding:6px;" />
+        </div>
+        <a href="${upiUrl}" style="text-decoration:none;"><button class="primary-btn">Open UPI App (₹${amount})</button></a>
+        <button class="secondary-btn" id="copyUpiBtn">Copy UPI ID</button>
+        <button class="secondary-btn" id="unlockProBtn">✨ Activate Cozy Paws Pro</button>
+        <button class="secondary-btn" onclick="document.getElementById('modal').classList.remove('open')">Maybe Later</button>
+      `);
+      document.querySelectorAll('[data-amt]').forEach(b => b.onclick = () => { amount = Number(b.dataset.amt); renderSupport(); });
+      document.getElementById('customAmtBtn').onclick = () => {
+        const val = prompt('Enter custom INR amount:', '151');
+        if (val && Number(val) > 0) { amount = Number(val); renderSupport(); }
+      };
+      document.getElementById('upiField').onchange = (e) => { state.upiId = e.target.value.trim() || 'vrajalwaysbest@okicici'; saveState(); renderSupport(); };
+      document.getElementById('copyUpiBtn').onclick = () => { navigator.clipboard?.writeText(state.upiId); showSmartHint('Copied UPI ID: ' + state.upiId); };
+      document.getElementById('unlockProBtn').onclick = () => {
+        state.pro = true; saveState(); document.getElementById('modal').classList.remove('open');
+        showSmartHint('🎉 Cozy Paws Pro Activated! Thank you!');
+      };
+    };
+    renderSupport();
+  }
+
+  /* ============================================================================
+     11. STARTUP & RESIZE
+  ============================================================================ */
+  window.addEventListener('resize', () => {
+    if (useThree && renderer && camera) {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+  });
+
+  if (initThreeScene()) {
+    rebuildActivePets3D();
+  } else {
+    document.getElementById('fallbackCanvas').style.display = 'block';
+  }
+
+  applyAmbienceTheme();
+  updateHeader();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

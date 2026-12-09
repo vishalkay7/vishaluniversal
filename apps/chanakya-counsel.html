@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHANAKYA — Imperial Neo-Vedic Counsel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Editorial & Geometric Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- jsPDF for Direct Executive PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: {
+                            950: '#09090B',
+                            900: '#0F0F13',
+                            850: '#14141A',
+                            800: '#1B1B23',
+                        },
+                        gold: {
+                            200: '#F5E6C4',
+                            300: '#E8C988',
+                            400: '#D4AF37',
+                            500: '#B88924',
+                            600: '#8C6214',
+                        },
+                        copper: {
+                            400: '#E07A4F',
+                            500: '#C4552B',
+                            600: '#9B3818',
+                        },
+                        crimson: {
+                            400: '#F87171',
+                            500: '#DC2626',
+                            900: '#450A0A',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Cinzel', 'Noto Serif Devanagari', 'serif'],
+                        editorial: ['Cormorant Garamond', 'Noto Serif Devanagari', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'Noto Sans Devanagari', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --gold-glow: rgba(212, 175, 55, 0.16);
+            --gold-border: rgba(212, 175, 55, 0.22);
+            --gold-border-bright: rgba(232, 201, 136, 0.45);
+        }
+
+        body {
+            background-color: #09090B;
+            color: #F4F1EA;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Ambient Golden-Amber Aurora Mesh */
+        .aurora-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 65% 45% at 50% -10%, rgba(212, 175, 55, 0.14), transparent 70%),
+                radial-gradient(ellipse 45% 40% at 88% 28%, rgba(196, 85, 43, 0.08), transparent 65%),
+                radial-gradient(ellipse 50% 45% at 12% 82%, rgba(212, 175, 55, 0.07), transparent 65%);
+            animation: auroraBreath 14s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraBreath {
+            0% { opacity: 0.78; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.04); }
+        }
+
+        /* Smoked-Obsidian Glass Cards with 1px Liquid Gold Hairline */
+        .obsidian-glass {
+            background: linear-gradient(165deg, rgba(22, 22, 29, 0.84) 0%, rgba(12, 12, 16, 0.92) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--gold-border);
+            box-shadow:
+                0 20px 50px -20px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 0 rgba(245, 230, 196, 0.08);
+        }
+
+        /* Unified Dilemma Console */
+        .dilemma-console {
+            background: linear-gradient(170deg, rgba(25, 25, 33, 0.88) 0%, rgba(13, 13, 18, 0.95) 100%);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow:
+                0 24px 60px -18px rgba(0, 0, 0, 0.9),
+                0 0 0 1px rgba(212, 175, 55, 0.05),
+                inset 0 1px 0 0 rgba(245, 230, 196, 0.11);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .dilemma-console:focus-within {
+            border-color: rgba(232, 201, 136, 0.62);
+            box-shadow:
+                0 28px 70px -16px rgba(0, 0, 0, 0.95),
+                0 0 28px -6px rgba(212, 175, 55, 0.22),
+                inset 0 1px 0 0 rgba(245, 230, 196, 0.18);
+        }
+
+        /* Liquid Gold Primary Button */
+        .btn-liquid-gold {
+            background: linear-gradient(135deg, #E8C988 0%, #D4AF37 50%, #B88924 100%);
+            color: #09090B;
+            box-shadow: 0 8px 24px -6px rgba(212, 175, 55, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-liquid-gold:hover:not(:disabled) {
+            filter: brightness(1.06);
+            box-shadow: 0 12px 30px -4px rgba(212, 175, 55, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        /* Chanakya Sudarshana Astrolabe Emblem Animations */
+        .astrolabe-outer {
+            transform-origin: 24px 24px;
+            animation: spinSlow 42s linear infinite;
+        }
+
+        .astrolabe-inner {
+            transform-origin: 24px 24px;
+            animation: spinReverse 28s linear infinite;
+        }
+
+        .contemplating .astrolabe-outer {
+            animation: spinFast 3.2s linear infinite;
+        }
+
+        .contemplating .astrolabe-inner {
+            animation: spinReverseFast 2.1s linear infinite;
+        }
+
+        .contemplating .astrolabe-core {
+            animation: corePulse 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        @keyframes spinReverse { to { transform: rotate(-360deg); } }
+        @keyframes spinFast { to { transform: rotate(360deg); } }
+        @keyframes spinReverseFast { to { transform: rotate(-360deg); } }
+        @keyframes corePulse {
+            0% { opacity: 0.65; transform: scale(0.92); transform-origin: 24px 24px; }
+            100% { opacity: 1; transform: scale(1.18); transform-origin: 24px 24px; }
+        }
+
+        /* Quote Smooth Fade */
+        .sutra-fade {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .sutra-hidden {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+        .sutra-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Smooth Accordion */
+        .accordion-wrap {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .accordion-wrap.open {
+            grid-template-rows: 1fr;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+
+        /* Slide-over Drawer */
+        .drawer-backdrop {
+            transition: opacity 0.28s ease;
+        }
+        .drawer-panel {
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Hide horizontal scrollbar on pills */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Custom subtle dark scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #09090B; }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.25); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.45); }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col justify-between selection:bg-gold-400 selection:text-obsidian-950">
+
+    <!-- Interactive Golden Constellation Particle Canvas -->
+    <canvas id="constellation-canvas" class="fixed inset-0 z-0 pointer-events-none opacity-65 transition-opacity duration-500"></canvas>
+    <!-- Ambient Golden-Amber Aurora Mesh -->
+    <div class="aurora-mesh"></div>
+
+    <!-- Non-intrusive Toast Notification Stack -->
+    <div id="toast-stack" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Minimal Glassmorphic Top Header -->
+    <header class="sticky top-0 z-30 bg-obsidian-950/80 backdrop-blur-xl border-b border-gold-400/15">
+        <div class="max-w-[760px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <!-- Brand + Custom Animated Chanakya Mudra Astrolabe -->
+            <div class="flex items-center gap-3">
+                <div id="astrolabe-emblem" class="w-10 h-10 rounded-full bg-obsidian-900 border border-gold-400/35 flex items-center justify-center shadow-[0_0_20px_rgba(212,175,55,0.2)] shrink-0">
+                    <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Outer Celestial Ring -->
+                        <g class="astrolabe-outer">
+                            <circle cx="24" cy="24" r="20" stroke="#D4AF37" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
+                            <path d="M24 2.5L25.4 6.5L24 5.5L22.6 6.5L24 2.5Z" fill="#E8C988"/>
+                            <path d="M24 45.5L25.4 41.5L24 42.5L22.6 41.5L24 45.5Z" fill="#E8C988"/>
+                            <path d="M2.5 24L6.5 22.6L5.5 24L6.5 25.4L2.5 24Z" fill="#E8C988"/>
+                            <path d="M45.5 24L41.5 22.6L42.5 24L41.5 25.4L45.5 24Z" fill="#E8C988"/>
+                        </g>
+                        <!-- Inner Octagram / Dharma Yantra -->
+                        <g class="astrolabe-inner">
+                            <rect x="14.5" y="14.5" width="19" height="19" stroke="#D4AF37" stroke-opacity="0.7" stroke-width="1"/>
+                            <rect x="14.5" y="14.5" width="19" height="19" transform="rotate(45 24 24)" stroke="#E07A4F" stroke-opacity="0.75" stroke-width="1"/>
+                        </g>
+                        <!-- Luminous Core Bindu -->
+                        <circle class="astrolabe-core" cx="24" cy="24" r="3.2" fill="#E8C988"/>
+                        <circle cx="24" cy="24" r="6.5" stroke="#D4AF37" stroke-opacity="0.3" stroke-width="0.8"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 id="ui-title" class="font-display text-base sm:text-lg font-bold tracking-[0.18em] text-gold-200 leading-none">
+                            CHANAKYA
+                        </h1>
+                        <span class="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest rounded bg-gold-400/10 text-gold-300 border border-gold-400/25">
+                            Kautilya
+                        </span>
+                    </div>
+                    <p id="ui-subtitle" class="text-[11px] text-zinc-400 mt-1 tracking-wide">
+                        Neo-Vedic Counsel • One Day at a Time
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Ambient Toggle, Language Switcher, Saved Scrolls -->
+            <div class="flex items-center gap-2">
+                <!-- Subtle Particle Field Toggle -->
+                <button id="toggle-ambient-btn" type="button" title="Toggle Ambient Geometry" class="p-2 rounded-full bg-obsidian-900/90 hover:bg-obsidian-800 border border-gold-400/20 text-gold-300/80 hover:text-gold-200 transition">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <!-- 10-Language Onscreen Selector -->
+                <div class="relative flex items-center">
+                    <i data-lucide="globe" class="w-3.5 h-3.5 text-gold-400 absolute left-2.5 pointer-events-none"></i>
+                    <select id="language-select" aria-label="Translate Interface" class="pl-7 pr-6 py-1.5 text-xs font-medium bg-obsidian-900/95 hover:bg-obsidian-800 text-zinc-200 border border-gold-400/25 rounded-full focus:outline-none focus:border-gold-400 transition cursor-pointer appearance-none">
+                        <option value="English">English</option>
+                        <option value="Hindi">हिन्दी (Hindi)</option>
+                        <option value="Marathi">मराठी (Marathi)</option>
+                        <option value="Sanskrit">संस्कृतम् (Sanskrit)</option>
+                        <option value="Gujarati">ગુજરાતી (Gujarati)</option>
+                        <option value="Bengali">বাংলা (Bengali)</option>
+                        <option value="Tamil">தமிழ் (Tamil)</option>
+                        <option value="Telugu">తెలుగు (Telugu)</option>
+                        <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
+                        <option value="Spanish">Español (Spanish)</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="w-3 h-3 text-gold-400/80 absolute right-2 pointer-events-none"></i>
+                </div>
+
+                <!-- Saved Scrolls Slide-Over Trigger -->
+                <button id="open-drawer-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-obsidian-900/95 hover:bg-gold-400/15 text-gold-200 border border-gold-400/30 rounded-full transition active:scale-95">
+                    <i data-lucide="scroll-text" class="w-3.5 h-3.5 text-gold-400"></i>
+                    <span id="ui-saved-label" class="hidden sm:inline">Scrolls</span>
+                    <span id="saved-count-badge" class="px-1.5 py-0.2 text-[10px] font-bold bg-gold-400 text-obsidian-950 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Centered Single-Column Workspace (max-w-760px) -->
+    <main class="relative z-10 flex-grow max-w-[760px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+
+        <!-- 1. Floating 45-Second Rotating Chanakya Sutra Ribbon -->
+        <section aria-label="45-Second Chanakya Sutra" class="obsidian-glass rounded-2xl px-4 sm:px-5 py-3.5 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400 shadow-[0_0_8px_#D4AF37]"></span>
+                    <span id="ui-sutra-tag" class="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-300/90">
+                        45s Sutra of Kautilya
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-1 text-zinc-400">
+                    <span id="quote-timer-text" class="text-[10px] font-mono text-gold-300/80 mr-1.5">45s</span>
+                    <button id="quote-pause-btn" type="button" title="Play / Pause Sutra Rotation" class="p-1.5 rounded-full hover:bg-gold-400/10 text-zinc-300 hover:text-gold-200 transition">
+                        <i id="quote-pause-icon" data-lucide="pause" class="w-3 h-3"></i>
+                    </button>
+                    <button id="quote-next-btn" type="button" title="Next Sutra" class="p-1.5 rounded-full hover:bg-gold-400/10 text-zinc-300 hover:text-gold-200 transition">
+                        <i data-lucide="skip-forward" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="sutra-content-box" class="sutra-fade sutra-visible">
+                <p id="sutra-sanskrit" class="font-editorial text-xs sm:text-sm text-gold-400/90 tracking-wide mb-0.5"></p>
+                <p id="sutra-translation" class="font-editorial text-base sm:text-lg text-zinc-100 font-medium leading-snug"></p>
+                <p id="sutra-citation" class="text-[11px] text-zinc-500 mt-1"></p>
+            </div>
+
+            <!-- Razor-thin Liquid Gold 45s Progress Bar -->
+            <div class="w-full h-[2px] bg-zinc-800/90 rounded-full overflow-hidden mt-3">
+                <div id="sutra-progress-bar" class="h-full bg-gradient-to-r from-copper-500 via-gold-400 to-gold-200 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+            </div>
+        </section>
+
+        <!-- 2. Unified Dilemma Console with Integrated Clickable Suggestions -->
+        <section aria-label="Dilemma Console" class="dilemma-console rounded-2xl overflow-hidden">
+            <!-- Top Prompt Header -->
+            <div class="px-4 sm:px-5 pt-4 pb-1 flex items-center justify-between">
+                <label for="problem-input" id="ui-input-heading" class="font-display text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-gold-200 flex items-center gap-2">
+                    <i data-lucide="compass" class="w-4 h-4 text-gold-400"></i>
+                    <span>Present Your Dilemma</span>
+                </label>
+
+                <div class="flex items-center gap-3">
+                    <button id="clear-input-btn" type="button" class="hidden text-xs text-zinc-400 hover:text-gold-300 transition">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Glowing Textarea -->
+            <div class="px-4 sm:px-5">
+                <textarea
+                    id="problem-input"
+                    rows="3"
+                    class="w-full py-2 bg-transparent text-zinc-100 placeholder-zinc-500 font-editorial text-lg sm:text-xl leading-relaxed focus:outline-none resize-none"
+                    placeholder="Speak plainly what clouds your mind today, or tap any dilemma below..."
+                ></textarea>
+            </div>
+
+            <!-- Live Contextual Autocomplete Strip (Appears dynamically while typing) -->
+            <div id="live-autocomplete-strip" class="hidden px-4 sm:px-5 pb-3">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="ui-related-label" class="text-[11px] font-medium text-gold-400/90">Suggested match:</span>
+                    <div id="live-autocomplete-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Integrated Suggestion Drawer Directly Inside Console -->
+            <div class="bg-obsidian-950/60 border-t border-gold-400/15 px-4 sm:px-5 py-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <!-- Category Filter Pills -->
+                    <div id="category-pills-row" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Shuffle Suggestions Button -->
+                    <button id="shuffle-chips-btn" type="button" class="inline-flex items-center gap-1 text-[11px] font-medium text-gold-300/85 hover:text-gold-200 shrink-0 px-2.5 py-1 rounded-full bg-gold-400/10 hover:bg-gold-400/20 border border-gold-400/20 transition active:scale-95">
+                        <i data-lucide="shuffle" class="w-3 h-3"></i>
+                        <span id="ui-shuffle-label">Shuffle</span>
+                    </button>
+                </div>
+
+                <!-- 4-5 One-Tap Suggestion Chips -->
+                <div id="suggestion-chips-row" class="flex flex-wrap gap-1.5">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+
+            <!-- Console Action Footer -->
+            <div class="bg-obsidian-900/90 border-t border-gold-400/15 px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-zinc-400">
+                    <span class="w-1.5 h-1.5 rounded-full bg-copper-400 shrink-0"></span>
+                    <span id="ui-today-mantra" class="text-[11px] sm:text-xs font-editorial italic text-zinc-400">
+                        Command today alone. Surrender yesterday and tomorrow.
+                    </span>
+                </div>
+
+                <button id="seek-counsel-btn" type="button" class="btn-liquid-gold px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center gap-2 shrink-0 active:scale-[0.98] disabled:opacity-50">
+                    <span id="ui-seek-btn">Seek Counsel</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. Contemplation Loader -->
+        <div id="contemplating-card" class="hidden obsidian-glass rounded-2xl p-6 text-center space-y-2.5">
+            <div class="w-9 h-9 mx-auto rounded-full border-2 border-gold-400/25 border-t-gold-400 animate-spin"></div>
+            <p id="ui-loading-title" class="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-gold-200">
+                Acharya Chanakya Contemplates
+            </p>
+            <p id="ui-loading-sub" class="font-editorial text-sm text-zinc-400 italic">
+                Stripping illusion to isolate today's decisive strike...
+            </p>
+        </div>
+
+        <!-- 4. Chanakya Strategic Counsel Output Card -->
+        <section id="counsel-output-card" class="hidden obsidian-glass rounded-2xl overflow-hidden">
+            <!-- Header Bar with Scriptural Reference Badge -->
+            <div class="px-5 py-3.5 bg-obsidian-900/90 border-b border-gold-400/20 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-gold-400 shadow-[0_0_10px_#D4AF37]"></span>
+                    <h2 id="ui-verdict-heading" class="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.16em] text-gold-200">
+                        Counsel of Acharya Chanakya
+                    </h2>
+                </div>
+
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-400/10 border border-gold-400/30 text-[11px] font-medium text-gold-300">
+                    <i data-lucide="book-open" class="w-3 h-3 text-gold-400"></i>
+                    <span id="counsel-source-badge">Chanakya Neeti</span>
+                </span>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+                <!-- Overthinking / Future-Loop Alert Strip (Triggered Automatically) -->
+                <div id="overthinking-strip" class="hidden p-4 rounded-xl bg-gradient-to-r from-crimson-900/55 via-copper-600/20 to-obsidian-900/60 border border-copper-400/45 space-y-1">
+                    <div class="flex items-center gap-2 text-copper-400">
+                        <i data-lucide="flame" class="w-4 h-4 shrink-0"></i>
+                        <span id="ui-overthinking-label" class="font-display text-[11px] font-bold uppercase tracking-[0.16em]">
+                            Overthinking Sensed — Return to Today
+                        </span>
+                    </div>
+                    <p id="counsel-overthinking-msg" class="font-editorial text-base sm:text-lg text-zinc-100 font-medium leading-snug"></p>
+                </div>
+
+                <!-- Razor-Sharp Chanakya Verdict -->
+                <div>
+                    <p id="counsel-verdict-msg" class="font-editorial text-xl sm:text-2xl text-zinc-50 leading-relaxed font-medium"></p>
+                </div>
+
+                <!-- High-Contrast Adya: Today's Single Strike Card -->
+                <div class="p-4 sm:p-5 rounded-xl bg-gradient-to-br from-gold-400/14 via-gold-400/6 to-obsidian-900/80 border border-gold-400/45 shadow-[inset_0_1px_0_rgba(245,230,196,0.14)] space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-gold-300">
+                            <i data-lucide="crosshair" class="w-4 h-4 text-gold-400 shrink-0"></i>
+                            <span id="ui-adya-label" class="font-display text-[11px] font-bold uppercase tracking-[0.16em]">
+                                Adya • Today's Single Strike (Next 24 Hours)
+                            </span>
+                        </div>
+                        <span class="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded bg-gold-400 text-obsidian-950">
+                            Today
+                        </span>
+                    </div>
+                    <p id="counsel-today-msg" class="font-editorial text-lg sm:text-xl text-gold-200 font-semibold leading-snug"></p>
+                </div>
+
+                <!-- Scriptural Reference Detail -->
+                <div class="px-3.5 py-2.5 rounded-xl bg-obsidian-950/70 border border-gold-400/15 text-xs text-zinc-400">
+                    <span id="ui-ref-prefix" class="font-semibold text-gold-400">Scriptural Basis:</span>
+                    <span id="counsel-ref-detail" class="font-editorial text-sm text-zinc-300"></span>
+                </div>
+
+                <!-- Action Toolbar: Go Deeper + Copy, Save Scroll, .TXT, Export PDF -->
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-2.5 border-t border-gold-400/15">
+                    <button id="go-deeper-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold-400/12 hover:bg-gold-400/20 text-gold-200 border border-gold-400/30 text-xs font-semibold transition">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-gold-400"></i>
+                        <span id="ui-deeper-label">Go Deeper</span>
+                        <i id="deeper-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-300"></i>
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button id="copy-counsel-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-zinc-200 border border-gold-400/20 text-xs font-medium transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5 text-gold-400"></i>
+                            <span id="ui-copy-label">Copy</span>
+                        </button>
+                        <button id="save-scroll-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-zinc-200 border border-gold-400/20 text-xs font-medium transition">
+                            <i data-lucide="bookmark-plus" class="w-3.5 h-3.5 text-gold-400"></i>
+                            <span id="ui-save-label">Save Scroll</span>
+                        </button>
+                        <button id="download-txt-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-zinc-200 border border-gold-400/20 text-xs font-medium transition">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5 text-gold-400"></i>
+                            <span>.TXT</span>
+                        </button>
+                        <button id="export-pdf-btn" type="button" class="btn-liquid-gold inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                            <span id="ui-pdf-label">Export PDF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5. Go Deeper Strategic Breakdown Accordion -->
+                <div id="deeper-accordion" class="accordion-wrap">
+                    <div class="accordion-inner">
+                        <div class="pt-3 mt-1 border-t border-dashed border-gold-400/25 space-y-3">
+                            <!-- 1. Hidden Motives & Reality -->
+                            <div class="p-4 rounded-xl bg-obsidian-950/75 border border-gold-400/15">
+                                <h3 id="ui-deep-1" class="font-display text-[11px] font-bold uppercase tracking-[0.15em] text-gold-400 mb-1">
+                                    1. Hidden Motives & Reality
+                                </h3>
+                                <p id="deep-motives-msg" class="font-editorial text-base text-zinc-200 leading-relaxed"></p>
+                            </div>
+
+                            <!-- 2. The Four Upayas (Sama, Dana, Bheda, Danda) -->
+                            <div class="p-4 rounded-xl bg-obsidian-950/75 border border-gold-400/15">
+                                <h3 id="ui-deep-2" class="font-display text-[11px] font-bold uppercase tracking-[0.15em] text-gold-400 mb-1">
+                                    2. The Four Upayas (Sama, Dana, Bheda, Danda)
+                                </h3>
+                                <p id="deep-upayas-msg" class="font-editorial text-base text-zinc-200 leading-relaxed"></p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- 3. Exact Tactical Steps -->
+                                <div class="p-4 rounded-xl bg-obsidian-950/75 border border-gold-400/15">
+                                    <h3 id="ui-deep-3" class="font-display text-[11px] font-bold uppercase tracking-[0.15em] text-gold-400 mb-1">
+                                        3. Exact Tactical Steps
+                                    </h3>
+                                    <p id="deep-steps-msg" class="font-editorial text-base text-zinc-200 leading-relaxed"></p>
+                                </div>
+
+                                <!-- 4. Chanakya's Warning -->
+                                <div class="p-4 rounded-xl bg-crimson-900/25 border border-copper-500/30">
+                                    <h3 id="ui-deep-4" class="font-display text-[11px] font-bold uppercase tracking-[0.15em] text-copper-400 mb-1">
+                                        4. Chanakya's Warning
+                                    </h3>
+                                    <p id="deep-warning-msg" class="font-editorial text-base text-zinc-200 leading-relaxed italic"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Non-intrusive, Refined Developer Footer -->
+    <footer class="relative z-10 max-w-[760px] w-full mx-auto px-4 sm:px-6 py-5 text-center border-t border-gold-400/10 mt-6">
+        <p class="text-xs text-zinc-500 tracking-wide">
+            Crafted &amp; Developed by <span class="font-medium text-gold-300/90">Vishal Golekar</span>
+        </p>
+    </footer>
+
+    <!-- Slide-Over Saved Scrolls Drawer -->
+    <div id="scrolls-drawer-root" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div id="drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-black/70 backdrop-blur-xs opacity-0"></div>
+
+        <!-- Right Slide-Over Panel -->
+        <aside id="drawer-panel" class="drawer-panel fixed top-0 right-0 h-full w-full max-w-md bg-obsidian-900 border-l border-gold-400/25 shadow-2xl flex flex-col translate-x-full">
+            <div class="px-5 py-4 bg-obsidian-950 border-b border-gold-400/20 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="scroll-text" class="w-4 h-4 text-gold-400"></i>
+                    <h2 id="ui-drawer-heading" class="font-display text-sm font-bold tracking-[0.16em] uppercase text-gold-200">
+                        Saved Scrolls
+                    </h2>
+                </div>
+                <button id="close-drawer-btn" type="button" class="p-1.5 rounded-full hover:bg-gold-400/10 text-zinc-400 hover:text-gold-200 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="saved-scrolls-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-grow">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="px-5 py-3.5 bg-obsidian-950 border-t border-gold-400/20 flex items-center justify-between">
+                <button id="clear-all-scrolls-btn" type="button" class="text-xs text-copper-400 hover:text-copper-300 font-medium transition">
+                    Clear Archive
+                </button>
+                <button id="done-drawer-btn" type="button" class="px-4 py-1.5 rounded-full bg-gold-400/15 hover:bg-gold-400/25 text-gold-200 border border-gold-400/30 text-xs font-medium transition">
+                    Close
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. ROTATING 45-SECOND AUTHENTIC CHANAKYA SUTRAS
+        // =========================================================================
+        const SUTRAS = [
+            {
+                sanskrit: "गतं शोचो न कर्तव्यो भविष्यं नैव चिन्तयेत् । वर्तमानेन कालेन प्रवर्तन्ते विचक्षणाः ॥",
+                en: "Do not grieve over what has passed, nor worry anxiously about the future; the wise act decisively in the present moment.",
+                hi: "बीते हुए का शोक न करें और भविष्य की व्यर्थ चिंता न करें; बुद्धिमान व्यक्ति केवल वर्तमान क्षण में निर्णायक कर्म करते हैं।",
+                mr: "भूतकाळाचा शोक करू नका आणि भविष्याची व्यर्थ चिंता करू नका; शहाणे लोक केवळ वर्तमान क्षणात ठाम कृती करतात.",
+                source: "Chanakya Neeti, Ch. 13, Verse 2"
+            },
+            {
+                sanskrit: "नात्यन्तं सरलैर्भाव्यं गत्वा पश्य वनस्थलीम् । छिद्यन्ते सरलास्तत्र कुब्जास्तिष्ठन्ति पादपाः ॥",
+                en: "Do not be overly naive. Go to the forest and observe: the straight trees are cut down first, while the crooked ones remain standing.",
+                hi: "अत्यधिक सीधा होना भी उचित नहीं है। वन में जाकर देखें—सीधे वृक्ष सबसे पहले काटे जाते हैं, जबकि टेढ़े वृक्ष खड़े रह जाते हैं।",
+                mr: "अतिशय सरळ असू नये. जंगलात जाऊन पहा—सरळ झाडे सर्वात आधी कापली जातात, तर वाकडी झाडे तशीच उभी राहतात.",
+                source: "Chanakya Neeti, Ch. 7, Verse 12"
+            },
+            {
+                sanskrit: "तावद्भयेषु भेतव्यं यावद्भयमनागतम् । आगतं तु भयं वीक्ष्य प्रहर्तव्यमशङ्कया ॥",
+                en: "Fear a danger only while it has not yet arrived. Once it stands before you, strike it down without hesitation.",
+                hi: "भय से तभी तक डरें जब तक वह आया न हो। एक बार संकट सामने आ जाए, तो बिना संकोच उस पर प्रहार करें।",
+                mr: "संकट येईपर्यंतच त्याची भीती बाळगावी. एकदा संकट समोर आले की निःशंकपणे त्यावर प्रहार करावा.",
+                source: "Chanakya Neeti, Ch. 5, Verse 3"
+            },
+            {
+                sanskrit: "मनसा चिन्तितं कार्यं वाचा नैव प्रकाशयेत् । मन्त्रेण रक्षयेद् गूढं कार्ये चापि नियोजयेत् ॥",
+                en: "Never reveal in speech what you have resolved in mind; guard your counsel in silence and carry it straight into execution.",
+                hi: "मन में सोचे हुए कार्य को वाणी से प्रकट न करें; मंत्रणा से उसे गुप्त रखें और सीधे कार्य में लगा दें।",
+                mr: "मनात योजलेले कार्य बोलून दाखवू नका; गुप्त ठेवून थेट कृतीत उतरवा.",
+                source: "Chanakya Neeti, Ch. 2, Verse 7"
+            },
+            {
+                sanskrit: "उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः ।",
+                en: "Fortune seeks out the lion-hearted person of relentless action, never the passive waiter.",
+                hi: "निरंतर परिश्रम और साहस करने वाले पुरुषसिंह के पास ही लक्ष्मी स्वयं चलकर आती है।",
+                mr: "सतत उद्योग आणि धाडस करणाऱ्या पुरुषसिंहाकडेच लक्ष्मी स्वतःहून चालत येते.",
+                source: "Arthashastra & Neeti Tradition"
+            },
+            {
+                sanskrit: "यस्य नास्ति स्वयं प्रज्ञा शास्त्रं तस्य करोति किम् । लोचनाभ्यां विहीनस्य दर्पणः किं करिष्यति ॥",
+                en: "If one lacks inner discernment, what can scriptures do? What use is a mirror to one who refuses to open their eyes?",
+                hi: "जिसके पास स्वयं की बुद्धि नहीं है, शास्त्र उसका क्या कर सकते हैं? नेत्रहीन व्यक्ति के लिए दर्पण किस काम का?",
+                mr: "ज्याला स्वतःची बुद्धी नाही, त्याला शास्त्र काय करणार? आंधळ्या माणसाला आरशाचा काय उपयोग?",
+                source: "Chanakya Neeti, Ch. 10, Verse 9"
+            },
+            {
+                sanskrit: "साम्ना दानेन भेदेन दण्डेन वा साध्यं साधयेत् ।",
+                en: "Accomplish your objective through Sama (conciliation), Dana (incentive), Bheda (leverage), or Danda (firm boundary)—each in its rightful measure.",
+                hi: "साम, दाम, भेद या दंड—प्रत्येक का उचित मात्रा में प्रयोग करके अपना लक्ष्य सिद्ध करें।",
+                mr: "साम, दाम, भेद किंवा दंड—प्रत्येकाचा योग्य प्रमाणात वापर करून आपले ध्येय साध्य करा.",
+                source: "Kautilya's Arthashastra, Book II"
+            }
+        ];
+
+        // =========================================================================
+        // 2. CURATED CLICKABLE DILEMMA SUGGESTIONS (INTEGRATED INTO CONSOLE)
+        // =========================================================================
+        const SUGGESTION_CATEGORIES = [
+            { id: "all", label: "All" },
+            { id: "overthinking", label: "Overthinking" },
+            { id: "career", label: "Career & Rivals" },
+            { id: "money", label: "Money & Risk" },
+            { id: "trust", label: "Trust & People" },
+            { id: "today", label: "Today's Focus" }
+        ];
+
+        const DILEMMA_BANK = [
+            {
+                id: "d1",
+                cat: "overthinking",
+                chip: "Stuck overthinking the future",
+                prompt: "I keep overthinking worst-case scenarios about the future and wasting today in anxiety instead of acting.",
+                keywords: ["overthinking", "future", "anxiety", "worry", "fear", "what if", "stress", "mind", "paralyzed"],
+                counsel: {
+                    isOverthinking: true,
+                    overthinkingCallout: "Your mind is fighting imaginary battles in next month while abandoning today's battlefield. Endless thought is not strategy—it is fear disguised as preparation.",
+                    verdict: "Sever the thread of tomorrow immediately. You cannot command outcomes ten months away, nor rewrite yesterday. Command the single duty standing before you before sunset today.",
+                    todayAction: "Write down the one critical task you have been avoiding today, set a 45-minute timer, and execute its first concrete step right now without checking your phone.",
+                    sourceBadge: "Chanakya Neeti, Ch. 13, Verse 2",
+                    refDetail: "Gata-Shoka Sutra: The wise neither grieve the past nor brood over the future; they act decisively in the present moment.",
+                    deepMotives: "Fear of blame or failure masquerades as 'careful analysis' so your ego stays shielded from testing itself in reality.",
+                    deepUpayas: "Apply Danda (firm self-command) upon your wandering mind. Refuse to entertain any thought that does not convert into physical action within 24 hours.",
+                    deepSteps: "1. Close all open tabs and notes. 2. Isolate one 45-minute block today. 3. Produce a tangible draft, call, or decision before tonight.",
+                    deepWarning: "Do not make another list, seek another opinion, or forecast beyond tonight."
+                }
+            },
+            {
+                id: "d2",
+                cat: "career",
+                chip: "Colleague steals my credit",
+                prompt: "A colleague takes credit for my hard work in front of superiors while acting friendly to my face.",
+                keywords: ["work", "colleague", "credit", "boss", "office", "career", "promotion", "rival", "job"],
+                counsel: {
+                    isOverthinking: false,
+                    overthinkingCallout: "",
+                    verdict: "A straight tree is cut first in the forest. Stop handing over raw results silently; document your ownership visibly before the work reaches the court of decision-makers.",
+                    todayAction: "Send a crisp, factual status summary of your current deliverable directly to your manager today, clearly marking your milestones and next step.",
+                    sourceBadge: "Chanakya Neeti, Ch. 7, Verse 12",
+                    refDetail: "Sarala-Vriksha Neeti: Excessive naivety invites exploitation; pair integrity with strategic visibility.",
+                    deepMotives: "Your colleague relies on your politeness and distaste for conflict to harvest rewards without labor.",
+                    deepUpayas: "Maintain Sama (courteous composure) outwardly while applying Bheda (separating your visible output from theirs) so your work cannot be claimed without proof.",
+                    deepSteps: "1. Keep all key updates in writing. 2. Present findings directly in meetings. 3. Never hand over unfinished files without a paper trail.",
+                    deepWarning: "Do not complain emotionally or accuse without written proof—it makes you appear weak."
+                }
+            },
+            {
+                id: "d3",
+                cat: "money",
+                chip: "Afraid to take a financial leap",
+                prompt: "I want to build something of my own, but fear of losing money keeps me paralyzed in a stagnant routine.",
+                keywords: ["money", "business", "risk", "loss", "finance", "startup", "salary", "wealth", "invest"],
+                counsel: {
+                    isOverthinking: true,
+                    overthinkingCallout: "You are calculating the price of failure every hour while ignoring the silent tax of staying stagnant every day.",
+                    verdict: "Never risk your entire treasury on a blind leap, nor rot in fear. Keep your capital fortified while dispatching a small, controlled scout expedition today.",
+                    todayAction: "Ring-fence 6 months of essential living expenses as untouchable, and spend 1 hour today testing your idea with one real paying customer or prototype.",
+                    sourceBadge: "Arthashastra, Book II & VII",
+                    refDetail: "Kosha-Moola Principle: Treasure is the root of stability; expand through measured, reversible expeditions rather than reckless gambles.",
+                    deepMotives: "Comfort disguises itself as prudence to protect you from facing real-world rejection.",
+                    deepUpayas: "Use Dana (small, calculated resource allocation) to buy real market truth rather than sitting in speculation.",
+                    deepSteps: "1. Lock your survival reserve. 2. Cap your test budget strictly. 3. Validate demand before building at scale.",
+                    deepWarning: "Never burn your steady income bridge before validating real paying demand."
+                }
+            },
+            {
+                id: "d4",
+                cat: "trust",
+                chip: "People exploit my kindness",
+                prompt: "I always help friends and relatives in trouble, yet they manipulate me with guilt and vanish when I need help.",
+                keywords: ["friend", "family", "relatives", "guilt", "trust", "kind", "betrayal", "used", "people", "manipulate"],
+                counsel: {
+                    isOverthinking: false,
+                    overthinkingCallout: "",
+                    verdict: "Even a serpent without venom must raise its hood to survive. Withdraw unconditional availability immediately; let people earn your trust through reciprocity, not guilt.",
+                    todayAction: "Deliver a calm, firm 'No' without over-explaining to the next unreasonable demand placed on your time or money today.",
+                    sourceBadge: "Chanakya Neeti, Ch. 3, Verse 4",
+                    refDetail: "Durguna-Pariksha: Test allies by their conduct under inconvenience, never by sweet words.",
+                    deepMotives: "Manipulators weaponize guilt because they know you fear appearing selfish more than you value your own peace.",
+                    deepUpayas: "Shift from automatic Dana (giving) to Danda (firm refusal and withdrawal of access) until mutual respect is restored.",
+                    deepSteps: "1. Pause 24 hours before agreeing to any favor. 2. Watch who stays when you say no. 3. Invest energy only where reciprocity exists.",
+                    deepWarning: "Do not justify or apologize when setting a boundary; explanations invite debate."
+                }
+            },
+            {
+                id: "d5",
+                cat: "today",
+                chip: "Scattered focus, wasting my days",
+                prompt: "I start every morning with too many plans, get pulled into distractions, and finish nothing meaningful by night.",
+                keywords: ["focus", "distraction", "procrastinate", "lazy", "routine", "discipline", "time", "today", "habit"],
+                counsel: {
+                    isOverthinking: false,
+                    overthinkingCallout: "",
+                    verdict: "A king who defends every border defends nothing. Slay ten trivial tasks and choose one decisive victory for today alone.",
+                    todayAction: "Pick one single priority that moves your life forward, silence all notifications for 90 minutes today, and complete it before touching secondary chores.",
+                    sourceBadge: "Chanakya Sutras, Sutra 1–4",
+                    refDetail: "Indriya-Jaya Sutra: Mastery over one's scattered impulses is the true root of all personal governance.",
+                    deepMotives: "Your mind seeks cheap dopamine from trivial tasks to escape the friction of deep, consequential work.",
+                    deepUpayas: "Apply Danda to your environment: remove doors of distraction before willpower is tested.",
+                    deepSteps: "1. Choose one non-negotiable task each morning. 2. Work 90 minutes uninterrupted. 3. Guard your first two waking hours fiercely.",
+                    deepWarning: "Do not plan tomorrow until today's single priority is conquered."
+                }
+            },
+            {
+                id: "d6",
+                cat: "trust",
+                chip: "I overshare my plans too soon",
+                prompt: "Whenever I tell people about my goals or plans early, I lose momentum or face subtle discouragement.",
+                keywords: ["secret", "share", "plans", "goals", "talk", "envy", "jealous", "tell"],
+                counsel: {
+                    isOverthinking: false,
+                    overthinkingCallout: "",
+                    verdict: "Guard your intentions in the vault of silence. Premature speech leaks the fire needed for execution and invites envy before your roots are strong.",
+                    todayAction: "Keep your current goal completely unspoken for the next 7 days and channel that silent energy into one concrete action today.",
+                    sourceBadge: "Chanakya Neeti, Ch. 2, Verse 7",
+                    refDetail: "Mantra-Gopana Neeti: Conceal counsel in silence; reveal your work only through completed results.",
+                    deepMotives: "Talking about a goal tricks the brain into feeling premature pride, draining urgency while alerting skeptics.",
+                    deepUpayas: "Practice strict Mantra-Rakshana (secrecy of counsel)—speak only to those whose direct skill is required for today's step.",
+                    deepSteps: "1. Seal your lips about unfinished projects. 2. Build quietly in daily blocks. 3. Announce only after completion.",
+                    deepWarning: "Never seek validation or applause before the work is finished."
+                }
+            },
+            {
+                id: "d7",
+                cat: "overthinking",
+                chip: "Regretting a past mistake",
+                prompt: "I made a costly mistake in the past and still replay it in my head every day with regret.",
+                keywords: ["regret", "past", "mistake", "guilt", "shame", "replay", "yesterday"],
+                counsel: {
+                    isOverthinking: true,
+                    overthinkingCallout: "Staring at a spilled pot does not gather a single drop of water. You are paying twice for one error—once in the past, and again with today's life.",
+                    verdict: "Extract the single lesson from the wound, bury the corpse of yesterday, and put your hands back on today's plow.",
+                    todayAction: "Write the one rule you learned from that mistake in a single sentence, close the page, and take one constructive action today.",
+                    sourceBadge: "Chanakya Neeti, Ch. 13, Verse 2",
+                    refDetail: "Gata-Shoka Principle: Mourning the unchangeable is the enemy of present strength.",
+                    deepMotives: "Self-punishment feels moral, yet it is merely another form of inaction that excuses you from rebuilding today.",
+                    deepUpayas: "Convert past loss into present armor (policy) so the same vulnerability never repeats.",
+                    deepSteps: "1. Name the lesson in one line. 2. Turn it into a personal rule. 3. Execute one forward move today.",
+                    deepWarning: "Do not reopen conversations or mental replays about what cannot be undone."
+                }
+            },
+            {
+                id: "d8",
+                cat: "career",
+                chip: "Someone disrespected me unfairly",
+                prompt: "Someone disrespected me unfairly and anger is clouding my judgment. Should I retaliate right now?",
+                keywords: ["anger", "insult", "disrespect", "revenge", "enemy", "ego", "fight"],
+                counsel: {
+                    isOverthinking: false,
+                    overthinkingCallout: "",
+                    verdict: "Anger is a weapon held by the blade—it burns your hand before touching your foe. Never strike while hot; wait until your mind is ice and your leverage is absolute.",
+                    todayAction: "Maintain complete dignified silence toward the provocation for 24 hours today and focus solely on strengthening your own position.",
+                    sourceBadge: "Chanakya Neeti, Ch. 5, Verse 12",
+                    refDetail: "Krodha-Tyaga Neeti: He who loses composure surrenders command of the battlefield to his adversary.",
+                    deepMotives: "Provocateurs seek an impulsive outburst so they can paint you as unstable and justify their own misconduct.",
+                    deepUpayas: "Display Sama (calm detachment) publicly while quietly applying Bheda (cutting off their access to you) and outgrowing them completely.",
+                    deepSteps: "1. Delay any reply for 24 hours. 2. Remove emotional access. 3. Build undeniable strength in your domain.",
+                    deepWarning: "Never send an angry message or react in the heat of the moment."
+                }
+            }
+        ];
+
+        // =========================================================================
+        // 3. 10-LANGUAGE MULTILINGUAL INTERFACE & COUNSEL DICTIONARY
+        // =========================================================================
+        const UI_TRANSLATIONS = {
+            English: {
+                title: "CHANAKYA",
+                subtitle: "Neo-Vedic Counsel • One Day at a Time",
+                savedLabel: "Scrolls",
+                sutraTag: "45s Sutra of Kautilya",
+                inputHeading: "Present Your Dilemma",
+                placeholder: "Speak plainly what clouds your mind today, or tap any dilemma below...",
+                relatedLabel: "Suggested match:",
+                shuffleLabel: "Shuffle",
+                todayMantra: "Command today alone. Surrender yesterday and tomorrow.",
+                seekBtn: "Seek Counsel",
+                loadingTitle: "Acharya Chanakya Contemplates",
+                loadingSub: "Stripping illusion to isolate today's decisive strike...",
+                verdictHeading: "Counsel of Acharya Chanakya",
+                overthinkingLabel: "Overthinking Sensed — Return to Today",
+                adyaLabel: "Adya • Today's Single Strike (Next 24 Hours)",
+                refPrefix: "Scriptural Basis:",
+                deeperLabel: "Go Deeper",
+                copyLabel: "Copy",
+                saveLabel: "Save Scroll",
+                pdfLabel: "Export PDF",
+                deep1: "1. Hidden Motives & Reality",
+                deep2: "2. The Four Upayas (Sama, Dana, Bheda, Danda)",
+                deep3: "3. Exact Tactical Steps",
+                deep4: "4. Chanakya's Warning",
+                drawerHeading: "Saved Scrolls",
+                clearBtn: "Clear"
+            },
+            Hindi: {
+                title: "चाणक्य",
+                subtitle: "नव-वैदिक परामर्श • केवल आज का दिन",
+                savedLabel: "सहेजे पत्र",
+                sutraTag: "कौटिल्य का ४५-सेकंड सूत्र",
+                inputHeading: "अपनी दुविधा स्पष्ट रखें",
+                placeholder: "आज जो बात मन को परेशान कर रही है लिखें, या नीचे दिए सुझावों पर टैप करें...",
+                relatedLabel: "संबंधित:",
+                shuffleLabel: "बदलें",
+                todayMantra: "केवल आज पर अधिकार रखें। कल और बीते कल का मोह छोड़ें।",
+                seekBtn: "परामर्श लें",
+                loadingTitle: "आचार्य चाणक्य चिंतन कर रहे हैं",
+                loadingSub: "भ्रम हटाकर आज का सटीक प्रहार खोजा जा रहा है...",
+                verdictHeading: "आचार्य चाणक्य का परामर्श",
+                overthinkingLabel: "अति-चिंतन पकड़ा गया — आज पर लौटें",
+                adyaLabel: "अद्य • आज का एकमात्र प्रहार (अगले २४ घंटे)",
+                refPrefix: "शास्त्र आधार:",
+                deeperLabel: "गहराई से समझें",
+                copyLabel: "कॉपी",
+                saveLabel: "सहेजें",
+                pdfLabel: "PDF निर्यात",
+                deep1: "१. छिपे उद्देश्य और वास्तविकता",
+                deep2: "२. चार उपाय (साम, दाम, भेद, दंड)",
+                deep3: "३. सटीक रणनीतिक कदम",
+                deep4: "४. चाणक्य की चेतावनी",
+                drawerHeading: "संरक्षित परामर्श पत्र",
+                clearBtn: "साफ़ करें"
+            },
+            Marathi: {
+                title: "चाणक्य",
+                subtitle: "नव-वैदिक सल्ला • फक्त आजचा दिवस",
+                savedLabel: "जतन लेख",
+                sutraTag: "कौटिल्यांचे ४५-सेकंद सूत्र",
+                inputHeading: "आपली समस्या मांडा",
+                placeholder: "आज मनाला सतावणारी गोष्ट लिहा, किंवा खालीलपैकी एका समस्येवर टॅप करा...",
+                relatedLabel: "संबंधित:",
+                shuffleLabel: "बदला",
+                todayMantra: "फक्त आजच्या दिवसावर ताबा ठेवा. काल आणि उद्या सोडून द्या.",
+                seekBtn: "सल्ला घ्या",
+                loadingTitle: "आचार्य चाणक्य चिंतन करत आहेत",
+                loadingSub: "गोंधळ बाजूला सारून आजचे नेमके पाऊल ठरवत आहोत...",
+                verdictHeading: "आचार्य चाणक्यांचा सल्ला",
+                overthinkingLabel: "अतिविचार आढळला — आजच्या क्षणात या",
+                adyaLabel: "अद्य • आजचा एकमेव प्रहार (पुढील २४ तास)",
+                refPrefix: "शास्त्र आधार:",
+                deeperLabel: "सखोल विश्लेषण",
+                copyLabel: "कॉपी",
+                saveLabel: "जतन करा",
+                pdfLabel: "PDF निर्यात",
+                deep1: "१. लपलेले हेतू आणि वास्तव",
+                deep2: "२. चार उपाय (साम, दाम, भेद, दंड)",
+                deep3: "३. नेमकी रणनीती",
+                deep4: "४. चाणक्यांचा इशारा",
+                drawerHeading: "जतन केलेले सल्ले",
+                clearBtn: "पुसा"
+            },
+            Sanskrit: {
+                title: "चाणक्यः",
+                subtitle: "तक्षशिला-मन्त्रणा • अद्यतन-कर्तव्यम्",
+                savedLabel: "सञ्चिताः",
+                sutraTag: "कौटिल्यस्य ४५-क्षण-सूत्रम्",
+                inputHeading: "स्वसमस्यां वदतु",
+                placeholder: "अद्यतनं मनसः क्लेशं लिखतु, अथवा अधः दत्तां समस्यां स्पृशतु...",
+                relatedLabel: "सम्बद्धम्:",
+                shuffleLabel: "परिवर्तयतु",
+                todayMantra: "केवलम् अद्यतने कार्ये मनः स्थापयतु।",
+                seekBtn: "मन्त्रणां लभताम्",
+                loadingTitle: "आचार्यः चाणक्यः विचारयति",
+                loadingSub: "मोहं त्यक्त्वा अद्यतनं कर्तव्यं निश्चिनोति...",
+                verdictHeading: "आचार्य-चाणक्यस्य उपदेशः",
+                overthinkingLabel: "अतिचिन्तनं दृष्टम् — अद्य आगच्छतु",
+                adyaLabel: "अद्य • अद्यतनम् एकं कर्तव्यम्",
+                refPrefix: "शास्त्र-आधारः:",
+                deeperLabel: "गभीरं पश्यतु",
+                copyLabel: "प्रतिलिपिः",
+                saveLabel: "सञ्चिनोतु",
+                pdfLabel: "PDF निर्गमः",
+                deep1: "१. गूढ-प्रयोजनानि सत्यं च",
+                deep2: "२. साम-दान-भेद-दण्ड-उपायाः",
+                deep3: "३. नीति-पदानि",
+                deep4: "४. चाणक्यस्य सावधानता",
+                drawerHeading: "सञ्चिताः उपदेशाः",
+                clearBtn: "मार्जयतु"
+            },
+            Gujarati: {
+                title: "ચાણક્ય",
+                subtitle: "નવ-વૈદિક પરામર્શ • માત્ર આજનો દિવસ",
+                savedLabel: "સંગ્રહ",
+                sutraTag: "કૌટિલ્યનું ૪૫-સેકન્ડ સૂત્ર",
+                inputHeading: "તમારી મૂંઝવણ જણાવો",
+                placeholder: "આજે મનને સતાવતી વાત લખો, અથવા નીચેના સૂચનો પર ટેપ કરો...",
+                relatedLabel: "સંબંધિત:",
+                shuffleLabel: "બદલો",
+                todayMantra: "માત્ર આજના દિવસ પર ધ્યાન આપો. ગઈકાલ અને આવતીકાલ છોડી દો.",
+                seekBtn: "સલાહ લો",
+                loadingTitle: "આચાર્ય ચાણક્ય ચિંતન કરી રહ્યા છે",
+                loadingSub: "ભ્રમ દૂર કરીને આજનું સચોટ પગલું શોધી રહ્યા છીએ...",
+                verdictHeading: "આચાર્ય ચાણક્યનો ઉપદેશ",
+                overthinkingLabel: "અતિવિચાર જણાયો — આજમાં પાછા ફરો",
+                adyaLabel: "અદ્ય • આજનું એકમાત્ર કર્તવ્ય (આગામી ૨૪ કલાક)",
+                refPrefix: "શાસ્ત્ર આધાર:",
+                deeperLabel: "ઊંડાણપૂર્વક જુઓ",
+                copyLabel: "કૉપિ",
+                saveLabel: "સાચવો",
+                pdfLabel: "PDF નિકાસ",
+                deep1: "૧. છુપાયેલા હેતુઓ અને વાસ્તવિકતા",
+                deep2: "૨. ચાર ઉપાય (સામ, દામ, ભેદ, દંડ)",
+                deep3: "૩. ચોક્કસ વ્યૂહાત્મક પગલાં",
+                deep4: "૪. ચાણક્યની ચેતવણી",
+                drawerHeading: "સાચવેલા ઉપદેશો",
+                clearBtn: "સાફ કરો"
+            },
+            Bengali: {
+                title: "চাণক্য",
+                subtitle: "নব-বৈদিক পরামর্শ • শুধুই আজকের দিন",
+                savedLabel: "সংরক্ষিত",
+                sutraTag: "কৌটিল্যের ৪৫-সেকেন্ড সূত্র",
+                inputHeading: "আপনার দ্বিধা প্রকাশ করুন",
+                placeholder: "আজ যা আপনার মনকে অস্থির করছে লিখুন, বা নিচের যেকোনো একটিতে ট্যাপ করুন...",
+                relatedLabel: "সম্পর্কিত:",
+                shuffleLabel: "পরিবর্তন",
+                todayMantra: "শুধু আজকের দিনটিকে নিয়ন্ত্রণ করুন। গতকাল ও আগামীকাল ত্যাগ করুন।",
+                seekBtn: "পরামর্শ নিন",
+                loadingTitle: "আচার্য চাণক্য চিন্তা করছেন",
+                loadingSub: "ভ্রম দূর করে আজকের সঠিক পদক্ষেপ নির্ধারণ করা হচ্ছে...",
+                verdictHeading: "আচার্য চাণক্যের পরামর্শ",
+                overthinkingLabel: "অতিরিক্ত চিন্তা ধরা পড়েছে — আজকে ফিরে আসুন",
+                adyaLabel: "অদ্য • আজকের একমাত্র কর্তব্য (আগামী ২৪ ঘণ্টা)",
+                refPrefix: "শাস্ত্র ভিত্তি:",
+                deeperLabel: "গভীরে যান",
+                copyLabel: "কপি",
+                saveLabel: "সংরক্ষণ",
+                pdfLabel: "PDF ডাউনলোড",
+                deep1: "১. গোপন উদ্দেশ্য ও বাস্তবতা",
+                deep2: "২. চার উপায় (সাম, দান, ভেদ, দণ্ড)",
+                deep3: "৩. সুনির্দিষ্ট কৌশলগত পদক্ষেপ",
+                deep4: "৪. চাণক্যের সতর্কবার্তা",
+                drawerHeading: "সংরক্ষিত পরামর্শপত্র",
+                clearBtn: "মুছুন"
+            },
+            Tamil: {
+                title: "சாணக்கியர்",
+                subtitle: "நவ-வேத ஆலோசனை • இன்று மட்டுமே",
+                savedLabel: "சேமித்தவை",
+                sutraTag: "கௌடில்யரின் 45-வினாடி சூத்திரம்",
+                inputHeading: "உங்கள் குழப்பத்தைக் கூறுங்கள்",
+                placeholder: "இன்று உங்கள் மனதை வாட்டும் விஷயத்தை எழுதுங்கள், அல்லது கீழே உள்ளதைத் தட்டவும்...",
+                relatedLabel: "தொடர்புடையது:",
+                shuffleLabel: "மாற்று",
+                todayMantra: "இன்றைய நாளை மட்டும் ஆளுங்கள். நேற்றையும் நாளையையும் விடுங்கள்.",
+                seekBtn: "ஆலோசனை பெறுக",
+                loadingTitle: "ஆச்சார்ய சாணக்கியர் சிந்திக்கிறார்",
+                loadingSub: "மாயையை நீக்கி இன்றைய உறுதியான அடியைக் கண்டறிகிறார்...",
+                verdictHeading: "ஆச்சார்ய சாணக்கியரின் அறிவுரை",
+                overthinkingLabel: "அதிக சிந்தனை கண்டறியப்பட்டது — இன்றைக்குத் திரும்புங்கள்",
+                adyaLabel: "அத்ய • இன்றைய ஒரே கடமை (அடுத்த 24 மணிநேரம்)",
+                refPrefix: "நூல் ஆதாரம்:",
+                deeperLabel: "ஆழமாகப் பார்க்க",
+                copyLabel: "நகலெடு",
+                saveLabel: "சேமி",
+                pdfLabel: "PDF ஏற்றுமதி",
+                deep1: "1. மறைந்திருக்கும் நோக்கங்கள் & உண்மை",
+                deep2: "2. நான்கு உபாயங்கள் (சாம, தான, பேத, தண்டம்)",
+                deep3: "3. துல்லியமான தந்திரோபாய படிகள்",
+                deep4: "4. சாணக்கியரின் எச்சரிக்கை",
+                drawerHeading: "சேமிக்கப்பட்ட ஓலைகள்",
+                clearBtn: "அழி"
+            },
+            Telugu: {
+                title: "చాణక్యుడు",
+                subtitle: "నవ-వైదిక సలహా • ఈ రోజు మాత్రమే",
+                savedLabel: "భద్రపరిచినవి",
+                sutraTag: "కౌటిల్యుని 45-సెకన్ల సూత్రం",
+                inputHeading: "మీ సమస్యను తెలియజేయండి",
+                placeholder: "ఈ రోజు మీ మనసును కలవరపెడుతున్న విషయాన్ని రాయండి, లేదా క్రింది వాటిని నొక్కండి...",
+                relatedLabel: "సంబంధిత:",
+                shuffleLabel: "మార్చు",
+                todayMantra: "ఈ రోజును మాత్రమే శాసించండి. నిన్నటిని మరియు రేపటిని వదిలివేయండి.",
+                seekBtn: "సలహా పొందండి",
+                loadingTitle: "ఆచార్య చాణక్యుడు ఆలోచిస్తున్నారు",
+                loadingSub: "భ్రమలను తొలగించి ఈ రోజు చేయవలసిన పనిని నిర్ణయిస్తున్నారు...",
+                verdictHeading: "ఆచార్య చాణక్యుని ఉపదేశం",
+                overthinkingLabel: "అతిగా ఆలోచిస్తున్నారు — ఈ రోజులోకి రండి",
+                adyaLabel: "అద్య • ఈ రోజు మీ ఏకైక కర్తవ్యం (వచ్చే 24 గంటలు)",
+                refPrefix: "శాస్త్ర ఆధారం:",
+                deeperLabel: "లోతుగా తెలుసుకోండి",
+                copyLabel: "కాపీ",
+                saveLabel: "భద్రపరచు",
+                pdfLabel: "PDF ఎగుమతి",
+                deep1: "1. దాగి ఉన్న ఉద్దేశాలు & వాస్తవం",
+                deep2: "2. నాలుగు ఉపాయాలు (సామ, దాన, భేద, దండ)",
+                deep3: "3. ఖచ్చితమైన వ్యూహాత్మక అడుగులు",
+                deep4: "4. చాణక్యుని హెచ్చరిక",
+                drawerHeading: "భద్రపరిచిన సలహాలు",
+                clearBtn: "క్లియర్"
+            },
+            Kannada: {
+                title: "ಚಾಣಕ್ಯ",
+                subtitle: "ನವ-ವೈದಿಕ ಸಲಹೆ • ಇಂದು ಮಾತ್ರ",
+                savedLabel: "ಉಳಿಸಿದವು",
+                sutraTag: "ಕೌಟಿಲ್ಯರ 45-ಸೆಕೆಂಡ್ ಸೂತ್ರ",
+                inputHeading: "ನಿಮ್ಮ ಸಂದಿಗ್ಧತೆಯನ್ನು ತಿಳಿಸಿ",
+                placeholder: "ಇಂದು ನಿಮ್ಮ ಮನಸ್ಸನ್ನು ಕಾಡುತ್ತಿರುವ ವಿಷಯವನ್ನು ಬರೆಯಿರಿ, ಅಥವಾ ಕೆಳಗಿನವುಗಳನ್ನು ಸ್ಪರ್ಶಿಸಿ...",
+                relatedLabel: "ಸಂಬಂಧಿತ:",
+                shuffleLabel: "ಬದಲಿಸಿ",
+                todayMantra: "ಇಂದಿನ ದಿನವನ್ನು ಮಾತ್ರ ನಿಯಂತ್ರಿಸಿ. ನಿನ್ನೆ ಮತ್ತು ನಾಳೆಯನ್ನು ಬಿಟ್ಟುಬಿಡಿ.",
+                seekBtn: "ಸಲಹೆ ಪಡೆಯಿರಿ",
+                loadingTitle: "ಆಚಾರ್ಯ ಚಾಣಕ್ಯರು ಚಿಂತಿಸುತ್ತಿದ್ದಾರೆ",
+                loadingSub: "ಭ್ರಮೆಯನ್ನು ಕಳೆದು ಇಂದಿನ ನಿರ್ಣಾಯಕ ಹೆಜ್ಜೆಯನ್ನು ಹುಡುಕುತ್ತಿದ್ದಾರೆ...",
+                verdictHeading: "ಆಚಾರ್ಯ ಚಾಣಕ್ಯರ ಉಪದೇಶ",
+                overthinkingLabel: "ಅತಿಯಾದ ಆಲೋಚನೆ ಕಂಡುಬಂದಿದೆ — ಇಂದಿಗೆ ಮರಳಿ",
+                adyaLabel: "ಅದ್ಯ • ಇಂದಿನ ಏಕೈಕ ಕರ್ತವ್ಯ (ಮುಂದಿನ 24 ಗಂಟೆಗಳು)",
+                refPrefix: "ಶಾಸ್ತ್ರ ಆಧಾರ:",
+                deeperLabel: "ಆಳವಾಗಿ ತಿಳಿಯಿರಿ",
+                copyLabel: "ನಕಲಿಸಿ",
+                saveLabel: "ಉಳಿಸಿ",
+                pdfLabel: "PDF ರಫ್ತು",
+                deep1: "1. ಅಡಗಿರುವ ಉದ್ದೇಶಗಳು ಮತ್ತು ವಾಸ್ತವ",
+                deep2: "2. ನಾಲ್ಕು ಉಪಾಯಗಳು (ಸಾಮ, ದಾನ, ಭೇದ, ದಂಡ)",
+                deep3: "3. ನಿಖರವಾದ ಕಾರ್ಯತಂತ್ರದ ಹೆಜ್ಜೆಗಳು",
+                deep4: "4. ಚಾಣಕ್ಯರ ಎಚ್ಚರಿಕೆ",
+                drawerHeading: "ಉಳಿಸಿದ ಸಲಹೆಗಳು",
+                clearBtn: "ಅಳಿಸಿ"
+            },
+            Spanish: {
+                title: "CHANAKYA",
+                subtitle: "Consejo Neo-Védico • Un Día a la Vez",
+                savedLabel: "Pergaminos",
+                sutraTag: "Sutra de Kautilya (45s)",
+                inputHeading: "Expón Tu Dilema",
+                placeholder: "Escribe con claridad lo que nubla tu mente hoy, o elige un dilema abajo...",
+                relatedLabel: "Sugerencia:",
+                shuffleLabel: "Mezclar",
+                todayMantra: "Domina solo el día de hoy. Suelta el ayer y el mañana.",
+                seekBtn: "Pedir Consejo",
+                loadingTitle: "Acharya Chanakya Contempla",
+                loadingSub: "Cortando la ilusión para aislar el golpe decisivo de hoy...",
+                verdictHeading: "Consejo de Acharya Chanakya",
+                overthinkingLabel: "Exceso de Pensamiento Detectado — Vuelve a Hoy",
+                adyaLabel: "Adya • Tu Único Deber Hoy (Próximas 24 Horas)",
+                refPrefix: "Base Escritural:",
+                deeperLabel: "Profundizar",
+                copyLabel: "Copiar",
+                saveLabel: "Guardar",
+                pdfLabel: "Exportar PDF",
+                deep1: "1. Motivos Ocultos y Realidad",
+                deep2: "2. Los Cuatro Upayas (Sama, Dana, Bheda, Danda)",
+                deep3: "3. Pasos Tácticos Exactos",
+                deep4: "4. Advertencia de Chanakya",
+                drawerHeading: "Pergaminos Guardados",
+                clearBtn: "Limpiar"
+            }
+        };
+
+        // =========================================================================
+        // 4. APPLICATION STATE
+        // =========================================================================
+        let quoteIndex = 0;
+        let quoteCountdown = 45;
+        let quoteInterval = null;
+        let isQuotePaused = false;
+        let activeCategory = "all";
+        let shuffleOffset = 0;
+        let currentLang = "English";
+        let currentCounsel = null;
+        let englishCounselCache = null;
+        let isDeeperOpen = false;
+        let isAmbientOn = true;
+        let savedScrolls = JSON.parse(localStorage.getItem("chanakya_imperial_scrolls_v1") || "[]");
+
+        // =========================================================================
+        // 5. DOM REFERENCES
+        // =========================================================================
+        const el = {
+            canvas: document.getElementById("constellation-canvas"),
+            toggleAmbientBtn: document.getElementById("toggle-ambient-btn"),
+            astrolabeEmblem: document.getElementById("astrolabe-emblem"),
+            langSelect: document.getElementById("language-select"),
+            sutraBox: document.getElementById("sutra-content-box"),
+            sutraSanskrit: document.getElementById("sutra-sanskrit"),
+            sutraTranslation: document.getElementById("sutra-translation"),
+            sutraCitation: document.getElementById("sutra-citation"),
+            quoteTimerText: document.getElementById("quote-timer-text"),
+            sutraProgressBar: document.getElementById("sutra-progress-bar"),
+            quotePauseBtn: document.getElementById("quote-pause-btn"),
+            quotePauseIcon: document.getElementById("quote-pause-icon"),
+            quoteNextBtn: document.getElementById("quote-next-btn"),
+            problemInput: document.getElementById("problem-input"),
+            clearInputBtn: document.getElementById("clear-input-btn"),
+            liveAutocompleteStrip: document.getElementById("live-autocomplete-strip"),
+            liveAutocompleteChips: document.getElementById("live-autocomplete-chips"),
+            categoryPillsRow: document.getElementById("category-pills-row"),
+            shuffleChipsBtn: document.getElementById("shuffle-chips-btn"),
+            suggestionChipsRow: document.getElementById("suggestion-chips-row"),
+            seekCounselBtn: document.getElementById("seek-counsel-btn"),
+            contemplatingCard: document.getElementById("contemplating-card"),
+            counselOutputCard: document.getElementById("counsel-output-card"),
+            counselSourceBadge: document.getElementById("counsel-source-badge"),
+            overthinkingStrip: document.getElementById("overthinking-strip"),
+            counselOverthinkingMsg: document.getElementById("counsel-overthinking-msg"),
+            counselVerdictMsg: document.getElementById("counsel-verdict-msg"),
+            counselTodayMsg: document.getElementById("counsel-today-msg"),
+            counselRefDetail: document.getElementById("counsel-ref-detail"),
+            goDeeperBtn: document.getElementById("go-deeper-btn"),
+            deeperAccordion: document.getElementById("deeper-accordion"),
+            deeperChevron: document.getElementById("deeper-chevron"),
+            deepMotivesMsg: document.getElementById("deep-motives-msg"),
+            deepUpayasMsg: document.getElementById("deep-upayas-msg"),
+            deepStepsMsg: document.getElementById("deep-steps-msg"),
+            deepWarningMsg: document.getElementById("deep-warning-msg"),
+            copyCounselBtn: document.getElementById("copy-counsel-btn"),
+            saveScrollBtn: document.getElementById("save-scroll-btn"),
+            downloadTxtBtn: document.getElementById("download-txt-btn"),
+            exportPdfBtn: document.getElementById("export-pdf-btn"),
+            openDrawerBtn: document.getElementById("open-drawer-btn"),
+            savedCountBadge: document.getElementById("saved-count-badge"),
+            drawerRoot: document.getElementById("scrolls-drawer-root"),
+            drawerBackdrop: document.getElementById("drawer-backdrop"),
+            drawerPanel: document.getElementById("drawer-panel"),
+            closeDrawerBtn: document.getElementById("close-drawer-btn"),
+            doneDrawerBtn: document.getElementById("done-drawer-btn"),
+            savedScrollsList: document.getElementById("saved-scrolls-list"),
+            clearAllScrollsBtn: document.getElementById("clear-all-scrolls-btn"),
+            toastStack: document.getElementById("toast-stack")
+        };
+
+        // =========================================================================
+        // 6. SUBTLE GOLDEN CONSTELLATION PARTICLE FIELD
+        // =========================================================================
+        function initConstellationField() {
+            const ctx = el.canvas.getContext("2d");
+            let width = 0;
+            let height = 0;
+            let particles = [];
+            const pointer = { x: -9999, y: -9999 };
+
+            function resize() {
+                width = el.canvas.width = window.innerWidth;
+                height = el.canvas.height = window.innerHeight;
+                const count = Math.min(48, Math.max(22, Math.floor((width * height) / 28000)));
+                particles = Array.from({ length: count }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.22,
+                    vy: (Math.random() - 0.5) * 0.22,
+                    r: Math.random() * 1.4 + 0.6
+                }));
+            }
+
+            window.addEventListener("resize", resize);
+            window.addEventListener("mousemove", e => {
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+            });
+            resize();
+
+            function frame() {
+                if (isAmbientOn) {
+                    ctx.clearRect(0, 0, width, height);
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 0 || p.x > width) p.vx *= -1;
+                        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                        // Gentle pointer attraction
+                        const dxp = pointer.x - p.x;
+                        const dyp = pointer.y - p.y;
+                        const distP = Math.hypot(dxp, dyp);
+                        if (distP < 160) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(pointer.x, pointer.y);
+                            ctx.strokeStyle = `rgba(232, 201, 136, ${(1 - distP / 160) * 0.16})`;
+                            ctx.lineWidth = 0.7;
+                            ctx.stroke();
+                        }
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = "rgba(212, 175, 55, 0.48)";
+                        ctx.fill();
+
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const q = particles[j];
+                            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+                            if (dist < 135) {
+                                ctx.beginPath();
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(q.x, q.y);
+                                ctx.strokeStyle = `rgba(212, 175, 55, ${(1 - dist / 135) * 0.12})`;
+                                ctx.lineWidth = 0.6;
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        // =========================================================================
+        // 7. TOAST FEEDBACK HELPER
+        // =========================================================================
+        function showToast(message, isAlert = false) {
+            const toast = document.createElement("div");
+            toast.className = `px-4 py-2.5 rounded-full text-xs font-medium flex items-center gap-2 shadow-2xl border backdrop-blur-xl transition-all duration-300 opacity-0 translate-y-2 ${
+                isAlert
+                    ? "bg-crimson-900/90 text-zinc-100 border-copper-400/50"
+                    : "bg-obsidian-900/95 text-gold-200 border-gold-400/35"
+            }`;
+            toast.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isAlert ? "bg-copper-400" : "bg-gold-400"}"></span><span>${message}</span>`;
+            el.toastStack.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove("opacity-0", "translate-y-2"));
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 280);
+            }, 2600);
+        }
+
+        // =========================================================================
+        // 8. 45-SECOND ROTATING SUTRA ENGINE
+        // =========================================================================
+        function renderSutra(idx, animate = true) {
+            const sutra = SUTRAS[idx];
+            if (!sutra) return;
+
+            if (animate) {
+                el.sutraBox.classList.remove("sutra-visible");
+                el.sutraBox.classList.add("sutra-hidden");
+            }
+
+            setTimeout(() => {
+                el.sutraSanskrit.textContent = sutra.sanskrit;
+                const localized =
+                    currentLang === "Hindi" && sutra.hi ? sutra.hi :
+                    currentLang === "Marathi" && sutra.mr ? sutra.mr :
+                    sutra.en;
+                el.sutraTranslation.textContent = `"${localized}"`;
+                el.sutraCitation.textContent = sutra.source;
+
+                if (currentLang !== "English" && !["Hindi", "Marathi"].includes(currentLang)) {
+                    translateSutraOnline(sutra, currentLang);
+                }
+
+                if (animate) {
+                    el.sutraBox.classList.remove("sutra-hidden");
+                    el.sutraBox.classList.add("sutra-visible");
+                }
+            }, animate ? 200 : 0);
+        }
+
+        function startSutraClock() {
+            if (quoteInterval) clearInterval(quoteInterval);
+            quoteCountdown = 45;
+            updateSutraClockUI();
+            quoteInterval = setInterval(() => {
+                if (isQuotePaused) return;
+                quoteCountdown--;
+                if (quoteCountdown <= 0) {
+                    quoteIndex = (quoteIndex + 1) % SUTRAS.length;
+                    renderSutra(quoteIndex, true);
+                    quoteCountdown = 45;
+                }
+                updateSutraClockUI();
+            }, 1000);
+        }
+
+        function updateSutraClockUI() {
+            el.quoteTimerText.textContent = isQuotePaused ? "PAUSED" : `${quoteCountdown}s`;
+            el.sutraProgressBar.style.width = `${(quoteCountdown / 45) * 100}%`;
+        }
+
+        // =========================================================================
+        // 9. INTEGRATED SUGGESTIONS, CATEGORY PILLS & LIVE AUTOCOMPLETE
+        // =========================================================================
+        function renderIntegratedSuggestions() {
+            // Render Category Filter Pills
+            el.categoryPillsRow.innerHTML = "";
+            SUGGESTION_CATEGORIES.forEach(cat => {
+                const isActive = cat.id === activeCategory;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = isActive
+                    ? "px-2.5 py-1 rounded-full bg-gold-400 text-obsidian-950 text-[11px] font-bold shrink-0 transition"
+                    : "px-2.5 py-1 rounded-full bg-obsidian-900/90 hover:bg-obsidian-800 text-zinc-300 border border-gold-400/15 text-[11px] font-medium shrink-0 transition";
+                btn.textContent = cat.label;
+                btn.addEventListener("click", () => {
+                    activeCategory = cat.id;
+                    shuffleOffset = 0;
+                    renderIntegratedSuggestions();
+                });
+                el.categoryPillsRow.appendChild(btn);
+            });
+
+            // Filter & Display 4-5 One-Tap Suggestion Chips
+            const filtered = activeCategory === "all"
+                ? DILEMMA_BANK
+                : DILEMMA_BANK.filter(item => item.cat === activeCategory);
+
+            const visibleCount = Math.min(5, filtered.length);
+            const chips = [];
+            for (let i = 0; i < visibleCount; i++) {
+                chips.push(filtered[(i + shuffleOffset) % filtered.length]);
+            }
+
+            el.suggestionChipsRow.innerHTML = "";
+            chips.forEach(item => {
+                const chipBtn = document.createElement("button");
+                chipBtn.type = "button";
+                chipBtn.className = "group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-obsidian-900/95 hover:bg-gold-400/15 text-zinc-200 hover:text-gold-200 border border-gold-400/20 hover:border-gold-400/50 text-xs font-medium transition active:scale-95 text-left";
+                chipBtn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gold-400/70 group-hover:bg-gold-300 shrink-0"></span><span>${item.chip}</span>`;
+                chipBtn.addEventListener("click", () => {
+                    el.problemInput.value = item.prompt;
+                    el.clearInputBtn.classList.remove("hidden");
+                    el.liveAutocompleteStrip.classList.add("hidden");
+                    executeChanakyaAnalysis(item.prompt, item.counsel);
+                });
+                el.suggestionChipsRow.appendChild(chipBtn);
+            });
+        }
+
+        function handleLiveAutocomplete(text) {
+            const q = text.trim().toLowerCase();
+            if (q.length < 3) {
+                el.liveAutocompleteStrip.classList.add("hidden");
+                return;
+            }
+
+            const tokens = q.split(/\s+/).filter(w => w.length > 2);
+            const matches = DILEMMA_BANK.filter(item =>
+                item.keywords.some(kw => q.includes(kw) || tokens.some(t => kw.startsWith(t))) ||
+                item.chip.toLowerCase().includes(q)
+            ).slice(0, 3);
+
+            if (matches.length === 0) {
+                el.liveAutocompleteStrip.classList.add("hidden");
+                return;
+            }
+
+            el.liveAutocompleteChips.innerHTML = "";
+            matches.forEach(m => {
+                const pill = document.createElement("button");
+                pill.type = "button";
+                pill.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-gold-400/15 hover:bg-gold-400 text-gold-300 hover:text-obsidian-950 border border-gold-400/30 font-medium transition";
+                pill.textContent = m.chip;
+                pill.addEventListener("click", () => {
+                    el.problemInput.value = m.prompt;
+                    el.clearInputBtn.classList.remove("hidden");
+                    el.liveAutocompleteStrip.classList.add("hidden");
+                    executeChanakyaAnalysis(m.prompt, m.counsel);
+                });
+                el.liveAutocompleteChips.appendChild(pill);
+            });
+            el.liveAutocompleteStrip.classList.remove("hidden");
+        }
+
+        // =========================================================================
+        // 10. DEEP CHANAKYA PERSONA, OVERTHINKING SENSOR & GEMINI + FALLBACK ENGINE
+        // =========================================================================
+        function detectOverthinking(text) {
+            const lower = text.toLowerCase();
+            const triggers = [
+                "overthink", "over-think", "what if", "worst case", "worst-case",
+                "anxious", "anxiety", "worry", "worrying", "scared", "afraid",
+                "regret", "past", "mistake", "replay", "can't stop thinking",
+                "cannot stop thinking", "confused", "paralyzed", "next year",
+                "future", "uncertain", "doubt", "spiraling", "stress", "panic"
+            ];
+            return triggers.some(t => lower.includes(t));
+        }
+
+        function synthesizeLocalChanakyaCounsel(problemText) {
+            const lower = problemText.toLowerCase();
+            const overthinkingDetected = detectOverthinking(problemText);
+
+            let bestEntry = null;
+            let highestScore = 0;
+            for (const entry of DILEMMA_BANK) {
+                let score = 0;
+                for (const kw of entry.keywords) {
+                    if (lower.includes(kw)) score++;
+                }
+                if (score > highestScore) {
+                    highestScore = score;
+                    bestEntry = entry.counsel;
+                }
+            }
+
+            if (bestEntry && highestScore >= 2) {
+                return {
+                    ...bestEntry,
+                    isOverthinking: overthinkingDetected || bestEntry.isOverthinking,
+                    overthinkingCallout: (overthinkingDetected && !bestEntry.overthinkingCallout)
+                        ? "You are burning today's vital strength rehearsing shadows of tomorrow. Stop feeding thought without action."
+                        : bestEntry.overthinkingCallout
+                };
+            }
+
+            const isInterpersonal = /(friend|boss|colleague|family|partner|relative|people|enemy|rival|trust|betray)/i.test(lower);
+            const isFinancial = /(money|job|career|business|salary|debt|invest|loss|work)/i.test(lower);
+
+            return {
+                isOverthinking: overthinkingDetected,
+                overthinkingCallout: overthinkingDetected
+                    ? "Your mind is trapped in circular thought—replaying possibilities instead of commanding the present hour. Overthinking is merely fear refusing to act."
+                    : "",
+                verdict: isInterpersonal
+                    ? "Judge people strictly by their deeds under inconvenience, never by sweet promises. Keep your true intentions silent, fortify your boundaries, and replace pleading with decisive positioning."
+                    : isFinancial
+                    ? "Never gamble your core security on impulse, nor freeze in fear. Divide the problem into what you command today and strike the single weakest link before sunset."
+                    : "A wise strategist never fights ten battles at once. Strip away what belongs to yesterday or next month, and execute the single duty in your hands right now.",
+                todayAction: isInterpersonal
+                    ? "Observe without reacting emotionally today: withhold unnecessary explanations and take one concrete step to protect your own leverage."
+                    : "Write down the single decisive action within your control today and complete it within the next 2 hours without seeking external approval.",
+                sourceBadge: isInterpersonal ? "Chanakya Neeti, Ch. 2, Verse 6" : "Arthashastra, Book I & Chanakya Neeti",
+                refDetail: isInterpersonal
+                    ? "Mantra-Gopana & Pariksha: Guard your counsel in silence and test allies by conduct rather than words."
+                    : "Vartamana-Kriya Principle: True statecraft begins by governing one's mind and acting decisively in the present day.",
+                deepMotives: isInterpersonal
+                    ? "Others act primarily from self-interest and convenience; once you drop illusions of unearned loyalty, you regain strategic calm."
+                    : "Your own mind seeks comfort in delay, tricking you into believing that endless worry equals preparation.",
+                deepUpayas: isInterpersonal
+                    ? "Apply Sama (calm courtesy) on the surface, while practicing Bheda (separating your dependencies from unreliable people) and Danda (firm refusal where crossed)."
+                    : "Apply Dana (focused investment of today's energy on one high-leverage task) and Danda (cutting off distractions and idle worry).",
+                deepSteps: "1. Isolate the single variable you control today. 2. Act within a locked 60-minute block. 3. Guard your plans in silence until complete.",
+                deepWarning: "Do not speak out of anger, do not reveal unfinished plans, and do not carry today's burden into tonight's sleep."
+            };
+        }
+
+        async function fetchGeminiChanakyaCounsel(problemText, targetLanguage) {
+            const apiKey = ""; // Injected automatically in supported environments
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `You are Acharya Chanakya (Kautilya), author of Arthashastra and Chanakya Neeti.
+Analyze the user's dilemma deeply first, then deliver razor-sharp strategic counsel in ${targetLanguage}.
+Strict rules:
+1. OVERTHINKING SENSOR: Detect if the user is overthinking, worrying about the future, ruminating on the past, or stuck in analysis paralysis. If yes, set "isOverthinking": true and write a piercing 1-2 sentence callout in "overthinkingCallout". Otherwise false and "".
+2. VERDICT ("verdict"): Crisp, unsentimental, direct Chanakya advice in 2-3 sentences. Never preachy.
+3. TODAY ANCHOR ("todayAction"): One concrete, immediate strike to execute today (next 24 hours) so they live one day at a time.
+4. CITATION ("sourceBadge", "refDetail"): Authentic reference from Chanakya Neeti, Arthashastra, or Chanakya Sutras.
+5. GO DEEPER ("deepMotives", "deepUpayas" covering Sama, Dana, Bheda, Danda, "deepSteps", "deepWarning"): Sharp, structured strategic breakdown.`;
+
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: `Dilemma: "${problemText}"` }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                isOverthinking: { type: "BOOLEAN" },
+                                overthinkingCallout: { type: "STRING" },
+                                verdict: { type: "STRING" },
+                                todayAction: { type: "STRING" },
+                                sourceBadge: { type: "STRING" },
+                                refDetail: { type: "STRING" },
+                                deepMotives: { type: "STRING" },
+                                deepUpayas: { type: "STRING" },
+                                deepSteps: { type: "STRING" },
+                                deepWarning: { type: "STRING" }
+                            },
+                            required: [
+                                "isOverthinking", "overthinkingCallout", "verdict",
+                                "todayAction", "sourceBadge", "refDetail",
+                                "deepMotives", "deepUpayas", "deepSteps", "deepWarning"
+                            ]
+                        }
+                    }
+                })
+            });
+
+            if (!response.ok) throw new Error("Gemini API unavailable");
+            const data = await response.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error("Empty payload");
+            return JSON.parse(text);
+        }
+
+        async function translateCounselPayload(counselObj, targetLanguage) {
+            if (targetLanguage === "English") return counselObj;
+            try {
+                const apiKey = "";
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: `Translate all string values in this JSON into ${targetLanguage} preserving the crisp, authoritative voice of Acharya Chanakya. Keep keys and booleans exact:\n${JSON.stringify(counselObj)}`
+                            }]
+                        }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    isOverthinking: { type: "BOOLEAN" },
+                                    overthinkingCallout: { type: "STRING" },
+                                    verdict: { type: "STRING" },
+                                    todayAction: { type: "STRING" },
+                                    sourceBadge: { type: "STRING" },
+                                    refDetail: { type: "STRING" },
+                                    deepMotives: { type: "STRING" },
+                                    deepUpayas: { type: "STRING" },
+                                    deepSteps: { type: "STRING" },
+                                    deepWarning: { type: "STRING" }
+                                },
+                                required: [
+                                    "isOverthinking", "overthinkingCallout", "verdict",
+                                    "todayAction", "sourceBadge", "refDetail",
+                                    "deepMotives", "deepUpayas", "deepSteps", "deepWarning"
+                                ]
+                            }
+                        }
+                    })
+                });
+                if (!response.ok) return counselObj;
+                const data = await response.json();
+                return JSON.parse(data.candidates[0].content.parts[0].text);
+            } catch {
+                return counselObj;
+            }
+        }
+
+        async function translateSutraOnline(sutraItem, targetLang) {
+            try {
+                const apiKey = "";
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: `Translate this Chanakya quote into ${targetLang}. Return JSON {"quote":"..."}:\n"${sutraItem.en}"`
+                            }]
+                        }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: { quote: { type: "STRING" } },
+                                required: ["quote"]
+                            }
+                        }
+                    })
+                });
+                if (!response.ok) return;
+                const data = await response.json();
+                const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+                if (parsed.quote) el.sutraTranslation.textContent = `"${parsed.quote}"`;
+            } catch {
+                // Retain English sutra gracefully if offline
+            }
+        }
+
+        function renderCounselOutput(data) {
+            el.counselSourceBadge.textContent = data.sourceBadge;
+
+            if (data.isOverthinking && data.overthinkingCallout) {
+                el.counselOverthinkingMsg.textContent = data.overthinkingCallout;
+                el.overthinkingStrip.classList.remove("hidden");
+            } else {
+                el.overthinkingStrip.classList.add("hidden");
+            }
+
+            el.counselVerdictMsg.textContent = data.verdict;
+            el.counselTodayMsg.textContent = data.todayAction;
+            el.counselRefDetail.textContent = ` ${data.refDetail}`;
+
+            el.deepMotivesMsg.textContent = data.deepMotives;
+            el.deepUpayasMsg.textContent = data.deepUpayas;
+            el.deepStepsMsg.textContent = data.deepSteps;
+            el.deepWarningMsg.textContent = data.deepWarning;
+        }
+
+        async function executeChanakyaAnalysis(rawProblem, presetCounsel = null) {
+            const problem = rawProblem.trim();
+            if (!problem) {
+                showToast("Present or tap a dilemma first.", true);
+                el.problemInput.focus();
+                return;
+            }
+
+            el.seekCounselBtn.disabled = true;
+            el.astrolabeEmblem.classList.add("contemplating");
+            el.counselOutputCard.classList.add("hidden");
+            el.contemplatingCard.classList.remove("hidden");
+
+            isDeeperOpen = false;
+            el.deeperAccordion.classList.remove("open");
+            el.deeperChevron.style.transform = "rotate(0deg)";
+
+            try {
+                let finalCounsel;
+                if (presetCounsel && currentLang === "English") {
+                    await new Promise(resolve => setTimeout(resolve, 380));
+                    finalCounsel = presetCounsel;
+                } else {
+                    try {
+                        finalCounsel = await fetchGeminiChanakyaCounsel(problem, currentLang);
+                    } catch {
+                        const local = presetCounsel || synthesizeLocalChanakyaCounsel(problem);
+                        finalCounsel = currentLang === "English"
+                            ? local
+                            : await translateCounselPayload(local, currentLang);
+                    }
+                }
+
+                englishCounselCache = finalCounsel;
+                currentCounsel = finalCounsel;
+                renderCounselOutput(finalCounsel);
+
+                el.contemplatingCard.classList.add("hidden");
+                el.counselOutputCard.classList.remove("hidden");
+                el.counselOutputCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            } finally {
+                el.seekCounselBtn.disabled = false;
+                el.astrolabeEmblem.classList.remove("contemplating");
+            }
+        }
+
+        // =========================================================================
+        // 11. LIVE ONSCREEN TRANSLATION SWITCHER
+        // =========================================================================
+        async function switchLanguage(lang) {
+            currentLang = lang;
+            const t = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.English;
+
+            document.getElementById("ui-title").textContent = t.title;
+            document.getElementById("ui-subtitle").textContent = t.subtitle;
+            document.getElementById("ui-saved-label").textContent = t.savedLabel;
+            document.getElementById("ui-sutra-tag").textContent = t.sutraTag;
+            document.getElementById("ui-input-heading").querySelector("span").textContent = t.inputHeading;
+            el.problemInput.placeholder = t.placeholder;
+            document.getElementById("ui-related-label").textContent = t.relatedLabel;
+            document.getElementById("ui-shuffle-label").textContent = t.shuffleLabel;
+            document.getElementById("ui-today-mantra").textContent = t.todayMantra;
+            document.getElementById("ui-seek-btn").textContent = t.seekBtn;
+            document.getElementById("ui-loading-title").textContent = t.loadingTitle;
+            document.getElementById("ui-loading-sub").textContent = t.loadingSub;
+            document.getElementById("ui-verdict-heading").textContent = t.verdictHeading;
+            document.getElementById("ui-overthinking-label").textContent = t.overthinkingLabel;
+            document.getElementById("ui-adya-label").textContent = t.adyaLabel;
+            document.getElementById("ui-ref-prefix").textContent = t.refPrefix;
+            document.getElementById("ui-deeper-label").textContent = t.deeperLabel;
+            document.getElementById("ui-copy-label").textContent = t.copyLabel;
+            document.getElementById("ui-save-label").textContent = t.saveLabel;
+            document.getElementById("ui-pdf-label").textContent = t.pdfLabel;
+            document.getElementById("ui-deep-1").textContent = t.deep1;
+            document.getElementById("ui-deep-2").textContent = t.deep2;
+            document.getElementById("ui-deep-3").textContent = t.deep3;
+            document.getElementById("ui-deep-4").textContent = t.deep4;
+            document.getElementById("ui-drawer-heading").textContent = t.drawerHeading;
+            el.clearInputBtn.textContent = t.clearBtn;
+
+            renderSutra(quoteIndex, false);
+
+            if (englishCounselCache && !el.counselOutputCard.classList.contains("hidden")) {
+                if (lang === "English") {
+                    currentCounsel = englishCounselCache;
+                    renderCounselOutput(currentCounsel);
+                } else {
+                    showToast(`Translating counsel to ${lang}...`);
+                    currentCounsel = await translateCounselPayload(englishCounselCache, lang);
+                    renderCounselOutput(currentCounsel);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 12. COPY, DOWNLOAD .TXT & EXECUTIVE PDF EXPORT WITH WATERMARK
+        // =========================================================================
+        function formatCounselPlainText(counselObj = currentCounsel, problemStr = el.problemInput.value.trim()) {
+            return [
+                "CHANAKYA — IMPERIAL NEO-VEDIC COUNSEL",
+                "========================================",
+                problemStr ? `DILEMMA: ${problemStr}` : "",
+                counselObj.isOverthinking ? `\n[OVERTHINKING CALLOUT]\n${counselObj.overthinkingCallout}` : "",
+                `\n[ACHARYA'S VERDICT]\n${counselObj.verdict}`,
+                `\n[ADYA — TODAY'S SINGLE STRIKE]\n${counselObj.todayAction}`,
+                `\n[SCRIPTURAL BASIS]\n${counselObj.sourceBadge} — ${counselObj.refDetail}`,
+                `\n[GO DEEPER]\n1. Hidden Motives & Reality: ${counselObj.deepMotives}`,
+                `2. The Four Upayas: ${counselObj.deepUpayas}`,
+                `3. Exact Tactical Steps: ${counselObj.deepSteps}`,
+                `4. Chanakya's Warning: ${counselObj.deepWarning}`,
+                "\n----------------------------------------",
+                "Developed by Vishal Golekar | © Vishal Golekar"
+            ].filter(Boolean).join("\n");
+        }
+
+        function copyCounselToClipboard() {
+            if (!currentCounsel) return;
+            const text = formatCounselPlainText();
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand("copy");
+                showToast("Counsel copied to clipboard.");
+            } catch {
+                showToast("Unable to copy.", true);
+            } finally {
+                temp.remove();
+            }
+        }
+
+        function downloadTxtScroll() {
+            if (!currentCounsel) return;
+            const blob = new Blob([formatCounselPlainText()], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Chanakya-Scroll-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast("Text scroll downloaded.");
+        }
+
+        function exportExecutivePDF(counselObj = currentCounsel, problemStr = el.problemInput.value.trim()) {
+            if (!counselObj) return;
+
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                window.print();
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const margin = 18;
+            const contentW = pageW - margin * 2;
+
+            function paintManuscriptPage(pdf) {
+                // Executive warm parchment manuscript background for crisp printing & readability
+                pdf.setFillColor(251, 248, 241);
+                pdf.rect(0, 0, pageW, pageH, "F");
+
+                // Double liquid-gold style border frame
+                pdf.setDrawColor(184, 137, 36);
+                pdf.setLineWidth(0.45);
+                pdf.rect(10, 10, pageW - 20, pageH - 20);
+                pdf.setLineWidth(0.15);
+                pdf.rect(12, 12, pageW - 24, pageH - 24);
+
+                // Subtle Diagonal Watermark: "Developed by Vishal Golekar"
+                pdf.saveGraphicsState();
+                if (pdf.GState) {
+                    pdf.setGState(new pdf.GState({ opacity: 0.065 }));
+                }
+                pdf.setTextColor(140, 98, 20);
+                pdf.setFont("times", "italic");
+                pdf.setFontSize(24);
+                pdf.text("Developed by Vishal Golekar", pageW / 2, pageH / 2 + 12, {
+                    align: "center",
+                    angle: 34
+                });
+                pdf.restoreGraphicsState();
+
+                // Subtle Footer Credit: "© Vishal Golekar"
+                pdf.setFont("helvetica", "normal");
+                pdf.setFontSize(8);
+                pdf.setTextColor(135, 118, 92);
+                pdf.text("© Vishal Golekar  •  Developed by Vishal Golekar", pageW / 2, pageH - 13.5, {
+                    align: "center"
+                });
+            }
+
+            paintManuscriptPage(doc);
+            let y = 24;
+
+            // Header Emblem & Title
+            doc.setFont("times", "bold");
+            doc.setFontSize(17);
+            doc.setTextColor(28, 24, 19);
+            doc.text("CHANAKYA — STRATEGIC COUNSEL", margin, y);
+
+            y += 6;
+            doc.setFont("times", "italic");
+            doc.setFontSize(9.5);
+            doc.setTextColor(140, 98, 20);
+            const dateText = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+            doc.text(`${dateText}   |   ${counselObj.sourceBadge}`, margin, y);
+
+            y += 4;
+            doc.setDrawColor(184, 137, 36);
+            doc.setLineWidth(0.4);
+            doc.line(margin, y, pageW - margin, y);
+            y += 8;
+
+            function writeSection(heading, body, emphasize = false) {
+                if (!body) return;
+                if (y > pageH - 34) {
+                    doc.addPage();
+                    paintManuscriptPage(doc);
+                    y = 22;
+                }
+                doc.setFont("times", "bold");
+                doc.setFontSize(10);
+                doc.setTextColor(155, 56, 24);
+                doc.text(heading.toUpperCase(), margin, y);
+                y += 4.8;
+
+                doc.setFont("times", emphasize ? "bold" : "normal");
+                doc.setFontSize(11);
+                doc.setTextColor(25, 22, 18);
+                const lines = doc.splitTextToSize(body, contentW);
+                lines.forEach(line => {
+                    if (y > pageH - 24) {
+                        doc.addPage();
+                        paintManuscriptPage(doc);
+                        y = 22;
+                    }
+                    doc.text(line, margin, y);
+                    y += 5.2;
+                });
+                y += 3.5;
+            }
+
+            if (problemStr) writeSection("Dilemma Presented", `"${problemStr}"`);
+            if (counselObj.isOverthinking && counselObj.overthinkingCallout) {
+                writeSection("Overthinking Callout", counselObj.overthinkingCallout, true);
+            }
+            writeSection("Acharya's Verdict", counselObj.verdict);
+            writeSection("Adya — Today's Single Strike (Next 24 Hours)", counselObj.todayAction, true);
+            writeSection("Scriptural Basis", `${counselObj.sourceBadge} — ${counselObj.refDetail}`);
+            writeSection("1. Hidden Motives & Reality", counselObj.deepMotives);
+            writeSection("2. The Four Upayas (Sama, Dana, Bheda, Danda)", counselObj.deepUpayas);
+            writeSection("3. Exact Tactical Steps", counselObj.deepSteps);
+            writeSection("4. Chanakya's Warning", counselObj.deepWarning);
+
+            doc.save(`Chanakya-Counsel-${Date.now()}.pdf`);
+            showToast("Executive PDF exported.");
+        }
+
+        // =========================================================================
+        // 13. SLIDE-OVER SAVED SCROLLS DRAWER
+        // =========================================================================
+        function updateSavedBadge() {
+            el.savedCountBadge.textContent = savedScrolls.length;
+        }
+
+        function saveCurrentScroll() {
+            if (!currentCounsel) return;
+            savedScrolls.unshift({
+                id: Date.now(),
+                date: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
+                problem: el.problemInput.value.trim() || "Personal Dilemma",
+                counsel: currentCounsel
+            });
+            localStorage.setItem("chanakya_imperial_scrolls_v1", JSON.stringify(savedScrolls));
+            updateSavedBadge();
+            showToast("Scroll archived.");
+        }
+
+        function openDrawer() {
+            renderDrawerList();
+            el.drawerRoot.classList.remove("hidden");
+            requestAnimationFrame(() => {
+                el.drawerBackdrop.classList.remove("opacity-0");
+                el.drawerPanel.classList.remove("translate-x-full");
+            });
+        }
+
+        function closeDrawer() {
+            el.drawerBackdrop.classList.add("opacity-0");
+            el.drawerPanel.classList.add("translate-x-full");
+            setTimeout(() => {
+                el.drawerRoot.classList.add("hidden");
+            }, 320);
+        }
+
+        function renderDrawerList() {
+            el.savedScrollsList.innerHTML = "";
+            if (savedScrolls.length === 0) {
+                el.savedScrollsList.innerHTML = `
+                    <div class="text-center py-14 space-y-2">
+                        <p class="font-display text-xs uppercase tracking-widest text-gold-400/70">Archive Empty</p>
+                        <p class="font-editorial text-base text-zinc-400">
+                            Seek counsel and tap <span class="text-gold-300">Save Scroll</span> to preserve it here.
+                        </p>
+                    </div>`;
+                return;
+            }
+
+            savedScrolls.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "p-4 rounded-xl bg-obsidian-950/90 border border-gold-400/20 space-y-2";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-semibold text-gold-400">${item.counsel.sourceBadge}</span>
+                        <span class="text-zinc-500">${item.date}</span>
+                    </div>
+                    <p class="text-xs italic text-zinc-400 line-clamp-1">"${item.problem}"</p>
+                    <p class="font-editorial text-base text-zinc-100 leading-snug">${item.counsel.verdict}</p>
+                    <div class="pt-2 flex items-center justify-end gap-2 border-t border-gold-400/10">
+                        <button type="button" class="load-scroll-btn text-xs px-2.5 py-1 rounded-full bg-gold-400/15 hover:bg-gold-400/25 text-gold-200 font-medium transition" data-id="${item.id}">Open</button>
+                        <button type="button" class="pdf-scroll-btn text-xs px-2.5 py-1 rounded-full bg-gold-400 text-obsidian-950 font-semibold transition" data-id="${item.id}">PDF</button>
+                        <button type="button" class="del-scroll-btn text-xs px-2 py-1 text-copper-400 hover:underline" data-id="${item.id}">Delete</button>
+                    </div>
+                `;
+                el.savedScrollsList.appendChild(card);
+            });
+
+            el.savedScrollsList.querySelectorAll(".load-scroll-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const found = savedScrolls.find(s => s.id === Number(btn.dataset.id));
+                    if (!found) return;
+                    el.problemInput.value = found.problem;
+                    el.clearInputBtn.classList.remove("hidden");
+                    englishCounselCache = found.counsel;
+                    currentCounsel = found.counsel;
+                    renderCounselOutput(found.counsel);
+                    el.counselOutputCard.classList.remove("hidden");
+                    closeDrawer();
+                });
+            });
+
+            el.savedScrollsList.querySelectorAll(".pdf-scroll-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const found = savedScrolls.find(s => s.id === Number(btn.dataset.id));
+                    if (found) exportExecutivePDF(found.counsel, found.problem);
+                });
+            });
+
+            el.savedScrollsList.querySelectorAll(".del-scroll-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    savedScrolls = savedScrolls.filter(s => s.id !== Number(btn.dataset.id));
+                    localStorage.setItem("chanakya_imperial_scrolls_v1", JSON.stringify(savedScrolls));
+                    updateSavedBadge();
+                    renderDrawerList();
+                });
+            });
+        }
+
+        // =========================================================================
+        // 14. INITIALIZATION & EVENT WIRING
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            initConstellationField();
+            renderSutra(quoteIndex, false);
+            startSutraClock();
+            renderIntegratedSuggestions();
+            updateSavedBadge();
+
+            el.toggleAmbientBtn.addEventListener("click", () => {
+                isAmbientOn = !isAmbientOn;
+                el.canvas.style.opacity = isAmbientOn ? "0.65" : "0";
+                showToast(isAmbientOn ? "Ambient constellation enabled." : "Ambient constellation dimmed.");
+            });
+
+            el.quotePauseBtn.addEventListener("click", () => {
+                isQuotePaused = !isQuotePaused;
+                el.quotePauseIcon.setAttribute("data-lucide", isQuotePaused ? "play" : "pause");
+                lucide.createIcons();
+                updateSutraClockUI();
+            });
+
+            el.quoteNextBtn.addEventListener("click", () => {
+                quoteIndex = (quoteIndex + 1) % SUTRAS.length;
+                renderSutra(quoteIndex, true);
+                if (!isQuotePaused) startSutraClock();
+            });
+
+            el.shuffleChipsBtn.addEventListener("click", () => {
+                shuffleOffset += 2;
+                renderIntegratedSuggestions();
+            });
+
+            el.problemInput.addEventListener("input", () => {
+                const val = el.problemInput.value;
+                el.clearInputBtn.classList.toggle("hidden", val.trim().length === 0);
+                handleLiveAutocomplete(val);
+            });
+
+            el.clearInputBtn.addEventListener("click", () => {
+                el.problemInput.value = "";
+                el.clearInputBtn.classList.add("hidden");
+                el.liveAutocompleteStrip.classList.add("hidden");
+                el.problemInput.focus();
+            });
+
+            el.seekCounselBtn.addEventListener("click", () => {
+                el.liveAutocompleteStrip.classList.add("hidden");
+                executeChanakyaAnalysis(el.problemInput.value);
+            });
+
+            el.problemInput.addEventListener("keydown", e => {
+                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                    el.liveAutocompleteStrip.classList.add("hidden");
+                    executeChanakyaAnalysis(el.problemInput.value);
+                }
+            });
+
+            el.goDeeperBtn.addEventListener("click", () => {
+                isDeeperOpen = !isDeeperOpen;
+                el.deeperAccordion.classList.toggle("open", isDeeperOpen);
+                el.deeperChevron.style.transform = isDeeperOpen ? "rotate(180deg)" : "rotate(0deg)";
+            });
+
+            el.copyCounselBtn.addEventListener("click", copyCounselToClipboard);
+            el.saveScrollBtn.addEventListener("click", saveCurrentScroll);
+            el.downloadTxtBtn.addEventListener("click", downloadTxtScroll);
+            el.exportPdfBtn.addEventListener("click", () => exportExecutivePDF());
+
+            el.openDrawerBtn.addEventListener("click", openDrawer);
+            el.closeDrawerBtn.addEventListener("click", closeDrawer);
+            el.doneDrawerBtn.addEventListener("click", closeDrawer);
+            el.drawerBackdrop.addEventListener("click", closeDrawer);
+
+            el.clearAllScrollsBtn.addEventListener("click", () => {
+                savedScrolls = [];
+                localStorage.setItem("chanakya_imperial_scrolls_v1", "[]");
+                updateSavedBadge();
+                renderDrawerList();
+            });
+
+            el.langSelect.addEventListener("change", e => switchLanguage(e.target.value));
+        });
+    </script>
+</body>
+</html>

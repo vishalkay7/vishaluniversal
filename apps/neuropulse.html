@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEUROPULSE: Synaptic Ascent & Dopamine Surge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            pulse: {
+              bg: '#090d16',
+              card: '#0f172a',
+              cardBorder: '#1e293b',
+              cyan: '#06b6d4',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
+              violet: '#8b5cf6'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .cyber-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(6, 182, 212, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .shape-glow {
+      filter: drop-shadow(0 0 12px currentColor);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake {
+      animation: screenShake 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes empWave {
+      0% { transform: scale(0.1); opacity: 1; }
+      100% { transform: scale(3.2); opacity: 0; }
+    }
+    .emp-blast {
+      animation: empWave 0.65s ease-out forwards;
+    }
+    @keyframes bossPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(244,63,94,0.6)); }
+      50% { transform: scale(1.04); filter: drop-shadow(0 0 25px rgba(244,63,94,0.9)); }
+    }
+    .boss-glow {
+      animation: bossPulse 1.8s infinite ease-in-out;
+    }
+    @keyframes breatheGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(16,185,129,0.2); }
+      50% { box-shadow: 0 0 30px rgba(16,185,129,0.5); }
+    }
+    .breathe-indicator {
+      animation: breatheGlow 4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body id="app-body" class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col justify-between antialiased selection:bg-cyan-500/30 overflow-x-hidden">
+
+  <!-- Background Ambiance -->
+  <div class="fixed inset-0 pointer-events-none cyber-grid z-0"></div>
+  <div id="ambient-glow" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-cyan-600/15 via-violet-600/15 to-transparent rounded-full blur-[140px] pointer-events-none transition-all duration-700"></div>
+
+  <!-- Header -->
+  <header class="relative z-10 w-full max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-cyan-500 via-violet-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <svg class="w-5 h-5 text-slate-950 font-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
+          NEUROPULSE <span id="app-sub-badge" class="text-[10px] font-mono-num font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 uppercase">Adaptive Ascent</span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- Global Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Pillar Switcher in Header -->
+      <div class="flex items-center p-0.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-mono-num">
+        <button id="tab-nav-ascent" type="button" class="px-2.5 py-1 rounded-lg font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition">
+          Ascent
+        </button>
+        <button id="tab-nav-shield" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition">
+          ⚔️ Slayer
+        </button>
+      </div>
+
+      <!-- Live Cognitive State Indicator -->
+      <div id="hud-mind-state" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-[11px] font-mono-num text-slate-300">
+        <span id="state-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="state-label">Centered</span>
+        <span id="dda-badge" class="ml-1 text-[9px] px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">DDA: 1.0x</span>
+      </div>
+
+      <button id="btn-sound" class="p-2.5 rounded-xl text-slate-300 hover:text-white bg-slate-900/80 border border-slate-800 transition active:scale-95" title="Toggle Sound">
+        <svg id="icon-sound-on" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <svg id="icon-sound-off" class="w-4 h-4 hidden text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+      </button>
+
+      <button id="btn-guide" class="p-2.5 rounded-xl text-slate-300 hover:text-white bg-slate-900/80 border border-slate-800 transition active:scale-95" title="How to Train">
+        <svg class="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </button>
+
+      <button id="btn-contrast" class="p-2.5 rounded-xl text-slate-300 hover:text-white bg-slate-900/80 border border-slate-800 transition active:scale-95" title="Contrast Mode">
+        <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Viewports -->
+  <main class="relative z-10 w-full max-w-3xl mx-auto px-4 flex-1 flex flex-col items-center justify-center py-2">
+
+    <!-- SCREEN 1: Setup / Home View -->
+    <section id="screen-home" class="w-full max-w-lg transition-all duration-300">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden text-center border-t border-cyan-500/30">
+        <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-64 h-24 bg-gradient-to-r from-cyan-500/20 via-violet-500/20 to-emerald-500/20 blur-2xl rounded-full"></div>
+
+        <!-- Pillar Switcher Hero Segment -->
+        <div class="flex items-center justify-center p-1 rounded-2xl bg-slate-900/90 border border-slate-800 mb-5 max-w-xs mx-auto">
+          <button id="hero-select-ascent" type="button" class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">
+            Cognitive Ladder
+          </button>
+          <button id="hero-select-shield" type="button" class="flex-1 py-1.5 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition">
+            Dopamine Slayer
+          </button>
+        </div>
+
+        <div id="home-ascent-panel">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/70 border border-cyan-500/40 text-cyan-300 text-xs font-mono-num font-semibold mb-3">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            CALIBRATED COGNITIVE LADDER
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mb-2">
+            Train Attention & Executive Flow
+          </h2>
+          <p class="text-slate-400 text-xs sm:text-sm max-w-md mx-auto mb-6 leading-relaxed">
+            Strengthen working memory and inhibitory control with generous, fair time windows that gradually scale from 6.0s down to a steady 3.0s minimum.
+          </p>
+
+          <!-- Difficulty Preset Selector -->
+          <div class="space-y-4 text-left mb-6">
+            <div>
+              <label class="text-[11px] uppercase font-bold text-slate-400 tracking-wider mb-2 block font-mono-num">
+                1. Starting Difficulty Tier
+              </label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-diff="easy" class="diff-btn active p-3 rounded-2xl border text-center transition-all bg-emerald-950/50 border-emerald-500 text-emerald-200 shadow-sm">
+                  <div class="text-xs sm:text-sm font-bold">Gentle (L1)</div>
+                  <div class="text-[10px] text-emerald-400/80 mt-0.5">6.0s Window</div>
+                </button>
+                <button type="button" data-diff="medium" class="diff-btn p-3 rounded-2xl border text-center transition-all border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700">
+                  <div class="text-xs sm:text-sm font-bold">Focused (L4)</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">4.5s Window</div>
+                </button>
+                <button type="button" data-diff="hard" class="diff-btn p-3 rounded-2xl border text-center transition-all border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700">
+                  <div class="text-xs sm:text-sm font-bold text-amber-400">Master (L10)</div>
+                  <div class="text-[10px] text-amber-400/80 mt-0.5">3.0s (Capped)</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Format / Regimen -->
+            <div>
+              <label class="text-[11px] uppercase font-bold text-slate-400 tracking-wider mb-2 block font-mono-num">
+                2. Training Format
+              </label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-mode="progressive" class="mode-btn active p-3 rounded-2xl border text-center transition-all bg-cyan-950/50 border-cyan-500 text-cyan-200">
+                  <div class="text-xs sm:text-sm font-bold">Gradual Ladder</div>
+                  <div class="text-[10px] text-cyan-300/80 mt-0.5">Levels 1 to 10</div>
+                </button>
+                <button type="button" data-mode="sprint90" class="mode-btn p-3 rounded-2xl border border-slate-800 bg-slate-900/60 text-slate-300 text-center transition-all hover:border-slate-700">
+                  <div class="text-xs sm:text-sm font-bold">90s Sprint</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">Timed Focus</div>
+                </button>
+                <button type="button" data-mode="survival" class="mode-btn p-3 rounded-2xl border border-slate-800 bg-slate-900/60 text-slate-300 text-center transition-all hover:border-slate-700">
+                  <div class="text-xs sm:text-sm font-bold">3 Strikes</div>
+                  <div class="text-[10px] text-rose-400/80 mt-0.5">Sudden Death</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Start CTA -->
+          <button id="btn-start" type="button" class="w-full py-4 rounded-2xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-cyan-500 via-violet-600 to-emerald-500 text-slate-950 shadow-xl shadow-cyan-500/20 hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 group cursor-pointer">
+            <span>Start Ascent Challenge</span>
+            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Home Shield Panel (Anti-Scroll & Dopamine Detox) -->
+        <div id="home-shield-panel" class="hidden text-left">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-950/70 border border-rose-500/40 text-rose-300 text-xs font-mono-num font-semibold mb-3">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+            ACTIVE ARCADE: ALGORITHM SLAYER
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mb-2 text-center">
+            Dopamine Surge: Slay The Feed
+          </h2>
+          <p class="text-slate-400 text-xs sm:text-sm max-w-md mx-auto mb-5 leading-relaxed text-center">
+            An intense, gamified arcade gauntlet. Swipe & slice toxic rage-bait, disarm red phantom notifications, capture Wisdom Orbs, and vaporize the Doomscroll Titan before your dopamine bar reaches zero.
+          </p>
+
+          <div class="space-y-4 mb-6">
+            <div>
+              <label class="text-[11px] uppercase font-bold text-slate-400 tracking-wider mb-2 block font-mono-num">
+                Difficulty / Feed Velocity
+              </label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-slayer-diff="chill" class="slayer-diff-btn active p-3 rounded-2xl border text-center transition-all bg-cyan-950/50 border-cyan-500 text-cyan-200">
+                  <div class="text-xs sm:text-sm font-bold">Standard</div>
+                  <div class="text-[10px] text-cyan-300/80 mt-0.5">Smooth Feed</div>
+                </button>
+                <button type="button" data-slayer-diff="overdrive" class="slayer-diff-btn p-3 rounded-2xl border border-slate-800 bg-slate-900/60 text-slate-300 text-center transition-all hover:border-slate-700">
+                  <div class="text-xs sm:text-sm font-bold text-amber-300">Overdrive</div>
+                  <div class="text-[10px] text-amber-400/80 mt-0.5">Rapid Traps</div>
+                </button>
+                <button type="button" data-slayer-diff="insane" class="slayer-diff-btn p-3 rounded-2xl border border-slate-800 bg-slate-900/60 text-slate-300 text-center transition-all hover:border-slate-700">
+                  <div class="text-xs sm:text-sm font-bold text-rose-400">Chaos Feed</div>
+                  <div class="text-[10px] text-rose-400/80 mt-0.5">Boss Storms</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Gamified Tactics Primer -->
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 space-y-1.5 font-mono-num">
+              <div class="flex items-center gap-2"><span class="text-rose-400 font-bold">⚔️ FLICK/SWIPE:</span> Vaporize Toxic Bait & Drama Cards.</div>
+              <div class="flex items-center gap-2"><span class="text-amber-400 font-bold">🎯 TAP QUICKLY:</span> Disarm Red Notification Badges.</div>
+              <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✨ TAP ORBS:</span> Collect 5 Wisdom Orbs for a Focus EMP wave!</div>
+              <div class="flex items-center gap-2"><span class="text-rose-500 font-bold">⚠️ DO NOT CLICK:</span> Fake Bait Traps drain Dopamine!</div>
+            </div>
+          </div>
+
+          <button id="btn-start-slayer" type="button" class="w-full py-4 rounded-2xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-rose-500 via-amber-500 to-cyan-400 text-slate-950 shadow-xl shadow-rose-500/20 hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 group cursor-pointer">
+            <span>Enter The Gauntlet</span>
+            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Stats Quick Ribbon -->
+        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 font-mono-num">
+          <span>Best Score: <strong id="best-score-label" class="text-cyan-300">0</strong></span>
+          <span>Max Tier: <strong id="best-level-label" class="text-emerald-300">L1</strong></span>
+          <span>Slayer Rank: <strong id="best-shield-label" class="text-rose-400">Novice</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Active Gameplay Arena (Ascent) -->
+    <section id="screen-game" class="w-full max-w-lg hidden flex-col items-center">
+      
+      <!-- Top HUD -->
+      <div class="w-full glass-panel rounded-2xl p-3.5 mb-2.5 flex items-center justify-between shadow-lg">
+        <div class="flex items-center gap-2.5 font-mono-num">
+          <!-- Level Badge -->
+          <div id="hud-level-badge" class="px-2.5 py-1 rounded-xl bg-cyan-950/80 border border-cyan-500/60 flex items-center gap-1.5 text-cyan-300">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span id="hud-level-text" class="text-xs sm:text-sm font-bold">L1: GENTLE INITIATION</span>
+          </div>
+
+          <!-- 90s Sprint Timer -->
+          <div id="hud-timer-container" class="hidden items-center gap-1.5 text-cyan-400">
+            <svg class="w-4 h-4 animate-spin" style="animation-duration: 6s" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <circle cx="12" cy="12" r="10" stroke-width="2" stroke-dasharray="60" stroke-dashoffset="20"></circle>
+            </svg>
+            <span id="hud-timer" class="text-sm sm:text-base font-bold">90.0s</span>
+          </div>
+
+          <!-- Survival Hearts -->
+          <div id="hud-lives-container" class="hidden items-center gap-1">
+            <span class="hud-heart text-rose-500 text-sm">❤️</span>
+            <span class="hud-heart text-rose-500 text-sm">❤️</span>
+            <span class="hud-heart text-rose-500 text-sm">❤️</span>
+          </div>
+        </div>
+
+        <!-- Right Side: Score, Multiplier & Pause -->
+        <div class="flex items-center gap-3">
+          <div class="text-right font-mono-num">
+            <div class="text-[9px] uppercase font-bold tracking-wider text-slate-400">Score</div>
+            <div id="hud-score" class="text-base font-bold text-white">0</div>
+          </div>
+
+          <div id="hud-multiplier-badge" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center font-bold font-mono-num text-xs text-cyan-400 shadow-inner">
+            1.0x
+          </div>
+
+          <button id="btn-pause" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Pause Game">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mindful De-escalation Ambient Banner -->
+      <div id="mindful-reset-banner" class="w-full mb-2 hidden transition-all duration-300">
+        <div class="glass-panel py-2 px-3.5 rounded-2xl border border-emerald-500/40 bg-emerald-950/40 flex items-center justify-between text-xs text-emerald-200 breathe-indicator">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <span id="mindful-banner-text"><strong>Cognitive Fatigue Detected:</strong> Timer eased by +20%. Take a soft breath.</span>
+          </div>
+          <span class="text-[10px] uppercase font-mono-num font-bold text-emerald-400">Equilibrium Sync</span>
+        </div>
+      </div>
+
+      <!-- Decision Window Progress Bar & Readout -->
+      <div class="w-full mb-3 font-mono-num text-[11px] text-slate-400 flex items-center gap-2.5">
+        <span class="text-slate-500 font-bold uppercase tracking-wider text-[10px]">TIME WINDOW</span>
+        <div class="flex-1 h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 relative">
+          <div id="decision-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 w-full transition-all duration-75"></div>
+        </div>
+        <span id="decision-time-label" class="text-cyan-300 font-bold w-14 text-right">6.0s</span>
+      </div>
+
+      <!-- Directive Prompt Card -->
+      <div id="directive-wrapper" class="w-full text-center mb-3">
+        <div id="directive-card" class="glass-panel py-2 px-5 rounded-2xl border border-cyan-500/40 inline-flex items-center justify-center gap-2 shadow-md">
+          <span id="directive-sub" class="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded bg-cyan-900/60 text-cyan-300">ATTEND TO</span>
+          <span id="directive-text" class="text-sm sm:text-base font-black tracking-tight text-white uppercase drop-shadow">INK COLOR</span>
+        </div>
+      </div>
+
+      <!-- Stimulus Canvas Card -->
+      <div id="stimulus-card" class="relative w-full aspect-[4/3] max-h-[300px] glass-panel rounded-3xl p-5 flex flex-col items-center justify-center border border-slate-700/80 shadow-2xl overflow-hidden mb-3">
+        
+        <!-- Shape / Enclosure Container -->
+        <div id="shape-container" class="relative flex items-center justify-center w-44 h-44 sm:w-48 sm:h-48">
+          <svg id="stimulus-svg" class="w-full h-full shape-glow" viewBox="0 0 200 200">
+            <!-- Dynamic SVG Injected here -->
+          </svg>
+
+          <!-- Stroop Word Text Overlay -->
+          <div id="stimulus-word" class="absolute inset-0 flex items-center justify-center font-black text-3xl sm:text-4xl tracking-wider select-none pointer-events-none drop-shadow-md">
+            BLUE
+          </div>
+        </div>
+
+        <!-- Level Up Animated Banner -->
+        <div id="level-up-toast" class="absolute inset-x-4 py-3 rounded-2xl bg-cyan-950/95 border border-cyan-400 shadow-2xl backdrop-blur-md flex flex-col items-center justify-center z-40 opacity-0 pointer-events-none transition-all duration-300 transform scale-95">
+          <span class="text-[10px] uppercase tracking-widest text-cyan-300 font-mono-num font-bold">LEVEL ADVANCED</span>
+          <h3 id="level-up-title" class="text-base sm:text-lg font-black text-white">LEVEL 2</h3>
+          <p id="level-up-desc" class="text-xs text-slate-300 mt-0.5">Speed adjusted smoothly</p>
+        </div>
+
+        <!-- Invert / Trap Badges -->
+        <div id="trap-flag" class="hidden absolute top-3 px-4 py-1.5 rounded-full bg-rose-600/90 border border-rose-400 text-white text-xs font-black tracking-wider shadow-lg shadow-rose-600/40 animate-pulse">
+          🚫 IMPULSE TRAP: DO NOT TAP (WITHHOLD)
+        </div>
+
+        <div id="invert-flag" class="hidden absolute top-3 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/60 text-amber-300 text-xs font-bold tracking-wide">
+          ⚡ NEGATION: SELECT WHAT DOES NOT MATCH
+        </div>
+
+        <!-- Floating Result Feedback -->
+        <div id="stimulus-feedback" class="absolute pointer-events-none text-2xl font-black font-mono-num opacity-0 transform translate-y-0 transition-all duration-300 z-30"></div>
+      </div>
+
+      <!-- Dynamic Cognitive Benefit Reminder Card -->
+      <div id="neuro-benefit-ribbon" class="w-full glass-panel py-2 px-3.5 rounded-2xl border border-slate-800 bg-slate-900/50 mb-3 flex items-center gap-2.5 transition-all">
+        <div class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0 text-xs">
+          🧠
+        </div>
+        <div class="text-[11px] leading-tight text-slate-300 truncate">
+          <span class="font-bold text-cyan-300" id="neuro-benefit-title">Prefrontal Cortex Tuning:</span>
+          <span id="neuro-benefit-text" class="text-slate-400 ml-1">Training neural inhibition to resist automatic reflexes.</span>
+        </div>
+      </div>
+
+      <!-- Option Buttons Grid -->
+      <div id="options-grid" class="w-full grid grid-cols-2 gap-2.5 mb-2">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <!-- Trap Pass Button for Mobile/Touch -->
+      <div id="pass-container" class="w-full hidden mb-2">
+        <button id="btn-pass-trap" type="button" class="w-full py-3 rounded-2xl border border-emerald-500/60 bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-300 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg">
+          <span>✓ Confirmed: Hold Response (Withhold Tap)</span>
+          <span class="text-[10px] font-mono-num text-emerald-400/80">[Spacebar]</span>
+        </button>
+      </div>
+
+      <!-- Keyboard shortcuts legend -->
+      <div class="text-[10px] text-slate-500 text-center font-mono-num hidden sm:block">
+        Shortcut Keys: <span class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">1</span> <span class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">2</span> <span class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">3</span> <span class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">4</span>. Space to Hold on Traps.
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Neuro-Assessment Diagnostics Report -->
+    <section id="screen-results" class="w-full max-w-lg hidden">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden text-center border-t border-violet-500/40">
+        
+        <div id="result-rank-badge" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-400 via-violet-500 to-emerald-400 mx-auto flex items-center justify-center shadow-lg shadow-violet-500/25 mb-3 font-black text-2xl text-slate-950">
+          A
+        </div>
+
+        <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-1">
+          Strong Focal Flow
+        </h2>
+        <p class="text-slate-400 text-xs sm:text-sm mb-5 font-mono-num">
+          Synaptic Executive Performance Summary
+        </p>
+
+        <!-- Metric Cards Grid -->
+        <div class="grid grid-cols-2 gap-2.5 mb-5 text-left font-mono-num">
+          
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block mb-0.5">Final Score</span>
+            <div id="stat-final-score" class="text-xl sm:text-2xl font-bold text-cyan-400">0</div>
+            <span class="text-[9px] text-slate-500">Executive Pts</span>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block mb-0.5">Peak Tier</span>
+            <div id="stat-level-reached" class="text-xl sm:text-2xl font-bold text-emerald-400">L1</div>
+            <span id="stat-streak-peak" class="text-[9px] text-slate-500">Max Streak: 0</span>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block mb-0.5">Response Latency</span>
+            <div id="stat-avg-rt" class="text-xl sm:text-2xl font-bold text-violet-400">0 ms</div>
+            <span class="text-[9px] text-slate-500">Reaction Speed</span>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block mb-0.5">Equilibrium</span>
+            <div id="stat-accuracy" class="text-xl sm:text-2xl font-bold text-amber-400">0%</div>
+            <span id="stat-acc-count" class="text-[9px] text-slate-500">Emotional Balance</span>
+          </div>
+        </div>
+
+        <!-- Qualitative Diagnosis Box -->
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-left mb-4">
+          <div class="flex items-center gap-2 mb-1">
+            <div class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></div>
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono-num">Cognitive Evaluation</h4>
+          </div>
+          <p id="stat-summary-text" class="text-xs text-slate-300 leading-relaxed">
+            Calibration complete.
+          </p>
+        </div>
+
+        <!-- Science & Utility Explainer Card -->
+        <div class="bg-cyan-950/40 border border-cyan-500/30 rounded-2xl p-4 text-left mb-5">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-sm">🌱</span>
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 font-mono-num">Long-Term Mental Fitness</h4>
+          </div>
+          <p class="text-xs text-cyan-100/80 leading-relaxed">
+            This exercise trains the <em>Dorsolateral Prefrontal Cortex</em> to separate automatic habit from intentional choice, enhancing deep focus, impulse control, and emotional composure under pressure.
+          </p>
+        </div>
+
+        <!-- Action CTAs -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button id="btn-replay" type="button" class="flex-1 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-cyan-500 via-violet-600 to-emerald-500 text-slate-950 shadow-lg shadow-cyan-500/20 hover:brightness-110 active:scale-95 transition cursor-pointer">
+            Play Again
+          </button>
+          <button id="btn-home-return" type="button" class="px-6 py-3.5 rounded-xl font-semibold text-xs uppercase tracking-wider bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+            Parameters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: ANTI-SCROLL SHIELD ARENA -->
+    <section id="screen-shield" class="w-full max-w-lg hidden flex-col items-center">
+      
+      <!-- Shield Top HUD -->
+      <div class="w-full glass-panel rounded-2xl p-3.5 mb-2.5 flex items-center justify-between shadow-lg">
+        <div class="flex items-center gap-2.5 font-mono-num">
+          <div class="px-2.5 py-1 rounded-xl bg-emerald-950/80 border border-emerald-500/60 flex items-center gap-1.5 text-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span id="shield-hud-title" class="text-xs sm:text-sm font-bold">FEED RESISTANCE</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-cyan-300">
+            <span id="shield-session-time" class="text-xs sm:text-sm font-bold">00:00</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 font-mono-num">
+          <div class="text-right">
+            <div class="text-[9px] uppercase font-bold tracking-wider text-slate-400">Impulses Mastered</div>
+            <div id="shield-hud-resisted" class="text-sm sm:text-base font-bold text-emerald-300">0</div>
+          </div>
+          <button id="btn-shield-exit" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Exit Shield">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mindful Interruption Modal / Banner on Erratic Touch -->
+      <div id="impulse-alert-banner" class="w-full mb-2 hidden transition-all duration-300">
+        <div class="glass-panel py-3 px-4 rounded-2xl border border-amber-500/70 bg-amber-950/70 flex items-center justify-between text-xs text-amber-200 shadow-xl">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🛑</span>
+            <div>
+              <strong class="font-bold text-amber-300 block">Impulse Detected!</strong>
+              <span>Is this an automatic reflex or deliberate intention? Pause and breathe.</span>
+            </div>
+          </div>
+          <button id="btn-dismiss-impulse" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold font-mono-num text-[11px] shrink-0">
+    <!-- SCREEN 4: GAMIFIED ARCADE ARENA (DOPAMINE SURGE: THE ALGORITHM SLAYER) -->
+    <section id="screen-shield" class="w-full max-w-lg hidden flex-col items-center select-none">
+      
+      <!-- Slayer Top HUD -->
+      <div class="w-full glass-panel rounded-2xl p-3 mb-2 flex items-center justify-between shadow-lg font-mono-num">
+        <div class="flex items-center gap-2">
+          <!-- Rank & Multiplier -->
+          <div class="px-2.5 py-1 rounded-xl bg-rose-950/80 border border-rose-500/60 flex items-center gap-1.5 text-rose-300">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span id="slayer-rank-badge" class="text-xs font-black">ATTENTION SLAYER</span>
+          </div>
+          <div id="slayer-combo-badge" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold">
+            1.0x
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-[9px] uppercase font-bold text-slate-400">Score</div>
+            <div id="slayer-hud-score" class="text-base font-black text-white">0</div>
+          </div>
+          <button id="btn-slayer-exit" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Exit Feed">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dopamine Integrity & EMP Charge Status Bars -->
+      <div class="w-full grid grid-cols-2 gap-2 mb-2 font-mono-num text-[10px]">
+        
+        <!-- Dopamine Integrity Health Meter -->
+        <div class="glass-panel p-2 rounded-xl border border-slate-800">
+          <div class="flex justify-between items-center mb-1 text-slate-300 font-bold">
+            <span class="flex items-center gap-1 text-rose-400">❤️ DOPAMINE INTEGRITY</span>
+            <span id="dopamine-val" class="text-rose-400 font-extrabold">100%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div id="dopamine-bar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 w-full transition-all duration-150"></div>
+          </div>
+        </div>
+
+        <!-- Clarity EMP Battery -->
+        <div class="glass-panel p-2 rounded-xl border border-slate-800">
+          <div class="flex justify-between items-center mb-1 text-slate-300 font-bold">
+            <span class="flex items-center gap-1 text-cyan-300">⚡ FOCUS EMP</span>
+            <span id="emp-count" class="text-cyan-300 font-extrabold">0/5 ORBS</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800 flex gap-0.5 p-0.5">
+            <div class="emp-cell flex-1 bg-slate-800 rounded"></div>
+            <div class="emp-cell flex-1 bg-slate-800 rounded"></div>
+            <div class="emp-cell flex-1 bg-slate-800 rounded"></div>
+            <div class="emp-cell flex-1 bg-slate-800 rounded"></div>
+            <div class="emp-cell flex-1 bg-slate-800 rounded"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE ARCADE CANVAS & ARENA -->
+      <div id="arcade-arena-wrapper" class="relative w-full aspect-[4/5] sm:aspect-[4/4] max-h-[460px] glass-panel rounded-3xl overflow-hidden border border-slate-700/80 shadow-2xl flex flex-col justify-between">
+        
+        <!-- Canvas for particle slicing, laser beams & orbs -->
+        <canvas id="slayer-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+        <!-- Dynamic Feed Items Layer -->
+        <div id="slayer-feed-container" class="relative w-full h-full overflow-hidden z-20">
+          <!-- Algorithmic cards injected here -->
+        </div>
+
+        <!-- Boss Overlay Warning -->
+        <div id="boss-alert-overlay" class="absolute inset-x-4 top-4 p-3 rounded-2xl bg-rose-950/95 border-2 border-rose-500 shadow-2xl flex items-center justify-between z-40 transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none boss-glow">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-rose-600 text-white font-black text-sm flex items-center justify-center">👾</div>
+            <div>
+              <div class="text-xs font-black text-white tracking-wide">BOSS RAID: DOOMSCROLL TITAN</div>
+              <div id="boss-challenge-text" class="text-[10px] text-rose-200 font-mono-num font-bold">SLAY 4 TOXIC BOMBS IN 6s!</div>
+            </div>
+          </div>
+          <span id="boss-timer" class="text-sm font-mono-num font-black text-white px-2.5 py-1 rounded-lg bg-rose-900 border border-rose-400">6.0s</span>
+        </div>
+
+        <!-- EMP Shockwave Visual Burst Element -->
+        <div id="emp-burst-ring" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full border-4 border-cyan-400 bg-cyan-400/20 pointer-events-none hidden z-30"></div>
+
+        <!-- Touch / Action Guide in-game bar -->
+        <div class="absolute bottom-2 inset-x-2 z-30 glass-panel py-1.5 px-3 rounded-xl border border-slate-800 text-center font-mono-num text-[10px] text-slate-400 flex items-center justify-between">
+          <span>👈 Flick/Swipe cards away</span>
+          <button id="btn-fire-emp" type="button" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold hover:bg-cyan-500/30 transition disabled:opacity-30 disabled:pointer-events-none" disabled>
+            ⚡ BLAST EMP [SPACE]
+          </button>
+          <span>🎯 Tap orbs</span>
+        </div>
+
+      </div>
+
+      <!-- Real-world dopamine neuroscience benefit -->
+      <div class="w-full glass-panel py-2 px-3.5 rounded-2xl border border-slate-800 bg-slate-900/50 mt-2 flex items-center gap-2.5">
+        <span class="text-sm">🛡️</span>
+        <div class="text-[11px] leading-tight text-slate-300 font-mono-num">
+          <strong class="text-rose-400">Inhibition Mastery:</strong> You are actively interrupting the unthinking swipe habit loop.
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Pause Modal -->
+  <div id="modal-pause" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-sm w-full rounded-3xl p-6 text-center border border-slate-700 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-white mb-1">Training Paused</h3>
+      <p class="text-xs text-slate-400 mb-6">Take a steady breath to reset your focal baseline.</p>
+      
+      <div class="space-y-2">
+        <button id="btn-resume" type="button" class="w-full py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs uppercase tracking-wider transition cursor-pointer">
+          Resume
+        </button>
+        <button id="btn-quit" type="button" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs uppercase tracking-wider transition cursor-pointer">
+          End Session
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div id="modal-instructions" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-left border border-slate-700 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-white">Cognitive Protocol Guide</h3>
+        </div>
+        <button id="btn-close-instructions" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <p class="text-cyan-300 font-semibold">
+          Calibrated timing ensures you always have ample time to process without panic:
+        </p>
+        
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+          <div><strong class="text-cyan-400">1. INK COLOR:</strong> Identify the color of the text (ignore what it spells).</div>
+          <div><strong class="text-violet-400">2. WORD MEANING:</strong> Read the word text (ignore font color).</div>
+          <div><strong class="text-emerald-400">3. SHAPE FORM:</strong> Identify the outer geometric shape (Circle, Triangle, Square, Pentagon).</div>
+          <div><strong class="text-amber-400">4. VERTEX / CORNERS:</strong> Count corners (Circle = 0, Triangle = 3, Square = 4, etc.).</div>
+          <div><strong class="text-rose-400">5. NEGATION (L8+):</strong> Tap the attribute that does <span class="underline">NOT</span> appear.</div>
+          <div><strong class="text-white">6. IMPULSE TRAPS (L7+):</strong> When "DO NOT TAP" appears, simply withhold your click or tap "Hold Response" to succeed!</div>
+        </div>
+
+        <p class="text-slate-400">
+          Timers begin at <strong>6.0 seconds</strong> and gradually step down to a locked floor of <strong>3.0 seconds</strong> at Level 10. Accuracy and focus always trump frantic speed.
+        </p>
+      </div>
+
+      <button id="btn-confirm-instructions" type="button" class="w-full mt-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-500 text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer">
+        Understood & Ready
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-10 w-full max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-800/40">
+    <div class="flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>NeuroPulse Engine v5.0 Active</span>
+    </div>
+    <div class="flex items-center gap-3 font-mono-num">
+      <span>Calibrated & Gamified</span>
+      <span class="text-slate-400 font-semibold tracking-wider flex items-center gap-1">
+        <svg class="w-3 h-3 text-cyan-400" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        © VishalG
+      </span>
+    </div>
+  </footer>
+
+  <!-- Single File Self-Contained JavaScript Engine -->
+  <script>
+    /**
+     * NEUROPULSE: SYNAPTIC ASCENT & DOPAMINE SURGE: THE ALGORITHM SLAYER
+     * High-energy arcade feed-slicing gamification + Calibrated progressive Stroop ladder
+     * Watermark: © VishalG
+     */
+
+    // --- 1. PROCEDURAL SOUND SYNTHESIZER ---
+    class WebAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.droneOsc = null;
+        this.droneGain = null;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+              this.ctx = new AudioContext();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {
+          console.warn("AudioContext init error:", e);
+        }
+      }
+
+      // Fast laser slice sound for swiping/deflecting toxic bait
+      playSliceLaser() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(1200, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.12);
+
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } catch (e) {}
+      }
+
+      // Deep Sub-Bass EMP Blast
+      playEmpBoom() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(32, now + 0.55);
+
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        } catch (e) {}
+      }
+
+      // High-pitched crystal orb chime
+      playOrbCollect() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1760, now + 0.15);
+
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } catch (e) {}
+      }
+
+      // Algorithmic Trap Damage Zap
+      playTrapZap() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.setValueAtTime(90, now + 0.08);
+
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } catch (e) {}
+      }
+
+      playClick() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(200, this.ctx.currentTime + 0.03);
+
+          gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.03);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.03);
+        } catch (e) {}
+      }
+
+      playSuccess(streak = 1) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const baseFreq = Math.min(880, 480 + (streak * 15));
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.3, now + 0.12);
+
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } catch (e) {}
+      }
+
+      playCalmReset() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const chord = [261.63, 329.63, 392.00];
+          chord.forEach(freq => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const now = this.ctx.currentTime;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.8);
+          });
+        } catch (e) {}
+      }
+
+      playError() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(200, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.2);
+
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        } catch (e) {}
+      }
+
+      playLevelUp() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const notes = [440, 554.37, 659.25, 880];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const t = this.ctx.currentTime + (idx * 0.08);
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.09, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          });
+        } catch (e) {}
+      }
+
+      playFinish() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const notes = [392, 523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const t = this.ctx.currentTime + (idx * 0.09);
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.08, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.28);
+          });
+        } catch (e) {}
+      }
+    }
+
+    const sound = new WebAudioEngine();
+
+    // --- 2. ARCADE CONTENT & BAIT GENERATOR ---
+    const RAGE_BAIT_DATA = [
+      { user: "@toxic_drama", headline: "You won't BELIEVE who just got CANCELLED! 😱", tag: "DRAMA" },
+      { user: "@instant_rage", headline: "Why this person ruined everything for all of us! 😡", tag: "RAGE" },
+      { user: "@leak_central", headline: "URGENT LEAK: Watch before it gets taken down! 🚨", tag: "VIRAL" },
+      { user: "@shock_feed", headline: "Proof that you have been doing this WRONG your whole life! 🤯", tag: "CLICKBAIT" },
+      { user: "@crypto_hustle", headline: "Teen made $900K in 20 minutes with this one secret! 💸", tag: "SCAM" },
+      { user: "@fomo_drops", headline: "Everyone is talking about this except you! Don't miss out! 🔥", tag: "FOMO" }
+    ];
+
+    const PHANTOM_BADGES = [
+      { count: "99+", label: "Unread DMs Waiting", tag: "ALERT" },
+      { count: "🔴 1", label: "Tagged in embarrassing post", tag: "NOTIF" },
+      { count: "🔥 24", label: "Streak dying in 2 mins!", tag: "URGENT" }
+    ];
+
+    const WISDOM_QUOTES = [
+      "Attention is your sovereign wealth.",
+      "The algorithm sells your focus; reclaim it.",
+      "Stillness is the ultimate modern superpower.",
+      "Deliberate intent overcomes cheap dopamine."
+    ];
+
+    // Stroop Ladder Config
+    const COLORS = [
+      { id: 'red', name: 'RED', hex: '#f43f5e' },
+      { id: 'cyan', name: 'CYAN', hex: '#06b6d4' },
+      { id: 'yellow', name: 'YELLOW', hex: '#fbbf24' },
+      { id: 'purple', name: 'PURPLE', hex: '#a855f7' },
+      { id: 'emerald', name: 'EMERALD', hex: '#10b981' }
+    ];
+
+    const SHAPES = [
+      { id: 'circle', name: 'CIRCLE', sides: 0, svg: `<circle cx="100" cy="100" r="68" stroke="currentColor" stroke-width="7" fill="none"/>` },
+      { id: 'triangle', name: 'TRIANGLE', sides: 3, svg: `<polygon points="100,32 172,165 28,165" stroke="currentColor" stroke-width="7" stroke-linejoin="round" fill="none"/>` },
+      { id: 'square', name: 'SQUARE', sides: 4, svg: `<rect x="38" y="38" width="124" height="124" rx="14" stroke="currentColor" stroke-width="7" stroke-linejoin="round" fill="none"/>` },
+      { id: 'pentagon', name: 'PENTAGON', sides: 5, svg: `<polygon points="100,28 172,82 144,165 56,165 28,82" stroke="currentColor" stroke-width="7" stroke-linejoin="round" fill="none"/>` }
+    ];
+
+    const DIRECTIVES = {
+      INK_COLOR: { id: 'INK_COLOR', label: 'INK COLOR', desc: 'COLOR OF FONT' },
+      WORD_TEXT: { id: 'WORD_TEXT', label: 'WORD MEANING', desc: 'READ THE TEXT' },
+      SHAPE_NAME: { id: 'SHAPE_NAME', label: 'SHAPE FORM', desc: 'OUTER GEOMETRY' },
+      SHAPE_SIDES: { id: 'SHAPE_SIDES', label: 'VERTEX / EDGES', desc: 'COUNT CORNERS' },
+      TRAP_ROUND: { id: 'TRAP_ROUND', label: 'INHIBIT IMPULSE', desc: 'ABORT RESPONSE' }
+    };
+
+    const LEVEL_TIERS = [
+      { level: 1, title: 'L1: GENTLE INITIATION', timeSeconds: 6.0, rules: [DIRECTIVES.INK_COLOR], allowInvert: false, conflictRate: 0.2, advanceTarget: 4 },
+      { level: 2, title: 'L2: DUAL SEMANTICS', timeSeconds: 5.5, rules: [DIRECTIVES.INK_COLOR, DIRECTIVES.WORD_TEXT], allowInvert: false, conflictRate: 0.4, advanceTarget: 5 },
+      { level: 3, title: 'L3: READING RESISTANCE', timeSeconds: 5.0, rules: [DIRECTIVES.INK_COLOR, DIRECTIVES.WORD_TEXT], allowInvert: false, conflictRate: 0.6, advanceTarget: 5 },
+      { level: 4, title: 'L4: SHAPE GEOMETRY', timeSeconds: 4.5, rules: [DIRECTIVES.INK_COLOR, DIRECTIVES.WORD_TEXT, DIRECTIVES.SHAPE_NAME], allowInvert: false, conflictRate: 0.65, advanceTarget: 6 },
+      { level: 5, title: 'L5: VERTEX DISCRIMINATION', timeSeconds: 4.2, rules: [DIRECTIVES.INK_COLOR, DIRECTIVES.WORD_TEXT, DIRECTIVES.SHAPE_NAME, DIRECTIVES.SHAPE_SIDES], allowInvert: false, conflictRate: 0.7, advanceTarget: 6 },
+      { level: 6, title: 'L6: ATTENTIVE SHIFT', timeSeconds: 3.8, rules: [DIRECTIVES.INK_COLOR, DIRECTIVES.WORD_TEXT, DIRECTIVES.SHAPE_NAME, DIRECTIVES.SHAPE_SIDES], allowInvert: false, conflictRate: 0.75, advanceTarget: 7 },
+      { level: 7, title: 'L7: IMPULSE INHIBITION', timeSeconds: 3.5, rules: [DIRECTIVES.INK_COLOR, DIRECTIVES.WORD_TEXT, DIRECTIVES.SHAPE_NAME, DIRECTIVES.SHAPE_SIDES, DIRECTIVES.TRAP_ROUND], allowInvert: false, conflictRate: 0.8, advanceTarget: 7 },
+      { level: 8, title: 'L8: NEGATION RULES', timeSeconds: 3.3, rules: [DIRECTIVES.INK_COLOR, DIRECTIVES.WORD_TEXT, DIRECTIVES.SHAPE_NAME, DIRECTIVES.SHAPE_SIDES, DIRECTIVES.TRAP_ROUND], allowInvert: true, conflictRate: 0.85, advanceTarget: 8 },
+      { level: 9, title: 'L9: HIGH INTERFERENCE', timeSeconds: 3.1, rules: [DIRECTIVES.INK_COLOR, DIRECTIVES.WORD_TEXT, DIRECTIVES.SHAPE_NAME, DIRECTIVES.SHAPE_SIDES, DIRECTIVES.TRAP_ROUND], allowInvert: true, conflictRate: 0.9, advanceTarget: 8 },
+      { level: 10, title: 'L10: APEX ASCENT', timeSeconds: 3.0, rules: [DIRECTIVES.INK_COLOR, DIRECTIVES.WORD_TEXT, DIRECTIVES.SHAPE_NAME, DIRECTIVES.SHAPE_SIDES, DIRECTIVES.TRAP_ROUND], allowInvert: true, conflictRate: 0.95, advanceTarget: 10 }
+    ];
+
+    // --- 3. STATE ---
+    const state = {
+      activePillar: 'ascent', // 'ascent' | 'shield'
+      difficulty: 'easy',
+      mode: 'progressive',
+
+      // Synaptic Ascent State
+      currentLevel: 1,
+      levelCorrectCount: 0,
+      consecutiveErrors: 0,
+      easeBufferSeconds: 0,
+      isDeescalating: false,
+      isPlaying: false,
+      isPaused: false,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      multiplier: 1.0,
+      lives: 3,
+      sprintTimeLeft: 90.0,
+      trialDurationMs: 6000,
+      trialStartTime: 0,
+      reactionTimes: [],
+      correctTrials: 0,
+      totalTrials: 0,
+
+      // Continuous Dynamic Difficulty Adjustment (DDA) Rolling Engine
+      decisionHistory: [], // stores last 5 decisions: { rt, success, jitter }
+      dynamicModifier: 1.0, // multiplier on speed and decoys (0.75x relaxed to 1.35x apex flow)
+      cognitiveState: 'CENTERED', // 'FATIGUED' | 'CENTERED' | 'APEX_FLOW'
+
+      // Gamified Dopamine Slayer State
+      slayerDiff: 'chill', // 'chill' | 'overdrive' | 'insane'
+      slayerActive: false,
+      slayerScore: 0,
+      slayerCombo: 1,
+      dopamineHealth: 100, // 0 to 100%
+      empOrbsCollected: 0, // 0 to 5
+      baitsSliced: 0,
+      trapsAvoided: 0,
+      activeCards: [], // active on-screen feed cards
+      slayerSpawnInterval: null,
+      slayerLoopAnimId: null,
+      bossActive: false,
+      bossRemaining: 4,
+      bossTimer: 6.0,
+      bossInterval: null,
+      slayerParticles: []
+    };
+
+    // --- 4. DOM REFS ---
+    const dom = {
+      screenHome: document.getElementById('screen-home'),
+      screenGame: document.getElementById('screen-game'),
+      screenResults: document.getElementById('screen-results'),
+      screenShield: document.getElementById('screen-shield'),
+
+      appSubBadge: document.getElementById('app-sub-badge'),
+      tabNavAscent: document.getElementById('tab-nav-ascent'),
+      tabNavShield: document.getElementById('tab-nav-shield'),
+      heroSelectAscent: document.getElementById('hero-select-ascent'),
+      heroSelectShield: document.getElementById('hero-select-shield'),
+      homeAscentPanel: document.getElementById('home-ascent-panel'),
+      homeShieldPanel: document.getElementById('home-shield-panel'),
+
+      slayerDiffButtons: document.querySelectorAll('.slayer-diff-btn'),
+      btnStartSlayer: document.getElementById('btn-start-slayer'),
+      bestShieldLabel: document.getElementById('best-shield-label'),
+
+      // Slayer Arena
+      slayerRankBadge: document.getElementById('slayer-rank-badge'),
+      slayerComboBadge: document.getElementById('slayer-combo-badge'),
+      slayerHudScore: document.getElementById('slayer-hud-score'),
+      btnSlayerExit: document.getElementById('btn-slayer-exit'),
+      dopamineBar: document.getElementById('dopamine-bar'),
+      dopamineVal: document.getElementById('dopamine-val'),
+      empCount: document.getElementById('emp-count'),
+      empCells: document.querySelectorAll('.emp-cell'),
+      btnFireEmp: document.getElementById('btn-fire-emp'),
+      arcadeArenaWrapper: document.getElementById('arcade-arena-wrapper'),
+      slayerCanvas: document.getElementById('slayer-canvas'),
+      slayerFeedContainer: document.getElementById('slayer-feed-container'),
+      bossAlertOverlay: document.getElementById('boss-alert-overlay'),
+      bossChallengeText: document.getElementById('boss-challenge-text'),
+      bossTimer: document.getElementById('boss-timer'),
+      empBurstRing: document.getElementById('emp-burst-ring'),
+
+      // Ascent DOMs
+      hudMindState: document.getElementById('hud-mind-state'),
+      stateDot: document.getElementById('state-dot'),
+      stateLabel: document.getElementById('state-label'),
+      ddaBadge: document.getElementById('dda-badge'),
+      mindfulResetBanner: document.getElementById('mindful-reset-banner'),
+      mindfulBannerText: document.getElementById('mindful-banner-text'),
+      btnStart: document.getElementById('btn-start'),
+      diffButtons: document.querySelectorAll('.diff-btn'),
+      modeButtons: document.querySelectorAll('.mode-btn'),
+      bestScoreLabel: document.getElementById('best-score-label'),
+      bestLevelLabel: document.getElementById('best-level-label'),
+
+      hudLevelBadge: document.getElementById('hud-level-badge'),
+      hudLevelText: document.getElementById('hud-level-text'),
+      hudTimerContainer: document.getElementById('hud-timer-container'),
+      hudTimer: document.getElementById('hud-timer'),
+      hudLivesContainer: document.getElementById('hud-lives-container'),
+      hudHearts: document.querySelectorAll('.hud-heart'),
+      hudScore: document.getElementById('hud-score'),
+      hudMultiplier: document.getElementById('hud-multiplier-badge'),
+
+      decisionProgressBar: document.getElementById('decision-progress-bar'),
+      decisionTimeLabel: document.getElementById('decision-time-label'),
+      btnPause: document.getElementById('btn-pause'),
+
+      directiveCard: document.getElementById('directive-card'),
+      directiveSub: document.getElementById('directive-sub'),
+      directiveText: document.getElementById('directive-text'),
+      stimulusCard: document.getElementById('stimulus-card'),
+      stimulusSvg: document.getElementById('stimulus-svg'),
+      stimulusWord: document.getElementById('stimulus-word'),
+      trapFlag: document.getElementById('trap-flag'),
+      invertFlag: document.getElementById('invert-flag'),
+      stimulusFeedback: document.getElementById('stimulus-feedback'),
+      levelUpToast: document.getElementById('level-up-toast'),
+      levelUpTitle: document.getElementById('level-up-title'),
+      levelUpDesc: document.getElementById('level-up-desc'),
+      optionsGrid: document.getElementById('options-grid'),
+      passContainer: document.getElementById('pass-container'),
+      btnPassTrap: document.getElementById('btn-pass-trap'),
+
+      neuroBenefitRibbon: document.getElementById('neuro-benefit-ribbon'),
+      neuroBenefitTitle: document.getElementById('neuro-benefit-title'),
+      neuroBenefitText: document.getElementById('neuro-benefit-text'),
+
+      modalPause: document.getElementById('modal-pause'),
+      btnResume: document.getElementById('btn-resume'),
+      btnQuit: document.getElementById('btn-quit'),
+      modalInstructions: document.getElementById('modal-instructions'),
+      btnGuide: document.getElementById('btn-guide'),
+      btnCloseInstructions: document.getElementById('btn-close-instructions'),
+      btnConfirmInstructions: document.getElementById('btn-confirm-instructions'),
+
+      btnSound: document.getElementById('btn-sound'),
+      iconSoundOn: document.getElementById('icon-sound-on'),
+      iconSoundOff: document.getElementById('icon-sound-off'),
+      btnContrast: document.getElementById('btn-contrast'),
+
+      statFinalScore: document.getElementById('stat-final-score'),
+      statLevelReached: document.getElementById('stat-level-reached'),
+      statStreakPeak: document.getElementById('stat-streak-peak'),
+      statAvgRt: document.getElementById('stat-avg-rt'),
+      statAccuracy: document.getElementById('stat-accuracy'),
+      statAccCount: document.getElementById('stat-acc-count'),
+      statSummaryText: document.getElementById('stat-summary-text'),
+      resultRankBadge: document.getElementById('result-rank-badge'),
+      resultTitle: document.getElementById('result-title'),
+      btnReplay: document.getElementById('btn-replay'),
+      btnHomeReturn: document.getElementById('btn-home-return')
+    };
+
+    // Canvas 2D context for particles
+    const canvasCtx = dom.slayerCanvas.getContext('2d');
+    function resizeCanvas() {
+      if (dom.arcadeArenaWrapper) {
+        dom.slayerCanvas.width = dom.arcadeArenaWrapper.clientWidth;
+        dom.slayerCanvas.height = dom.arcadeArenaWrapper.clientHeight;
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // Dynamic Cognitive Balancer (DDA Evaluation Algorithm)
+    function evaluateCognitiveLoad(reactionTime, isSuccess) {
+      // Record trial in rolling window (max 5)
+      state.decisionHistory.push({ rt: reactionTime, success: isSuccess });
+      if (state.decisionHistory.length > 5) {
+        state.decisionHistory.shift();
+      }
+
+      const count = state.decisionHistory.length;
+      if (count < 3) return; // need baseline
+
+      const successRate = state.decisionHistory.filter(d => d.success).length / count;
+      const avgRt = state.decisionHistory.reduce((acc, d) => acc + d.rt, 0) / count;
+
+      // Check for Cognitive Strain / Fatigue:
+      if (state.consecutiveErrors >= 2 || successRate < 0.5 || avgRt > 2800) {
+        state.cognitiveState = 'FATIGUED';
+        state.dynamicModifier = Math.max(0.75, state.dynamicModifier - 0.1);
+        state.easeBufferSeconds = 1.2; // expand decision window smoothly
+        dom.mindfulResetBanner.classList.remove('hidden');
+        dom.mindfulBannerText.innerHTML = `<strong>Tension Sensed:</strong> Pacing eased (+20%). Synchronize with your breath.`;
+        sound.playCalmReset();
+      } else if (successRate >= 0.85 && avgRt < 1600 && state.streak >= 4) {
+        // User in Apex Flow: seamlessly sharpen difficulty and contract timer toward 3.0s minimum floor
+        state.cognitiveState = 'APEX_FLOW';
+        state.dynamicModifier = Math.min(1.35, state.dynamicModifier + 0.05);
+        state.easeBufferSeconds = 0;
+        dom.mindfulResetBanner.classList.add('hidden');
+      } else {
+        // Balanced Equilibrium
+        state.cognitiveState = 'CENTERED';
+        state.dynamicModifier = 1.0;
+        dom.mindfulResetBanner.classList.add('hidden');
+      }
+
+      if (dom.ddaBadge) {
+        dom.ddaBadge.innerText = `DDA: ${state.dynamicModifier.toFixed(2)}x`;
+      }
+    }
+
+    // Neuroscience micro-insights library
+    const NEURO_INSIGHTS = [
+      { title: "Prefrontal Cortex Neuroplasticity:", text: "Overcoming habitual Stroop impulses expands gray matter density." },
+      { title: "Anterior Cingulate Filtering:", text: "Your brain suppresses irrelevant visual noise to optimize decision latency." },
+      { title: "Dopamine Receptor Equilibrium:", text: "Withholding impulsive taps restores endogenous baseline focus." },
+      { title: "Working Memory Scaling:", text: "Dual-task geometric vertex discrimination exercises synaptic flexibility." }
+    ];
+
+    function updateNeuroInsight() {
+      const insight = NEURO_INSIGHTS[Math.floor(Math.random() * NEURO_INSIGHTS.length)];
+      if (dom.neuroBenefitTitle && dom.neuroBenefitText) {
+        dom.neuroBenefitTitle.innerText = insight.title;
+        dom.neuroBenefitText.innerText = insight.text;
+      }
+    }
+
+    // --- PILLAR SWITCHER LOGIC ---
+    function setPillar(pillar) {
+      sound.playClick();
+      state.activePillar = pillar;
+      if (pillar === 'ascent') {
+        dom.appSubBadge.innerText = 'Adaptive Ascent';
+        dom.tabNavAscent.className = "px-2.5 py-1 rounded-lg font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition";
+        dom.tabNavShield.className = "px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition";
+        dom.heroSelectAscent.className = "flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition";
+        dom.heroSelectShield.className = "flex-1 py-1.5 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition";
+        dom.homeAscentPanel.classList.remove('hidden');
+        dom.homeShieldPanel.classList.add('hidden');
+      } else {
+        dom.appSubBadge.innerText = 'Dopamine Slayer';
+        dom.tabNavShield.className = "px-2.5 py-1 rounded-lg font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 transition";
+        dom.tabNavAscent.className = "px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition";
+        dom.heroSelectShield.className = "flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 transition";
+        dom.heroSelectAscent.className = "flex-1 py-1.5 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition";
+        dom.homeShieldPanel.classList.remove('hidden');
+        dom.homeAscentPanel.classList.add('hidden');
+      }
+    }
+
+    dom.tabNavAscent.addEventListener('click', () => setPillar('ascent'));
+    dom.tabNavShield.addEventListener('click', () => setPillar('shield'));
+    dom.heroSelectAscent.addEventListener('click', () => setPillar('ascent'));
+    dom.heroSelectShield.addEventListener('click', () => setPillar('shield'));
+
+    // Slayer Difficulty Selector
+    dom.slayerDiffButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.playClick();
+        dom.slayerDiffButtons.forEach(b => {
+          b.classList.remove('active', 'bg-cyan-950/50', 'border-cyan-500', 'text-cyan-200');
+          b.classList.add('border-slate-800', 'bg-slate-900/60', 'text-slate-300');
+        });
+        btn.classList.add('active', 'bg-cyan-950/50', 'border-cyan-500', 'text-cyan-200');
+        btn.classList.remove('border-slate-800', 'bg-slate-900/60', 'text-slate-300');
+        state.slayerDiff = btn.dataset.slayerDiff;
+      });
+    });
+
+    // --- 5. DOPAMINE SURGE: ARCADE SLAYER ENGINE ---
+    function startSlayerGauntlet() {
+      sound.playClick();
+      state.slayerActive = true;
+      state.slayerScore = 0;
+      state.slayerCombo = 1;
+      state.dopamineHealth = 100;
+      state.empOrbsCollected = 0;
+      state.baitsSliced = 0;
+      state.trapsAvoided = 0;
+      state.activeCards = [];
+      state.slayerParticles = [];
+      state.bossActive = false;
+
+      updateSlayerHUD();
+      dom.slayerFeedContainer.innerHTML = '';
+      resizeCanvas();
+
+      dom.screenHome.classList.add('hidden');
+      dom.screenGame.classList.add('hidden');
+      dom.screenResults.classList.add('hidden');
+      dom.screenShield.classList.remove('hidden');
+      dom.screenShield.classList.add('flex');
+
+      // Card Spawn Timers based on difficulty
+      let spawnRate = 2200; // chill
+      if (state.slayerDiff === 'overdrive') spawnRate = 1600;
+      if (state.slayerDiff === 'insane') spawnRate = 1100;
+
+      if (state.slayerSpawnInterval) clearInterval(state.slayerSpawnInterval);
+      state.slayerSpawnInterval = setInterval(() => {
+        if (state.slayerActive && !state.bossActive) {
+          spawnAlgorithmicCard();
+        }
+      }, spawnRate);
+
+      // Trigger first card immediately
+      spawnAlgorithmicCard();
+
+      // Boss Raid every 45s
+      setTimeout(() => {
+        if (state.slayerActive) triggerBossEncounter();
+      }, 45000);
+
+      // Start Physics & Particle Animation Loop
+      if (state.slayerLoopAnimId) cancelAnimationFrame(state.slayerLoopAnimId);
+      lastFrameTime = performance.now();
+      slayerGameLoop();
+    }
+
+    let lastFrameTime = performance.now();
+
+    function slayerGameLoop() {
+      if (!state.slayerActive) return;
+
+      const now = performance.now();
+      const dt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      // Update particle physics on canvas
+      updateAndDrawParticles(dt);
+
+      // Move falling cards
+      const arenaH = dom.arcadeArenaWrapper.clientHeight;
+      const speedModifier = (state.slayerDiff === 'insane' ? 1.4 : (state.slayerDiff === 'overdrive' ? 1.15 : 0.9));
+
+      for (let i = state.activeCards.length - 1; i >= 0; i--) {
+        const cardObj = state.activeCards[i];
+        cardObj.y += cardObj.speed * speedModifier * dt;
+        cardObj.element.style.transform = `translate3d(${cardObj.x}px, ${cardObj.y}px, 0)`;
+
+        // Check if card reached bottom without being deflected
+        if (cardObj.y > arenaH - 50) {
+          // Card reached bottom
+          if (cardObj.type === 'bait' || cardObj.type === 'bomb') {
+            // Algorithmic bait penetrated mental defenses!
+            damageDopamine(12);
+            spawnParticleBurst(cardObj.x + 80, arenaH - 20, '#f43f5e', 8);
+          } else if (cardObj.type === 'trap') {
+            // Trap safely passed without player clicking!
+            state.trapsAvoided++;
+            addSlayerScore(50);
+          }
+          // Remove card from DOM
+          cardObj.element.remove();
+          state.activeCards.splice(i, 1);
+        }
+      }
+
+      state.slayerLoopAnimId = requestAnimationFrame(slayerGameLoop);
+    }
+
+    function spawnAlgorithmicCard() {
+      if (!state.slayerActive) return;
+
+      const arenaW = dom.arcadeArenaWrapper.clientWidth;
+      const types = ['bait', 'bait', 'bait', 'orb', 'bomb', 'trap'];
+      const cardType = types[Math.floor(Math.random() * types.length)];
+
+      const card = document.createElement('div');
+      card.className = "absolute left-0 top-0 w-64 glass-panel p-3 rounded-2xl cursor-pointer transition-shadow select-none shadow-xl border";
+
+      let speed = 90 + Math.random() * 40;
+      let cardData = {};
+
+      if (cardType === 'bait') {
+        const item = RAGE_BAIT_DATA[Math.floor(Math.random() * RAGE_BAIT_DATA.length)];
+        card.classList.add('border-rose-500/50', 'bg-slate-900/90');
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[9px] font-mono-num text-rose-300 mb-1">
+            <span class="font-bold flex items-center gap-1">⚡ ${item.user}</span>
+            <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-extrabold">${item.tag}</span>
+          </div>
+          <p class="text-xs font-black text-rose-100 leading-snug mb-1">${item.headline}</p>
+          <div class="flex items-center justify-between text-[8px] text-slate-400 font-mono-num">
+            <span>👈 Flick to Deflect</span>
+            <span class="text-rose-400 font-bold">Drain: -12%</span>
+          </div>
+        `;
+      } else if (cardType === 'orb') {
+        speed = 80;
+        card.classList.add('border-cyan-400/80', 'bg-cyan-950/80', 'w-56');
+        const quote = WISDOM_QUOTES[Math.floor(Math.random() * WISDOM_QUOTES.length)];
+        card.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-cyan-400/20 text-cyan-300 border border-cyan-400/40 flex items-center justify-center font-bold text-xs shrink-0 animate-pulse">✨</div>
+            <div>
+              <span class="text-[10px] font-black text-cyan-300 font-mono-num block">WISDOM ORB</span>
+              <p class="text-[9px] text-slate-300 leading-tight">"${quote}"</p>
+            </div>
+          </div>
+        `;
+      } else if (cardType === 'bomb') {
+        const item = PHANTOM_BADGES[Math.floor(Math.random() * PHANTOM_BADGES.length)];
+        card.classList.add('border-amber-500/60', 'bg-amber-950/70', 'w-56');
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🔔</span>
+              <div>
+                <span class="text-xs font-black text-amber-200 block">${item.count}</span>
+                <span class="text-[9px] text-amber-300/80 font-mono-num">${item.label}</span>
+              </div>
+            </div>
+            <span class="text-[9px] font-mono-num text-amber-400 font-bold uppercase px-1.5 py-0.5 rounded bg-amber-950 border border-amber-500/40">Disarm</span>
+          </div>
+        `;
+      } else if (cardType === 'trap') {
+        card.classList.add('border-purple-500/60', 'bg-purple-950/80', 'w-56');
+        card.innerHTML = `
+          <div class="text-center font-mono-num">
+            <div class="text-[10px] font-black text-purple-300 uppercase animate-pulse">⚠️ ALGORITHM TRAP ⚠️</div>
+            <div class="text-xs font-bold text-white my-1">"TAP TO WIN $1,000!"</div>
+            <div class="text-[9px] text-purple-400">DO NOT TOUCH (Let Pass)</div>
+          </div>
+        `;
+      }
+
+      // Random horizontal position bounded within arena
+      const maxX = Math.max(10, arenaW - 270);
+      const startX = Math.floor(Math.random() * maxX);
+      const startY = -90;
+
+      card.style.transform = `translate3d(${startX}px, ${startY}px, 0)`;
+      dom.slayerFeedContainer.appendChild(card);
+
+      const cardObj = {
+        element: card,
+        type: cardType,
+        x: startX,
+        y: startY,
+        speed,
+        startX: 0,
+        startY: 0
+      };
+
+      // Interactive Touch & Flick Gestures
+      card.addEventListener('touchstart', (e) => {
+        cardObj.startX = e.touches[0].clientX;
+        cardObj.startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      card.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - cardObj.startX;
+        const dy = e.changedTouches[0].clientY - cardObj.startY;
+
+        // If swipe gesture detected (swiped left or right horizontally)
+        if (Math.abs(dx) > 35) {
+          handleCardFlick(cardObj, dx > 0 ? 1 : -1);
+        } else {
+          handleCardTap(cardObj);
+        }
+      });
+
+      // Mouse drag / click support for desktop
+      let isDragging = false;
+      let mouseStartX = 0;
+      card.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        mouseStartX = e.clientX;
+      });
+
+      card.addEventListener('mouseup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        const dx = e.clientX - mouseStartX;
+        if (Math.abs(dx) > 40) {
+          handleCardFlick(cardObj, dx > 0 ? 1 : -1);
+        } else {
+          handleCardTap(cardObj);
+        }
+      });
+
+      state.activeCards.push(cardObj);
+    }
+
+    // Flick / Swipe Action: Vaporizes toxic baits
+    function handleCardFlick(cardObj, direction) {
+      if (!state.slayerActive) return;
+
+      const idx = state.activeCards.indexOf(cardObj);
+      if (idx === -1) return;
+
+      if (cardObj.type === 'bait' || cardObj.type === 'bomb') {
+        sound.playSliceLaser();
+        spawnParticleBurst(cardObj.x + 80, cardObj.y + 40, '#06b6d4', 16);
+        state.baitsSliced++;
+        state.slayerCombo = Math.min(10, state.slayerCombo + 1);
+        addSlayerScore(100 * state.slayerCombo);
+
+        // Splice card and animate fling off screen
+        cardObj.element.style.transition = 'transform 0.25s ease-out, opacity 0.25s';
+        cardObj.element.style.transform = `translate3d(${cardObj.x + (direction * 400)}px, ${cardObj.y}px, 0) rotate(${direction * 35}deg)`;
+        cardObj.element.style.opacity = '0';
+
+        setTimeout(() => { cardObj.element.remove(); }, 250);
+        state.activeCards.splice(idx, 1);
+
+        if (state.bossActive && cardObj.type === 'bait') {
+          advanceBossProgress();
+        }
+      } else if (cardObj.type === 'trap') {
+        // Swiping a trap card still triggers error!
+        damageDopamine(15);
+        sound.playTrapZap();
+      }
+    }
+
+    // Tap Action: Collects Orbs or Disarms Badges
+    function handleCardTap(cardObj) {
+      if (!state.slayerActive) return;
+
+      const idx = state.activeCards.indexOf(cardObj);
+      if (idx === -1) return;
+
+      if (cardObj.type === 'orb') {
+        sound.playOrbCollect();
+        spawnParticleBurst(cardObj.x + 80, cardObj.y + 30, '#10b981', 14);
+        state.empOrbsCollected = Math.min(5, state.empOrbsCollected + 1);
+        state.dopamineHealth = Math.min(100, state.dopamineHealth + 8);
+        addSlayerScore(150);
+        updateSlayerHUD();
+
+        cardObj.element.remove();
+        state.activeCards.splice(idx, 1);
+      } else if (cardObj.type === 'bomb') {
+        // Quick tap disarms phantom bomb!
+        sound.playSuccess(state.slayerCombo);
+        spawnParticleBurst(cardObj.x + 80, cardObj.y + 30, '#fbbf24', 12);
+        addSlayerScore(120);
+        cardObj.element.remove();
+        state.activeCards.splice(idx, 1);
+      } else if (cardObj.type === 'trap') {
+        // Player impulsively tapped an algorithm trap!
+        sound.playTrapZap();
+        damageDopamine(20);
+        dom.arcadeArenaWrapper.classList.remove('shake');
+        void dom.arcadeArenaWrapper.offsetWidth;
+        dom.arcadeArenaWrapper.classList.add('shake');
+        cardObj.element.remove();
+        state.activeCards.splice(idx, 1);
+      } else if (cardObj.type === 'bait') {
+        // Tapping on bait instead of flicking it away drains dopamine
+        sound.playTrapZap();
+        damageDopamine(10);
+      }
+    }
+
+    // Fire Full-Screen Focus EMP
+    dom.btnFireEmp.addEventListener('click', triggerEmpBlast);
+    window.addEventListener('keydown', (e) => {
+      if (state.slayerActive && (e.code === 'Space' || e.key === ' ')) {
+        e.preventDefault();
+        triggerEmpBlast();
+      }
+    });
+
+    function triggerEmpBlast() {
+      if (state.empOrbsCollected < 5) return;
+      state.empOrbsCollected = 0;
+      updateSlayerHUD();
+
+      sound.playEmpBoom();
+
+      // Trigger EMP Ring Animation
+      dom.empBurstRing.classList.remove('hidden', 'emp-blast');
+      void dom.empBurstRing.offsetWidth;
+      dom.empBurstRing.classList.add('emp-blast');
+
+      setTimeout(() => {
+        dom.empBurstRing.classList.add('hidden');
+      }, 700);
+
+      // Incinerate all active toxic cards on screen
+      for (let i = state.activeCards.length - 1; i >= 0; i--) {
+        const c = state.activeCards[i];
+        if (c.type === 'bait' || c.type === 'bomb' || c.type === 'trap') {
+          spawnParticleBurst(c.x + 80, c.y + 30, '#06b6d4', 20);
+          c.element.remove();
+          state.activeCards.splice(i, 1);
+          state.baitsSliced++;
+          addSlayerScore(150);
+        }
+      }
+
+      if (state.bossActive) {
+        advanceBossProgress(3);
+      }
+    }
+
+    // Boss Encounter Mechanism: The Doomscroll Titan
+    function triggerBossEncounter() {
+      if (!state.slayerActive || state.bossActive) return;
+      state.bossActive = true;
+      state.bossRemaining = 4;
+      state.bossTimer = 6.0;
+
+      dom.bossChallengeText.innerText = "SLAY 4 RAGE BAITS IN 6.0s!";
+      dom.bossTimer.innerText = "6.0s";
+      dom.bossAlertOverlay.classList.remove('-translate-y-24', 'opacity-0');
+      dom.bossAlertOverlay.classList.add('translate-y-0', 'opacity-100');
+
+      // Spawn 4 rapid baits in cluster
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          if (state.slayerActive && state.bossActive) spawnAlgorithmicCard();
+        }, i * 400);
+      }
+
+      if (state.bossInterval) clearInterval(state.bossInterval);
+      state.bossInterval = setInterval(() => {
+        state.bossTimer = Math.max(0, state.bossTimer - 0.1);
+        dom.bossTimer.innerText = `${state.bossTimer.toFixed(1)}s`;
+
+        if (state.bossTimer <= 0) {
+          clearInterval(state.bossInterval);
+          // Boss timed out: player took damage
+          damageDopamine(25);
+          sound.playError();
+          endBossEncounter(false);
+        }
+      }, 100);
+    }
+
+    function advanceBossProgress(amt = 1) {
+      state.bossRemaining = Math.max(0, state.bossRemaining - amt);
+      dom.bossChallengeText.innerText = `${state.bossRemaining} BAITS REMAINING!`;
+      if (state.bossRemaining <= 0) {
+        clearInterval(state.bossInterval);
+        endBossEncounter(true);
+      }
+    }
+
+    function endBossEncounter(won) {
+      state.bossActive = false;
+      if (won) {
+        sound.playFinish();
+        addSlayerScore(1000);
+        spawnParticleBurst(dom.slayerCanvas.width / 2, 80, '#fbbf24', 40);
+      }
+      setTimeout(() => {
+        dom.bossAlertOverlay.classList.add('-translate-y-24', 'opacity-0');
+        dom.bossAlertOverlay.classList.remove('translate-y-0', 'opacity-100');
+      }, 800);
+    }
+
+    // Health & Damage
+    function damageDopamine(amount) {
+      state.dopamineHealth = Math.max(0, state.dopamineHealth - amount);
+      state.slayerCombo = 1;
+      updateSlayerHUD();
+
+      if (state.dopamineHealth <= 0) {
+        endSlayerSession();
+      }
+    }
+
+    function addSlayerScore(pts) {
+      state.slayerScore += pts;
+      updateSlayerHUD();
+    }
+
+    function updateSlayerHUD() {
+      dom.slayerHudScore.innerText = state.slayerScore.toLocaleString();
+      dom.slayerComboBadge.innerText = `${state.slayerCombo}.0x Combo`;
+      dom.dopamineVal.innerText = `${Math.round(state.dopamineHealth)}%`;
+      dom.dopamineBar.style.width = `${Math.round(state.dopamineHealth)}%`;
+
+      // Update EMP cells
+      dom.empCells.forEach((cell, idx) => {
+        if (idx < state.empOrbsCollected) {
+          cell.className = "emp-cell flex-1 bg-cyan-400 shadow-[0_0_8px_rgba(6,182,212,0.8)] rounded transition-all";
+        } else {
+          cell.className = "emp-cell flex-1 bg-slate-800 rounded transition-all";
+        }
+      });
+      dom.empCount.innerText = `${state.empOrbsCollected}/5 ORBS`;
+      dom.btnFireEmp.disabled = (state.empOrbsCollected < 5);
+
+      // Rank Title
+      if (state.slayerScore > 3500) {
+        dom.slayerRankBadge.innerText = "DIGITAL ASCENDANT";
+      } else if (state.slayerScore > 1800) {
+        dom.slayerRankBadge.innerText = "DOPAMINE SOVEREIGN";
+      } else if (state.slayerScore > 800) {
+        dom.slayerRankBadge.innerText = "ATTENTION WARRIOR";
+      } else {
+        dom.slayerRankBadge.innerText = "NOVICE SCROLLER";
+      }
+    }
+
+    // Particle Burst System for Neon Slicing Physics
+    function spawnParticleBurst(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 60 + Math.random() * 180;
+        state.slayerParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color,
+          radius: 2 + Math.random() * 2.5,
+          alpha: 1,
+          decay: 1.8 + Math.random() * 1.5
+        });
+      }
+    }
+
+    function updateAndDrawParticles(dt) {
+      canvasCtx.clearRect(0, 0, dom.slayerCanvas.width, dom.slayerCanvas.height);
+      for (let i = state.slayerParticles.length - 1; i >= 0; i--) {
+        const p = state.slayerParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= p.decay * dt;
+
+        if (p.alpha <= 0) {
+          state.slayerParticles.splice(i, 1);
+        } else {
+          canvasCtx.save();
+          canvasCtx.globalAlpha = Math.max(0, p.alpha);
+          canvasCtx.fillStyle = p.color;
+          canvasCtx.beginPath();
+          canvasCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          canvasCtx.fill();
+          canvasCtx.restore();
+        }
+      }
+    }
+
+    function endSlayerSession() {
+      state.slayerActive = false;
+      if (state.slayerSpawnInterval) clearInterval(state.slayerSpawnInterval);
+      if (state.bossInterval) clearInterval(state.bossInterval);
+      if (state.slayerLoopAnimId) cancelAnimationFrame(state.slayerLoopAnimId);
+
+      sound.playFinish();
+
+      try {
+        localStorage.setItem('np_shield_mastery', dom.slayerRankBadge.innerText);
+      } catch (e) {}
+      loadSavedRecords();
+
+      // Show Results screen adapted for Slayer
+      dom.statFinalScore.innerText = state.slayerScore.toLocaleString();
+      dom.statLevelReached.innerText = dom.slayerRankBadge.innerText;
+      dom.statStreakPeak.innerText = `Baits Sliced: ${state.baitsSliced}`;
+      dom.statAvgRt.innerText = `${state.trapsAvoided} Traps`;
+      dom.statAccuracy.innerText = `${Math.round(state.dopamineHealth)}%`;
+      dom.statAccCount.innerText = "Dopamine Left";
+
+      dom.resultRankBadge.innerText = state.slayerScore > 2500 ? 'S' : (state.slayerScore > 1200 ? 'A' : 'B');
+      dom.resultTitle.innerText = "Algorithm Cleared!";
+      dom.statSummaryText.innerText = `You sliced ${state.baitsSliced} algorithmic baits and disarmed the doom-loop reflexes. True mental independence restored!`;
+
+      dom.screenShield.classList.add('hidden');
+      dom.screenResults.classList.remove('hidden');
+    }
+
+    dom.btnStartSlayer.addEventListener('click', startSlayerGauntlet);
+    dom.btnSlayerExit.addEventListener('click', () => {
+      sound.playClick();
+      state.slayerActive = false;
+      if (state.slayerSpawnInterval) clearInterval(state.slayerSpawnInterval);
+      if (state.bossInterval) clearInterval(state.bossInterval);
+      if (state.slayerLoopAnimId) cancelAnimationFrame(state.slayerLoopAnimId);
+      dom.screenShield.classList.add('hidden');
+      dom.screenHome.classList.remove('hidden');
+    });
+
+    // --- 6. CORE SYNAPTIC ASCENT PROCEDURES ---
+    function loadSavedRecords() {
+      try {
+        const score = localStorage.getItem('np_ascent_score') || '0';
+        const level = localStorage.getItem('np_ascent_lvl') || '1';
+        const shieldMastery = localStorage.getItem('np_shield_mastery') || 'Novice';
+        if (dom.bestScoreLabel) dom.bestScoreLabel.innerText = Number(score).toLocaleString();
+        if (dom.bestLevelLabel) dom.bestLevelLabel.innerText = `L${level}`;
+        if (dom.bestShieldLabel) dom.bestShieldLabel.innerText = shieldMastery;
+      } catch (e) {}
+    }
+    loadSavedRecords();
+
+    // Mode Selector
+    dom.modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.playClick();
+        dom.modeButtons.forEach(b => {
+          b.classList.remove('active', 'bg-cyan-950/50', 'border-cyan-500', 'text-cyan-200');
+          b.classList.add('border-slate-800', 'bg-slate-900/60', 'text-slate-300');
+        });
+        btn.classList.add('active', 'bg-cyan-950/50', 'border-cyan-500', 'text-cyan-200');
+        btn.classList.remove('border-slate-800', 'bg-slate-900/60', 'text-slate-300');
+        state.mode = btn.dataset.mode;
+      });
+    });
+
+    // Difficulty Selector
+    dom.diffButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.playClick();
+        dom.diffButtons.forEach(b => {
+          b.classList.remove('active', 'bg-emerald-950/50', 'border-emerald-500', 'text-emerald-200');
+          b.classList.add('border-slate-800', 'bg-slate-900/60', 'text-slate-300');
+        });
+        btn.classList.add('active', 'bg-emerald-950/50', 'border-emerald-500', 'text-emerald-200');
+        btn.classList.remove('border-slate-800', 'bg-slate-900/60', 'text-slate-300');
+        state.difficulty = btn.dataset.diff;
+      });
+    });
+
+    // Audio & Contrast Toggles
+    dom.btnSound.addEventListener('click', () => {
+      sound.muted = !sound.muted;
+      if (sound.muted) {
+        dom.iconSoundOn.classList.add('hidden');
+        dom.iconSoundOff.classList.remove('hidden');
+      } else {
+        dom.iconSoundOn.classList.remove('hidden');
+        dom.iconSoundOff.classList.add('hidden');
+        sound.playClick();
+      }
+    });
+
+    dom.btnContrast.addEventListener('click', () => {
+      sound.playClick();
+      document.documentElement.classList.toggle('contrast-125');
+    });
+
+    dom.btnGuide.addEventListener('click', () => {
+      sound.playClick();
+      dom.modalInstructions.classList.remove('hidden');
+      dom.modalInstructions.classList.add('flex');
+    });
+
+    const hideGuide = () => {
+      sound.playClick();
+      dom.modalInstructions.classList.add('hidden');
+      dom.modalInstructions.classList.remove('flex');
+    };
+    dom.btnCloseInstructions.addEventListener('click', hideGuide);
+    dom.btnConfirmInstructions.addEventListener('click', hideGuide);
+
+    // Pause Controls
+    dom.btnPause.addEventListener('click', () => {
+      if (!state.isPlaying || state.isPaused) return;
+      sound.playClick();
+      state.isPaused = true;
+      dom.modalPause.classList.remove('hidden');
+      dom.modalPause.classList.add('flex');
+    });
+
+    dom.btnResume.addEventListener('click', () => {
+      sound.playClick();
+      state.isPaused = false;
+      dom.modalPause.classList.add('hidden');
+      dom.modalPause.classList.remove('flex');
+      state.trialStartTime = performance.now();
+      runDecisionTimer(state.trialDurationMs);
+    });
+
+    dom.btnQuit.addEventListener('click', () => {
+      sound.playClick();
+      dom.modalPause.classList.add('hidden');
+      dom.modalPause.classList.remove('flex');
+      endSession();
+    });
+
+    dom.btnStart.addEventListener('click', startSession);
+    dom.btnReplay.addEventListener('click', () => {
+      if (state.activePillar === 'shield') {
+        startSlayerGauntlet();
+      } else {
+        startSession();
+      }
+    });
+    dom.btnHomeReturn.addEventListener('click', () => {
+      sound.playClick();
+      dom.screenResults.classList.add('hidden');
+      dom.screenGame.classList.add('hidden');
+      dom.screenShield.classList.add('hidden');
+      dom.screenHome.classList.remove('hidden');
+    });
+
+    // --- 7. PROGRESSIVE TRIAL LOGIC ---
+    function startSession() {
+      sound.playClick();
+      state.isPlaying = true;
+      state.isPaused = false;
+      state.score = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.multiplier = 1.0;
+      state.lives = 3;
+      state.levelCorrectCount = 0;
+      state.correctTrials = 0;
+      state.totalTrials = 0;
+      state.reactionTimes = [];
+      state.consecutiveErrors = 0;
+      state.easeBufferSeconds = 0;
+      state.isDeescalating = false;
+
+      if (state.difficulty === 'easy') state.currentLevel = 1;
+      else if (state.difficulty === 'medium') state.currentLevel = 4;
+      else if (state.difficulty === 'hard') state.currentLevel = 10;
+
+      if (state.mode === 'progressive') {
+        dom.hudLevelBadge.classList.remove('hidden');
+        dom.hudTimerContainer.classList.add('hidden');
+        dom.hudLivesContainer.classList.add('hidden');
+      } else if (state.mode === 'sprint90') {
+        state.sprintTimeLeft = 90.0;
+        dom.hudLevelBadge.classList.remove('hidden');
+        dom.hudTimerContainer.classList.remove('hidden');
+        dom.hudLivesContainer.classList.add('hidden');
+      } else if (state.mode === 'survival') {
+        dom.hudLevelBadge.classList.remove('hidden');
+        dom.hudTimerContainer.classList.add('hidden');
+        dom.hudLivesContainer.classList.remove('hidden');
+        dom.hudLivesContainer.classList.add('flex');
+        renderLivesHUD();
+      }
+
+      updateHUD();
+      dom.screenHome.classList.add('hidden');
+      dom.screenResults.classList.add('hidden');
+      dom.screenShield.classList.add('hidden');
+      dom.screenGame.classList.remove('hidden');
+      dom.screenGame.classList.add('flex');
+
+      generateNextTrial();
+    }
+
+    function getTierConfig(lvl = state.currentLevel) {
+      const idx = Math.min(LEVEL_TIERS.length - 1, Math.max(0, lvl - 1));
+      return LEVEL_TIERS[idx];
+    }
+
+    function renderLivesHUD() {
+      dom.hudHearts.forEach((heart, i) => {
+        if (i < state.lives) {
+          heart.classList.remove('opacity-20', 'grayscale');
+          heart.classList.add('opacity-100');
+        } else {
+          heart.classList.add('opacity-20', 'grayscale');
+          heart.classList.remove('opacity-100');
+        }
+      });
+    }
+
+    function updateHUD() {
+      const tier = getTierConfig();
+      dom.hudLevelText.innerText = tier.title;
+      dom.hudScore.innerText = state.score.toLocaleString();
+      dom.hudMultiplier.innerText = `${state.multiplier.toFixed(1)}x`;
+
+      if (state.isDeescalating) {
+        dom.stateDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+        dom.stateLabel.innerText = "Mindful Reset";
+      } else if (state.multiplier >= 2.5) {
+        dom.stateDot.className = "w-2 h-2 rounded-full bg-cyan-400 animate-pulse";
+        dom.stateLabel.innerText = "Deep Flow (3x)";
+      } else if (state.streak >= 3) {
+        dom.stateDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        dom.stateLabel.innerText = "Flow State";
+      } else {
+        dom.stateDot.className = "w-2 h-2 rounded-full bg-slate-400";
+        dom.stateLabel.innerText = "Centered";
+      }
+    }
+
+    function generateNextTrial() {
+      if (!state.isPlaying) return;
+      const tier = getTierConfig();
+      // Apply DDA dynamic modifier to scale base time toward 3.0s minimum floor
+      const calculatedSeconds = Math.max(3.0, (tier.timeSeconds / state.dynamicModifier) + state.easeBufferSeconds);
+      state.trialDurationMs = Math.round(calculatedSeconds * 1000);
+      dom.decisionTimeLabel.innerText = `${calculatedSeconds.toFixed(1)}s`;
+
+      const directive = tier.rules[Math.floor(Math.random() * tier.rules.length)];
+      const wordObj = COLORS[Math.floor(Math.random() * COLORS.length)];
+      let inkObj = (Math.random() < tier.conflictRate) ? COLORS.filter(c => c.id !== wordObj.id)[0] : wordObj;
+      const shapeObj = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      const isNegation = tier.allowInvert && (Math.random() < 0.35);
+      const isTrap = (directive.id === 'TRAP_ROUND');
+
+      let optionsList = [];
+      if (isTrap) {
+        state.currentTargetValue = 'PASS';
+        optionsList = COLORS.slice(0, 4).map(c => ({ id: c.id, label: c.name }));
+      } else {
+        switch (directive.id) {
+          case 'INK_COLOR':
+            state.currentTargetValue = inkObj.id;
+            optionsList = COLORS.slice(0, 4).map(c => ({ id: c.id, label: c.name })).sort(() => 0.5 - Math.random());
+            break;
+          case 'WORD_TEXT':
+            state.currentTargetValue = wordObj.id;
+            optionsList = COLORS.slice(0, 4).map(c => ({ id: c.id, label: c.name })).sort(() => 0.5 - Math.random());
+            break;
+          case 'SHAPE_NAME':
+            state.currentTargetValue = shapeObj.id;
+            optionsList = SHAPES.map(s => ({ id: s.id, label: s.name })).sort(() => 0.5 - Math.random());
+            break;
+          case 'SHAPE_SIDES':
+            state.currentTargetValue = shapeObj.sides.toString();
+            optionsList = [0, 3, 4, 5].map(n => ({ id: n.toString(), label: n === 0 ? '0 CORNERS' : `${n} CORNERS` })).sort(() => 0.5 - Math.random());
+            break;
+        }
+      }
+
+      state.currentTrial = { directive, word: wordObj, ink: inkObj, shape: shapeObj, isNegation, isTrap, options: optionsList };
+
+      // Render Trial UI
+      dom.directiveText.innerText = directive.label;
+      dom.stimulusWord.innerText = wordObj.name;
+      dom.stimulusWord.style.color = inkObj.hex;
+      dom.stimulusSvg.innerHTML = shapeObj.svg;
+      dom.stimulusSvg.style.color = inkObj.hex;
+
+      if (isTrap) {
+        dom.trapFlag.classList.remove('hidden');
+        dom.passContainer.classList.remove('hidden');
+      } else {
+        dom.trapFlag.classList.add('hidden');
+        dom.passContainer.classList.add('hidden');
+      }
+
+      dom.optionsGrid.innerHTML = '';
+      optionsList.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = "py-3.5 px-4 rounded-2xl glass-panel border border-slate-700/80 hover:border-cyan-400 bg-slate-900/80 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm tracking-wide transition flex items-center justify-between";
+        btn.innerHTML = `<span>${opt.label}</span><span class="text-[10px] font-mono-num text-slate-500">${idx + 1}</span>`;
+        btn.addEventListener('click', () => handleSelection(opt.id, btn));
+        dom.optionsGrid.appendChild(btn);
+      });
+
+      state.trialStartTime = performance.now();
+      runDecisionTimer(state.trialDurationMs);
+    }
+
+    dom.btnPassTrap.addEventListener('click', () => handleSelection('PASS', dom.btnPassTrap));
+
+    function runDecisionTimer(durationMs) {
+      if (state.trialTimeoutId) clearTimeout(state.trialTimeoutId);
+      const startTime = performance.now();
+
+      function step() {
+        if (!state.isPlaying || state.isPaused) return;
+        const elapsed = performance.now() - startTime;
+        const ratio = Math.max(0, 1 - (elapsed / durationMs));
+        dom.decisionProgressBar.style.width = `${(ratio * 100).toFixed(1)}%`;
+        dom.decisionTimeLabel.innerText = `${Math.max(0, (durationMs - elapsed) / 1000).toFixed(1)}s`;
+        if (ratio > 0) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+
+      state.trialTimeoutId = setTimeout(() => {
+        if (!state.isPlaying || state.isPaused) return;
+        if (state.currentTrial && state.currentTrial.isTrap) {
+          handleSelection('PASS', null);
+        } else {
+          handleSelection('TIMEOUT', null);
+        }
+      }, durationMs);
+    }
+
+    function handleSelection(chosenId, btnElement) {
+      if (!state.isPlaying || state.isPaused) return;
+      if (state.trialTimeoutId) clearTimeout(state.trialTimeoutId);
+
+      const reactionTime = Math.round(performance.now() - state.trialStartTime);
+      state.totalTrials++;
+
+      const isTrap = state.currentTrial && state.currentTrial.isTrap;
+      const isSuccess = isTrap ? (chosenId === 'PASS') : (chosenId === state.currentTargetValue);
+
+      if (isSuccess) {
+        state.correctTrials++;
+        state.streak++;
+        state.consecutiveErrors = 0;
+        state.levelCorrectCount++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        state.reactionTimes.push(reactionTime);
+        state.multiplier = Math.min(3.5, 1.0 + Math.floor(state.streak / 3) * 0.3);
+        state.score += Math.round(100 * state.multiplier);
+        sound.playSuccess(state.streak);
+
+        if (state.streak % 3 === 0) updateNeuroInsight();
+
+        const tier = getTierConfig();
+        if (state.levelCorrectCount >= tier.advanceTarget && state.currentLevel < LEVEL_TIERS.length) {
+          state.currentLevel++;
+          state.levelCorrectCount = 0;
+          sound.playLevelUp();
+        }
+      } else {
+        state.streak = 0;
+        state.consecutiveErrors++;
+        state.multiplier = 1.0;
+        sound.playError();
+        if (state.mode === 'survival') {
+          state.lives--;
+          renderLivesHUD();
+          if (state.lives <= 0) { endSession(); return; }
+        }
+      }
+
+      // Execute continuous cognitive load adjustment
+      evaluateCognitiveLoad(reactionTime, isSuccess);
+
+      updateHUD();
+      setTimeout(() => { if (state.isPlaying) generateNextTrial(); }, 180);
+    }
+
+    function endSession() {
+      state.isPlaying = false;
+      if (state.trialTimeoutId) clearTimeout(state.trialTimeoutId);
+      sound.playFinish();
+
+      try {
+        const prev = parseInt(localStorage.getItem('np_ascent_score') || '0', 10);
+        if (state.score > prev) localStorage.setItem('np_ascent_score', state.score.toString());
+      } catch (e) {}
+      loadSavedRecords();
+
+      const validRts = state.reactionTimes.filter(t => t > 100);
+      const avgRt = validRts.length > 0 ? Math.round(validRts.reduce((a, b) => a + b, 0) / validRts.length) : 0;
+      const accuracy = state.totalTrials > 0 ? Math.round((state.correctTrials / state.totalTrials) * 100) : 0;
+
+      dom.statFinalScore.innerText = state.score.toLocaleString();
+      dom.statLevelReached.innerText = `L${state.currentLevel}`;
+      dom.statStreakPeak.innerText = `Streak: ${state.maxStreak}`;
+      dom.statAvgRt.innerText = `${avgRt} ms`;
+      dom.statAccuracy.innerText = `${accuracy}%`;
+      dom.statAccCount.innerText = `${state.correctTrials} of ${state.totalTrials}`;
+
+      dom.resultRankBadge.innerText = accuracy >= 80 ? 'S' : (accuracy >= 65 ? 'A' : 'B');
+      dom.resultTitle.innerText = "Ascent Complete";
+      dom.statSummaryText.innerText = `Strong inhibitory discipline demonstrated across multiple rule conditions.`;
+
+      dom.screenGame.classList.add('hidden');
+      dom.screenResults.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
