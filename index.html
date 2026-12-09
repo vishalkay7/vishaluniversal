@@ -759,6 +759,7 @@
           <button type="button" data-reader-theme="zen" class="theme-pill px-2.5 py-1.5 min-h-[36px] rounded-lg border border-slate-700 bg-slate-950/80 text-[11px] font-mono text-emerald-200">Zen</button>
           <button id="font-dec-btn" type="button" class="px-3 py-1.5 min-h-[36px] rounded-lg border border-slate-700 bg-slate-950/80 text-xs font-mono text-slate-300 hover:text-white">A-</button>
           <button id="font-inc-btn" type="button" class="px-3 py-1.5 min-h-[36px] rounded-lg border border-slate-700 bg-slate-950/80 text-xs font-mono text-slate-300 hover:text-white">A+</button>
+          <button id="article-share-btn" type="button" title="Share this article" class="px-3 py-1.5 min-h-[36px] rounded-lg border border-cyan-500/35 bg-cyan-950/40 text-xs font-mono text-cyan-200 hover:border-cyan-400 hover:text-white transition">🔗 Share</button>
         </div>
       </div>
 
@@ -1269,8 +1270,10 @@
       const shareBtn = e.target.closest("[data-share-id]");
       if (shareBtn) {
         e.stopPropagation();
+        const shareId = shareBtn.getAttribute("data-share-id");
         const title = shareBtn.getAttribute("data-share-title") || "VishalUniverse";
-        const url = "https://vishalkay7.github.io/vishaluniversal/";
+        const baseUrl = "https://vishalkay7.github.io/vishaluniversal/";
+        const url = shareId ? `${baseUrl}#article/${encodeURIComponent(shareId)}` : baseUrl;
         const text = `${title} — Read & experience on VishalUniverse by Vishal Golekar`;
         if (navigator.share) {
           try { await navigator.share({ title, text, url }); return; } catch (_) {}
@@ -1370,6 +1373,10 @@ ${url}`);
 
       overlay.classList.remove("hidden");
       frame.src = getAppBlobUrl(app);
+      const targetHash = "#play/" + encodeURIComponent(appId);
+      if (window.location.hash !== targetHash) {
+        try { history.pushState(null, "", targetHash); } catch (_) { window.location.hash = targetHash; }
+      }
     }
 
     function exitExclusiveApp() {
@@ -1389,6 +1396,12 @@ ${url}`);
       document.body.style.overflow = "";
 
       if (window._resumeUniverse3D) window._resumeUniverse3D();
+      if (window.location.hash.startsWith("#play/")) {
+        const restoreHash = state.view === "article" && state.activeArticleId
+          ? "#article/" + encodeURIComponent(state.activeArticleId)
+          : (state.view && state.view !== "home" ? "#" + state.view : "#home");
+        try { history.replaceState(null, "", restoreHash); } catch (_) { window.location.hash = restoreHash; }
+      }
     }
 
     function openAppInNewTab(appId) {
@@ -1437,7 +1450,7 @@ ${url}`);
       });
     }
 
-    function setView(viewName, itemId) {
+    function setView(viewName, itemId, skipHash) {
       state.view = viewName;
       if (itemId) state.activeArticleId = itemId;
       ["home", "publications", "article", "apps", "spiritual", "services", "about", "legal"].forEach(v => {
@@ -1456,6 +1469,14 @@ ${url}`);
       if (viewName === "services") renderServicesView();
       renderSupportWidgets();
       updateReadingProgress();
+      if (!skipHash) {
+        const targetHash = viewName === "article" && state.activeArticleId
+          ? "#article/" + encodeURIComponent(state.activeArticleId)
+          : (viewName === "home" ? "#home" : "#" + viewName);
+        if (window.location.hash !== targetHash) {
+          try { history.pushState(null, "", targetHash); } catch (_) { window.location.hash = targetHash; }
+        }
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -2387,6 +2408,66 @@ Email: vishalg.main@gmail.com | UPI: vrajalwaysbest@oksbi`
       // Initial hint + occasional reminder every 35s
       setTimeout(showHintBriefly, 1500);
       hintCycleTimer = setInterval(showHintBriefly, 35000);
+    })();
+
+    // === HASH DEEP-LINKING, BROWSER BACK/FORWARD & ARTICLE SHARE ===
+    (function initVuRouterAndShare() {
+      const shareBtn = document.getElementById("article-share-btn");
+      if (shareBtn) {
+        shareBtn.addEventListener("click", async () => {
+          const art = PUBLICATIONS.find(a => a.id === state.activeArticleId);
+          const title = art ? art.title : "VishalUniverse";
+          const baseUrl = "https://vishalkay7.github.io/vishaluniversal/";
+          const url = art ? `${baseUrl}#article/${encodeURIComponent(art.id)}` : baseUrl;
+          const text = `${title} — Read on VishalUniverse by Vishal Golekar`;
+          if (navigator.share) {
+            try { await navigator.share({ title, text, url }); return; } catch (_) {}
+          }
+          try {
+            await navigator.clipboard.writeText(`${text}\n${url}`);
+            const t = document.getElementById("security-toast");
+            if (t) {
+              t.textContent = "🔗 Article link copied!";
+              t.classList.remove("hidden");
+              setTimeout(() => {
+                t.classList.add("hidden");
+                t.textContent = "🛡️ © Vishal Golekar • Protected Content (See Legal & Copyright)";
+              }, 2000);
+            }
+          } catch (_) {}
+        });
+      }
+
+      const VALID_VIEWS = new Set(["home", "publications", "apps", "spiritual", "services", "about", "legal"]);
+      function applyHashRoute() {
+        const raw = (window.location.hash || "").replace(/^#/, "");
+        if (!raw || raw === "home") {
+          if (state.activeAppId) exitExclusiveApp();
+          if (state.view !== "home") setView("home", null, true);
+          return;
+        }
+        if (raw.startsWith("play/")) {
+          const appId = decodeURIComponent(raw.slice(5));
+          if (state.activeAppId !== appId) launchExclusiveApp(appId);
+          return;
+        }
+        if (state.activeAppId) exitExclusiveApp();
+        if (raw.startsWith("article/")) {
+          const artId = decodeURIComponent(raw.slice(8));
+          if (PUBLICATIONS.some(a => a.id === artId)) {
+            setView("article", artId, true);
+            return;
+          }
+        }
+        if (VALID_VIEWS.has(raw)) {
+          setView(raw, null, true);
+        }
+      }
+
+      window.addEventListener("hashchange", applyHashRoute);
+      if (window.location.hash && window.location.hash !== "#home") {
+        applyHashRoute();
+      }
     })();
   </script>
 </body>
