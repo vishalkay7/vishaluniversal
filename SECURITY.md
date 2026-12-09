@@ -1,11 +1,12 @@
-# Security Policy
+# Security & Intellectual Property Policy
 
-## Scope
-This repository hosts the static source for **VishalUniverse** (`https://vishalkay7.github.io/vishaluniversal/`). All interactive apps and games run client-side in the browser with no backend database or user credential storage.
+## Protection & Architecture
+- **Domain-Locked Execution**: Client-side application logic in `index.html` and `/apps/*.html` is obfuscated, RC4 string-encoded, anti-tamper protected, and domain-locked to `vishalkay7.github.io`.
+- **No Backend / Zero Stored Credentials**: All apps and games execute client-side with no server database or stored user passwords.
+- **Repository Hygiene**: `.gitignore` blocks environment files, tokens, keys, and temporary backups from accidental commits.
+
+## Copyright & Unauthorized Copies
+All content, apps, games, and editorial works are **Copyright © 2026 Vishal Golekar. All Rights Reserved.** Unauthorized cloning or re-hosting is prohibited.
 
 ## Reporting a Vulnerability
-If you discover a security issue (for example, an XSS vector, broken link, or misconfigured permission), please report it privately to:
-
-- **Email**: `vishalg.main@gmail.com`
-
-Please include steps to reproduce and the affected URL or file. We will review and patch verified issues promptly.
+Report security issues privately to **vishalg.main@gmail.com** with reproduction steps.
