@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vishalkay7.github.io/vishaluniversal/sitemap.xml
