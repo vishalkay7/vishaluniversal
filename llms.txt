@@ -15,7 +15,7 @@
 - [AdsQuickly — Text + Picture Mix Ad Video Studio](https://vishalkay7.github.io/vishaluniversal/#play/adsquickly-studio) (Application): Turn your photos, offers, and WhatsApp promos into 60fps Reels & Ad Videos in English, हिन्दी & मराठी with WebGL effects, AI voiceover, QR outro, and instant export.
 - [GameScroll AI — 108 Unique Multi-Stage Games](https://vishalkay7.github.io/vishaluniversal/#play/gamescroll-108) (Game): 108 unique multi-stage games with 3D dual-role stadium cricket, Flow AI, 60s Rush, Story Arc, Dream-Remix, and Pro Studio.
 - [Cozy Paws — 3D Living Pet Sanctuary](https://vishalkay7.github.io/vishaluniversal/#play/cozy-paws-3d) (Game): 34 expressive 3D companions with duo boxing, kung-fu acts, funny falls, Cuddle Cam photos, and treat mini-games.
-- [Fortune Pot & Observation Game](https://vishalkay7.github.io/vishaluniversal/#play/fortune-pot-hub) (Game): Interactive Fortune Pot & Observation challenge.
+- [Fortune Pot](https://vishalkay7.github.io/vishaluniversal/#play/fortune-pot-hub) (Game): Tap the mystical Fortune Pot, summon Mitthu's Oracle, and reveal your daily luck.
 - [3D Balloon Archery Challenge](https://vishalkay7.github.io/vishaluniversal/#play/archery-pop-3d) (Game): Archery Pop 3D Ultra — precision 3D balloon archery with Three.js.
 - [BAJRANGBALI 3D: March Through Burning Lanka](https://vishalkay7.github.io/vishaluniversal/#play/bajrangbali-3d) (Game): Sundara Kanda HD interactive 3D adventure.
 - [Kodanda — The Arrow of Dharma](https://vishalkay7.github.io/vishaluniversal/#play/kodanda-arrow-of-dharma) (Game): Epic Yuddha Kanda 3D archery experience.
